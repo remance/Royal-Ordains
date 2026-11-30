@@ -74,6 +74,8 @@ def status_update(self, specific_dt=0.1):
     if self.walk_speed < 0:
         self.walk_speed = 0
 
+    self.health_resource_logic()
+
     if self.is_summon:  # summon reduce hp based on time, 1 per second
         self.health -= specific_dt
         if self.health < 0:

@@ -81,8 +81,8 @@ def gather_info_basic(self: AIBattleCommander):  # clever 1
     Shuffle strategy list so available strategies are given random priority to be used"""
     start_pos = self.commander_character.start_pos
     strategy_list = [strategy for strategy in self.own_strategy if
-                     not min(self.team_state["strategy_cooldown"][strategy]) and
-                     self.strategy_list[strategy]["Resource Cost"] <= self.team_state["strategy_resource"]]
+                     not min(self.own_team_state["strategy_cooldown"][strategy]) and
+                     self.strategy_list[strategy]["Resource Cost"] <= self.own_team_state["strategy_resource"]]
     info = {"commander_health": self.commander_character.health / self.commander_character.base_health,
             "available_strategy": sample(strategy_list, len(strategy_list)),
             }
@@ -93,12 +93,12 @@ def gather_info_basic(self: AIBattleCommander):  # clever 1
         info["closest_enemy_distance_to_camp"] = near_camp_enemy[0]
 
     if self.air_group:
-        info["own_air_group"] = check_air_group(self, self.team)
+        info["own_air_group"] = check_air_group(self)
     return info
 
 
 def gather_info_enemy_air(self: AIBattleCommander):  # clever 2
-    air_group = check_air_group(self, self.enemy_team)
+    air_group = check_air_group(self, enemy_team=True)
     if air_group:
         return {"enemy_air_group": air_group}
     return {}
@@ -112,8 +112,7 @@ def gather_info_power(self: AIBattleCommander):  # clever 3
     # range_power_comparison = [1, 1]
     total_power_comparison = [1, 1]
     # total_enemy = 0
-    #
-    # total_enemy += 1 + self.enemy_commander.max_followers_len_check
+
     if self.enemy_commander_character and self.enemy_commander_character.alive:
         # offence_power_comparison[1] += self.enemy_commander.total_offence_power_score
         # defence_power_comparison[1] += self.enemy_commander.total_defence_power_score
@@ -174,7 +173,7 @@ def gather_info_status(self: AIBattleCommander):  # clever 6
 
 
 def gather_info_supply(self: AIBattleCommander):  # clever 7
-    return {"future_supply": self.team_state["supply_reserve"],
+    return {"future_supply": self.own_team_state["supply_reserve"],
             "enemy_supply": (self.enemy_team_state["supply_resource"], self.enemy_team_state["supply_reserve"])}
 
 
@@ -189,10 +188,16 @@ def gather_info_enemy_strategy(self: AIBattleCommander):  # clever 9
                                          self.enemy_team_state["strategy_resource"]]}
 
 
-def check_air_group(self: AIBattleCommander, team: int):
+def check_air_group(self: AIBattleCommander, enemy_team: bool = False):
     air_group = {True: {"interceptor": {}, "fighter": {}, "bomber": {}},
                  False: {"interceptor": {}, "fighter": {}, "bomber": {}}}
-    for index, group in enumerate(self.battle.team_state[team]["air_group"]):
+
+    if not enemy_team:
+        team_state = self.own_team_state
+    else:
+        team_state = self.enemy_team_state
+
+    for index, group in enumerate(team_state["air_group"]):
         if group:
             air_group[group[0].active][group[0].ai_behaviour] = {
                 index: (len(group), sum([character.power_score for character in group]), group)}

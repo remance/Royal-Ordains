@@ -29,7 +29,6 @@ from engine.character.issue_commander_order import issue_commander_order
 from engine.character.move_logic import move_logic, sub_move_logic, air_move_logic
 from engine.character.pick_animation import pick_animation, pick_cutscene_animation
 from engine.character.play_animation import (play_battle_animation, play_cutscene_animation, play_showcase_animation)
-from engine.character.reset_commander_variables import reset_commander_variables
 from engine.character.reset_sprite import reset_sprite, battle_reset_sprite
 from engine.character.rotate_logic import rotate_logic
 from engine.character.status_update import status_update
@@ -299,7 +298,6 @@ class NonCombatCharacter(Sprite, BaseCharacter):
     pick_cutscene_animation = pick_cutscene_animation
     play_battle_animation = play_battle_animation
     play_cutscene = play_cutscene_animation
-    reset_commander_variables = reset_commander_variables
     reset_sprite = reset_sprite
     rotate_logic = rotate_logic
     to_dict = character_to_dict
@@ -536,10 +534,6 @@ class CombatCharacter(NonCombatCharacter):
         if self.team == 1:
             self.enemy_team = 2
 
-        self.commander_character = None
-        if commander_character:
-            # replace ai prepare logic with troop one
-            self.commander_character = commander_character
         if self.ai_behaviour in ai_prepare_dict:
             self.ai_prepare = MethodType(ai_prepare_dict[self.ai_behaviour], self)
         self.start_pos = self.battle.team_state[self.team]["start_pos"]
@@ -630,7 +624,6 @@ class CombatCharacter(NonCombatCharacter):
                 if self not in self.battle.ai_process_list:
                     self.battle.ai_process_list.append(self)
                 self.status_update()
-                self.health_resource_logic()
                 self.timer -= 0.1
 
             self.ai_logic(dt)
@@ -812,7 +805,6 @@ class AirCombatCharacter(CombatCharacter):
 
                 if self.timer > 0.1:  # Update status and skill, every 0.1 second
                     self.status_update()
-                    self.health_resource_logic()
                     self.timer -= 0.1
 
                 if self.enter_delay:
@@ -839,8 +831,6 @@ class CommanderCombatCharacter(CombatCharacter):
         They will no longer fight and instead retreat from battle.
         """
         self.total_power_score = 0
-        self.followers_len_check = [0, 0]
-        self.max_followers_len_check = 0
         CombatCharacter.__init__(self, game_id, character_data, is_commander=True, additional_layer=100000000)
         max_ai_commander_range = self.ai_max_attack_range
         for strategy in self.battle.team_state[self.team]["strategy_cooldown"]:

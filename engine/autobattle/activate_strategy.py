@@ -22,8 +22,9 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
             abs(commander.base_pos[0] - base_pos_x) < stat["Activate Range"])):
         this_team_state["strategy_resource"] -= stat["Resource Cost"]
 
-        # if :
-        # self.grand.tactical_map_ui.warn_strategy(base_pos_x)
+        tactical_map_ui = self.grand.tactical_map_ui
+        if tactical_map_ui.battle == self:
+            self.grand.tactical_map_ui.warn_strategy(base_pos_x)
 
         this_strategy_cooldown = this_team_state["strategy_cooldown"][strategy_id]
         for index, value in enumerate(this_strategy_cooldown):
@@ -58,12 +59,12 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
             if "air" not in stat["AI Condition"]:
                 for enemy in self.all_team_ground_enemy_collision_grids[team][0]:
                     if abs(enemy.base_pos[0] - base_pos_x) < range_check:
-                        for effect_stat in stat["Damage Effects"]:
+                        for _ in stat["Damage Effects"]:
                             commander.cal_damage_and_loss(enemy, stat, stat["Offence"], stat["Offence"] * 0.5)
             else:
                 for enemy in self.all_team_air_enemy_collision_grids[team][0]:
                     if abs(enemy.base_pos[0] - base_pos_x) < range_check:
-                        for effect_stat in stat["Damage Effects"]:
+                        for _ in stat["Damage Effects"]:
                             commander.cal_damage_and_loss(enemy, stat, stat["Offence"], stat["Offence"] * 0.5)
             for effect_stat in stat["Damage Effects"]:
                 if "summon" in self.effect_list[effect_stat]["Property"]:

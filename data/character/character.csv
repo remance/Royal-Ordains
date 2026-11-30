@@ -31,10 +31,10 @@
 "castle_human_flower_knight","castle","human",740,70,85,15,,0.5,,0.25,,,-0.5,0.25,,,1300,170,150,80,5,2,1.5,75,,,,,,,,,,,,,,,"fear","ground","elite","infantry","melee",52,"TRUE","no_run",
 "castle_human_knight","castle","human",550,56,61,17,,0.25,,0.25,,,-0.5,,,,850,150,100,70,7,3,1.5,55,,,,,,,,,,,,,,,,"ground","great","infantry","melee",30,"TRUE","shield","can_hold"
 "castle_human_knight_cav","castle","human",640,73,42,45,,0.5,,,,,-0.5,,,,1100,200,180,90,6,3,1,60,,,,,,,,,,,,,,,,"ground","great","cavalry","melee",43,"TRUE","shield",
-"castle_human_leader_banner","castle","human",1500,15,40,30,43,0.25,,,,,,,,,350,30,30,50,1,4,1,30,"TRUE",,,"strategy_minor_encourage",3,4,2,4,4,2,5,6,,,,"ground","common","support","melee",30,"TRUE",,
-"castle_human_leader_jester","castle","human",1100,40,60,78,23,,,,,,0.25,,0.25,0.25,310,50,30,35,1,3,0.5,35,"TRUE",,,"strategy_minor_false_advance",2,2,5,2,5,3,4,7,,,,"ground","common","support","range",35,"TRUE",,
+"castle_human_leader_banner","castle","human",1600,15,40,30,43,0.25,,,,,,,,,350,30,30,50,1,4,1,30,"TRUE",,,"strategy_minor_encourage",3,4,2,4,4,2,5,6,,,,"ground","common","support","melee",30,"TRUE",,
+"castle_human_leader_jester","castle","human",1200,40,60,78,23,,,,,,0.25,,0.25,0.25,310,50,30,35,1,3,0.5,35,"TRUE",,,"strategy_minor_false_advance",2,2,5,2,5,3,4,7,,,,"ground","common","support","range",35,"TRUE",,
 "castle_human_leader_lord","castle","human",2200,50,50,50,50,0.5,,0.25,,,,,,-0.25,700,100,50,100,1,3,1,40,"TRUE",,,"strategy_minor_discipline",6,5,4,4,2,4,6,3,,,,"ground","great","cavalry","melee",80,"TRUE",,
-"castle_human_leader_mage","castle","human",1000,36,15,29,14,,,-0.5,,0.25,,,0.5,,680,80,50,20,1,2,3,45,"TRUE",,,"spell_magic_bomb",4,4,3,1,7,2,7,6,,,,"ground","good","support","range",70,"TRUE",,
+"castle_human_leader_mage","castle","human",850,36,15,29,14,,,-0.5,,0.25,,,0.5,,680,80,50,20,1,2,3,45,"TRUE",,,"spell_magic_bomb",4,4,3,1,7,2,7,6,,,,"ground","good","support","range",70,"TRUE",,
 "castle_human_leader_ranger","castle","human",500,64,28,63,31,,,0.25,,,0.25,0.25,,0.5,630,70,10,40,1,4,0.5,40,"TRUE",,,"strategy_minor_rally",3,3,4,2,6,2,5,5,,,,"ground","common","infantry","range",60,"TRUE",,
 "castle_human_militia_bow","castle","human",140,25,5,24,,,,,,,,,,,150,25,25,20,11,4,0.5,65,,,,,,,,,,,,,,,,"ground","common","infantry","range",13,"TRUE",,
 "castle_human_militia_spear","castle","human",290,30,22,22,,,,,,,,,,,60,18,10,29,22,6,0.5,25,,,,,,,,,,,,,,,,"ground","common","infantry","melee",7,"TRUE",,
@@ -449,7 +449,7 @@
 "marsh_goblin_leader_scorpion","marsh","goblin",950,30,20,36,20,,,,,,,,,,,,,,1,4,2,23,"TRUE",,,,7,4,5,3,1,6,2,3,,,,"ground","good","cavalry","melee",60,,,
 "marsh_goblin_pyramid","marsh","construct",4000,0,40,0,,,,,,,,,,,,,,5000,,,,,,,,,,,,,,,,,"(marsh_goblin_pyramid_blight_thrower;0;0)",,,"ground","common","structure","idle",150,,"no_forced_move,no_weak_side,no_spirit,no_move",
 "marsh_goblin_pyramid_blight_thrower","marsh","goblin",250,15,30,20,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"ground",,"sub","trap",,,,
-"marsh_goblin_tortoise_siege_tower","marsh","construct",860,3,30,15,,,,,,,,,,,,,,,1,2,4,,,,,,,,,,,,,,,,,"ground","good","cavalry","mix",34,,,
+"marsh_goblin_tortoise_siege_tower","marsh","construct",2400,3,30,15,,,,,,,,,,,,,,,1,2,4,,,,,,,,,,,,,,,,,"ground","good","cavalry","mix",34,,,
 "marsh_goblin_witchdoctor","marsh","goblin",100,10,3,19,,,,,,,,,,,,,,,2,5,4,,,,,,,,,,,,,,,,,"ground","common","support","range",,,,
 "marsh_goblin_wolf_cav","marsh","goblin",260,18,10,70,,,,,,,,,,,,,,,4,9,1.5,,,,,,,,,,,,,,,,,"ground","common","cavalry","flank",,,,
 "marsh_hobgoblin_club","marsh","hobgoblin",350,21,14,21,,,,,,,,,,,,,,,18,7,1,,,,,,,,,,,,,,,,,"ground","good","infantry","melee",19,,,"jaguar warrior"

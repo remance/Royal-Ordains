@@ -27,12 +27,12 @@ def conduct_troop_call(self: AIBattleCommander):
         leader_call_cooldown = self.battle.team2_call_leader_cooldown_reinforcement
         troop_call_cooldown = self.battle.team2_call_troop_cooldown_reinforcement
 
-    current_supply = self.team_state["supply_resource"]
+    current_supply = self.own_team_state["supply_resource"]
 
     # plan for troop related
-    troop_available_to_call = [item for index, item in enumerate(self.team_state["troop_call_list"][:5]) if
+    troop_available_to_call = [item for index, item in enumerate(self.own_team_state["troop_call_list"][:5]) if
                                index not in troop_call_cooldown and current_supply >= item[2]]
-    leader_available_to_call = [index for index, item in enumerate(self.team_state["leader_call_list"][:5]) if
+    leader_available_to_call = [index for index, item in enumerate(self.own_team_state["leader_call_list"][:5]) if
                                 index not in leader_call_cooldown and current_supply >= item[2]]
 
     character_list = self.character_list
@@ -109,17 +109,17 @@ def conduct_troop_call(self: AIBattleCommander):
             air_interceptor_active = list(current_info["own_air_group"][True]["interceptor"].keys()) + list(
                 current_info["own_air_group"][True]["fighter"].keys())
 
-            air_to_call = []
+            air_to_call = set()
             if air_bomber_available_to_call and self.commander_air_prefer >= uniform(0, 50):
                 for air_group in air_bomber_available_to_call:
                     if self.aggressive > uniform(0, 10):
-                        air_to_call.append(air_group)
+                        air_to_call.add(air_group)
 
                 if air_interceptor_available_to_call and self.commander_air_prefer >= uniform(0, 10):
                     # consider sending interceptor to go with bombers
                     for air_group in tuple(air_interceptor_available_to_call):
                         if self.aggressive > uniform(0, 10):
-                            air_to_call.append(air_group)
+                            air_to_call.add(air_group)
                             air_interceptor_available_to_call.remove(air_group)
 
             if "enemy_air_group" in current_info and True in current_info["enemy_air_group"]:
@@ -127,7 +127,7 @@ def conduct_troop_call(self: AIBattleCommander):
                 if air_interceptor_available_to_call and self.commander_air_prefer >= uniform(0, 10):
                     for air_group in tuple(air_interceptor_available_to_call):
                         if self.defensive > uniform(0, 10):
-                            air_to_call.append(air_group)
+                            air_to_call.add(air_group)
                             air_interceptor_available_to_call.remove(air_group)
 
                 if air_bomber_active:
@@ -152,8 +152,8 @@ def conduct_troop_call(self: AIBattleCommander):
                 # stupid commander randomly send interceptor
                 for air_group in tuple(air_interceptor_available_to_call):
                     if self.defensive >= uniform(0, 10):
-                        air_to_call.append(air_group)
+                        air_to_call.add(air_group)
                         air_interceptor_available_to_call.remove(air_group)
 
             if air_to_call:
-                self.call_in_air_group(self.team, air_to_call, self.team_state["start_pos"])
+                self.call_in_air_group(self.team, air_to_call, self.own_team_state["start_pos"])

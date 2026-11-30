@@ -1,3 +1,10 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from engine.autobattle.autobattle import AutoBattle
+
 from types import MethodType
 
 from pygame import Vector2
@@ -27,6 +34,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     character_die = character_die
     check_ai_condition = check_ai_condition
     enter_stage = enter_stage
+    health_resource_logic = health_resource_logic
     group_die = group_die
     pick_animation = empty_method
     move_away_from_enemy = auto_move_away_from_enemy
@@ -37,7 +45,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     # static variable
     sprite_width = 0  # auto unit has no sprite width for collision or distance check
 
-    def __init__(self, battle, game_id: int, character_data: dict, is_commander: bool = False, is_summon: bool = False,
+    def __init__(self, battle: AutoBattle, game_id: int, character_data: dict, is_commander: bool = False, is_summon: bool = False,
                  no_combat=False, load_current_state: (None, dict) = None, specific_number: int = 0):
         """This represent a group or swarm of one unit call in battle to reduce the workload of individual calculation,
         for example entire group receive status rather than individual and perform action together per round"""
@@ -51,7 +59,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                                     for index, unit in enumerate(range(specific_number))]
         else:
             self.group_character = [{"health": self.health, "group_pos": 0, "sub_character": []}]
-        self.animation_load_index = self.battle.animation_load_index["character_load_index"][self.char_id]
+        self.animation_load_index = self.battle.animation_load_index["character_animation_effect"][self.char_id]
 
         self.battle = battle
 
@@ -136,8 +144,6 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.status_update(specific_dt=0)
 
         self.total_power_score = 0
-        self.followers_len_check = [0, 0]
-        self.max_followers_len_check = 0
         max_ai_commander_range = self.ai_max_attack_range
         for strategy in self.team_state["strategy_cooldown"]:
             strategy_stat = self.battle.strategy_list[strategy]
@@ -159,3 +165,12 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if character_data["ID"] in self.battle.character_portraits:
             self.icon = self.battle.character_portraits[character_data["ID"]]["small"]
             self.command_icon = self.battle.character_portraits[character_data["ID"]]["mini"]["right"]
+
+
+class AirAutoUnitGroup(AutoUnitGroup):
+    health_resource_logic = air_health_resource_logic
+
+    def __init__(self, battle: AutoBattle, game_id: int, character_data: dict,
+                 load_current_state: (None, dict) = None, specific_number: int = 0):
+        AutoUnitGroup.__init__(self, battle, game_id, character_data, load_current_state=load_current_state,
+                               specific_number=specific_number)

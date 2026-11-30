@@ -187,6 +187,9 @@ class Command(UIOuterBattle):
     cache_number_respond_text = {}
     cache_number_cooldown_text = {}
     cache_stat = {}
+    reserve_number_colour = (200, 200, 100)
+    reserve_text_set = ("bg", reserve_number_colour)
+    cooldown_text_set = ("bg", )
 
     def __init__(self, call_count_image, air_count_image):
         self._layer = 9
@@ -194,7 +197,14 @@ class Command(UIOuterBattle):
         self.character_list = self.battle.character_list
         self.character_portraits = self.battle.character_portraits
         self.number_font = self.game.character_indicator_font
-        self.cache_number_text = self.cache_font_text[self.number_font]
+        bg_font_set = ("bg", self.reserve_number_colour)
+        cache_number_text = self.cache_font_text[self.number_font]
+        if self.reserve_text_set not in cache_number_text:
+            cache_number_text[self.reserve_text_set] = {}
+        if self.cooldown_text_set not in cache_number_text:
+            cache_number_text[self.cooldown_text_set] = {}
+        self.cache_reserve_number_text = cache_number_text[self.reserve_text_set]
+        self.cache_cooldown_number_text = cache_number_text[self.cooldown_text_set]
         self.image = Surface((800 * self.screen_scale_width, 400 * self.screen_scale_height), SRCALPHA)
         self.image_width = self.image.get_width()
         self.image.fill((0, 0, 0, 125))
@@ -346,22 +356,20 @@ class Command(UIOuterBattle):
                                            self.call_cooldown_icon.get_rect(center=pool_rect[index].center))
                                 if state[1]:
                                     number = int(state[3])
-                                    if number in self.cache_number_cooldown_text:
-                                        number_text = self.cache_number_cooldown_text[number]
+                                    if number in self.cache_cooldown_number_text:
+                                        number_text = self.cache_cooldown_number_text[number]
                                     else:
-                                        number_text = text_render_with_bg(str(number), self.font,
-                                                                          gf_colour=(0, 0, 0),
-                                                                          o_colour=(255, 255, 255))
-                                        self.cache_number_cooldown_text[number] = number_text
+                                        number_text = text_render_with_bg(str(number), self.font)
+                                        self.cache_cooldown_number_text[number] = number_text
                                     image.blit(number_text,
                                                number_text.get_rect(center=pool_rect[index].center))
 
-                            if char_number_reserve not in self.cache_number_text:
+                            if char_number_reserve not in self.cache_reserve_number_text:
                                 number_text = text_render_with_bg(str(char_number_reserve),
-                                                                  self.number_font, o_colour=(200, 200, 100))
-                                self.cache_number_text[char_number_reserve] = number_text
+                                                                  self.number_font, o_colour=self.reserve_number_colour)
+                                self.cache_reserve_number_text[char_number_reserve] = number_text
                             else:
-                                number_text = self.cache_number_text[char_number_reserve]
+                                number_text = self.cache_reserve_number_text[char_number_reserve]
                             number_rect = number_text.get_rect(
                                 midbottom=self.pool_index_rects[pool_index][index].bottomright)
                             image.blit(self.call_count_image,
@@ -396,15 +404,16 @@ class Command(UIOuterBattle):
                             image.blit(self.air_return_icon, portrait_rect)
                         elif check[1]:  # active
                             image.blit(self.air_active_icon, portrait_rect)
+                        len_air_group = len(air_group)
                         if check[2]:  # number in group change
-                            self.player_air_group_number[index] = len(air_group)
+                            self.player_air_group_number[index] = len_air_group
 
-                        if len(air_group) not in self.cache_number_text:
-                            number_text = text_render_with_bg(str(len(air_group)),
-                                                              self.number_font, o_colour=(200, 200, 100))
-                            self.cache_number_text[len(air_group)] = number_text
+                        if len_air_group not in self.cache_reserve_number_text:
+                            number_text = text_render_with_bg(str(len_air_group),
+                                                              self.number_font, o_colour=self.reserve_number_colour)
+                            self.cache_reserve_number_text[len_air_group] = number_text
                         else:
-                            number_text = self.cache_number_text[len(air_group)]
+                            number_text = self.cache_reserve_number_text[len_air_group]
                         number_rect = number_text.get_rect(midtop=portrait_rect.topleft)
                         image.blit(self.air_count_image,
                                    self.air_count_image.get_rect(center=number_rect.center))
@@ -945,6 +954,7 @@ class TacticalMap(UIOuterBattle):
 class StrategySelect(UIOuterBattle):
     cache_icon = {}
     cache_strategy_text_list = {}
+    strategy_text_set = ("bg",)
 
     def __init__(self, pos, strategy_icons, resource_image):
         self._layer = 10
@@ -953,7 +963,11 @@ class StrategySelect(UIOuterBattle):
         self.strategy_icons = strategy_icons
         self.font = self.game.battle_timer_font
 
-        self.cache_number_text = self.cache_font_text[self.font]
+        cache_number_text = self.cache_font_text[self.font]
+        if self.strategy_text_set not in cache_number_text:
+            cache_number_text[self.strategy_text_set] = {}
+        self.cache_strategy_text = cache_number_text[self.strategy_text_set]
+
         self.update_timer = 0
         self.strategy_status = {}
         self.base_resource_image = resource_image
@@ -1012,11 +1026,11 @@ class StrategySelect(UIOuterBattle):
                 current_strategy_resource = int(self.player_team_stat["strategy_resource"])
                 if self.current_strategy_resource != current_strategy_resource:
                     self.current_strategy_resource = current_strategy_resource
-                    if current_strategy_resource not in self.cache_number_text:
+                    if current_strategy_resource not in self.cache_strategy_text:
                         text = text_render_with_bg(str(current_strategy_resource), self.font)
-                        self.cache_number_text[current_strategy_resource] = text
+                        self.cache_strategy_text[current_strategy_resource] = text
                     else:
-                        text = self.cache_number_text[current_strategy_resource]
+                        text = self.cache_strategy_text[current_strategy_resource]
                     resource_image = self.base_resource_image.copy()
                     resource_image.blit(text, text.get_rect(center=self.resource_image_center))
                     image.blit(resource_image, self.resource_text_rect)
@@ -1030,13 +1044,11 @@ class StrategySelect(UIOuterBattle):
                         if cooldown:  # in cooldown
                             cooldown = int(cooldown)
                             image.blit(self.cooldown_strategy_icon, self.strategy_rect[index])
-                            if cooldown in self.cache_number_text:
-                                number_text = self.cache_number_text[cooldown]
+                            if cooldown in self.cache_strategy_text:
+                                number_text = self.cache_strategy_text[cooldown]
                             else:
-                                number_text = text_render_with_bg(str(cooldown), self.font,
-                                                                  gf_colour=(255, 255, 255),
-                                                                  o_colour=(0, 0, 0))
-                                self.cache_number_text[cooldown] = number_text
+                                number_text = text_render_with_bg(str(cooldown), self.font)
+                                self.cache_strategy_text[cooldown] = number_text
                             image.blit(number_text, number_text.get_rect(center=self.strategy_rect[index].center))
                         elif self.battle.player_selected_strategy and strategy == self.battle.player_selected_strategy:
                             image.blit(self.selected_strategy_icon, self.strategy_rect[index])
@@ -1239,25 +1251,28 @@ class BattleResult(UIOuterBattle, BoxUI):
     def show_result(self):
         self.image = self.base_image.copy()
         # Always assume that main army of team 1 and 2 exist
-        if self.battle.team_state[1]["main_army"]:
-            portrait = self.character_portraits[self.battle.team_state[1]["main_army"].commander_id]["character_ui"]
+        screen_scale_width = self.screen_scale_width
+        screen_scale_height = self.screen_scale_height
+        team_state = self.battle.team_state
+        if team_state[1]["main_army"]:
+            portrait = self.character_portraits[team_state[1]["main_army"].commander_id]["character_ui"]
             self.image.blit(portrait,
-                            portrait.get_rect(center=(1000 * self.screen_scale_width, 250 * self.screen_scale_height)))
+                            portrait.get_rect(center=(1000 * screen_scale_width, 250 * screen_scale_height)))
 
-        if self.battle.team_state[2]["main_army"]:
+        if team_state[2]["main_army"]:
             # flip portrait to face left
             portrait = flip(
-                self.character_portraits[self.battle.team_state[2]["main_army"].commander_id]["character_ui"], True,
+                self.character_portraits[team_state[2]["main_army"].commander_id]["character_ui"], True,
                 False)
             self.image.blit(portrait,
-                            portrait.get_rect(center=(1900 * self.screen_scale_width, 250 * self.screen_scale_height)))
+                            portrait.get_rect(center=(1900 * screen_scale_width, 250 * screen_scale_height)))
 
         result_text = self.grab_text(("ui", "result_text_lose"))
         if self.battle.winner_team == 1:
             result_text = self.grab_text(("ui", "result_text_win"))
         text_surface = self.header_font.render(self.grab_text(("ui", "result_text_team")) + " 1 " + result_text, True,
                                                (0, 0, 0))
-        text_rect = text_surface.get_rect(topleft=(850 * self.screen_scale_width, 550 * self.screen_scale_height))
+        text_rect = text_surface.get_rect(topleft=(850 * screen_scale_width, 550 * screen_scale_height))
         self.image.blit(text_surface, text_rect)
 
         result_text = self.grab_text(("ui", "result_text_lose"))
@@ -1265,47 +1280,47 @@ class BattleResult(UIOuterBattle, BoxUI):
             result_text = self.grab_text(("ui", "result_text_win"))
         text_surface = self.header_font.render(self.grab_text(("ui", "result_text_team")) + " 2 " + result_text, True,
                                                (0, 0, 0))
-        text_rect = text_surface.get_rect(topleft=(1750 * self.screen_scale_width, 550 * self.screen_scale_height))
+        text_rect = text_surface.get_rect(topleft=(1750 * screen_scale_width, 550 * screen_scale_height))
         self.image.blit(text_surface, text_rect)
 
         for key, value in self.result_text_pos_y.items():
             text_surface = self.header_font.render(self.grab_text(("ui", "result_text_" + key)), True, (0, 0, 0))
-            text_rect = text_surface.get_rect(topleft=(60 * self.screen_scale_width, value))
+            text_rect = text_surface.get_rect(topleft=(60 * screen_scale_width, value))
             self.image.blit(text_surface, text_rect)
 
             if key == "total":
-                text_surface = self.header_font.render(str(self.battle.team_deployed[1]), True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(850 * self.screen_scale_width, value))
+                text_surface = self.header_font.render(str(team_state[1]["deployed"]), True, (0, 0, 0))
+                text_rect = text_surface.get_rect(topleft=(850 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
 
-                text_surface = self.header_font.render(str(self.battle.team_deployed[2]), True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(1750 * self.screen_scale_width, value))
+                text_surface = self.header_font.render(str(team_state[2]["deployed"]), True, (0, 0, 0))
+                text_rect = text_surface.get_rect(topleft=(1750 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
             elif key == "loss":
-                text_surface = self.header_font.render(str(self.battle.team_loss[1]), True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(850 * self.screen_scale_width, value))
+                text_surface = self.header_font.render(str(team_state[1]["loss"]), True, (0, 0, 0))
+                text_rect = text_surface.get_rect(topleft=(850 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
 
-                text_surface = self.header_font.render(str(self.battle.team_loss[2]), True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(1750 * self.screen_scale_width, value))
+                text_surface = self.header_font.render(str(team_state[2]["loss"]), True, (0, 0, 0))
+                text_rect = text_surface.get_rect(topleft=(1750 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
             elif key == "supply":
                 remain_supply = int(
-                    self.battle.team_state[1]["supply_resource"] + self.battle.team_state[1]["supply_reserve"])
-                diff = str(int(remain_supply - self.battle.team_state[1]["total_supply"]))
+                    team_state[1]["supply_resource"] + team_state[1]["supply_reserve"])
+                diff = str(int(remain_supply - team_state[1]["total_supply"]))
                 if "-" not in diff:
                     diff = "+" + diff
                 text_surface = self.header_font.render(str(remain_supply) + " (" + diff + ")", True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(850 * self.screen_scale_width, value))
+                text_rect = text_surface.get_rect(topleft=(850 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
 
                 remain_supply = int(
-                    self.battle.team_state[2]["supply_resource"] + self.battle.team_state[2]["supply_reserve"])
-                diff = str(int(remain_supply - self.battle.team_state[2]["total_supply"]))
+                    team_state[2]["supply_resource"] + team_state[2]["supply_reserve"])
+                diff = str(int(remain_supply - team_state[2]["total_supply"]))
                 if "-" not in diff:
                     diff = "+" + diff
                 text_surface = self.header_font.render(str(remain_supply) + " (" + diff + ")", True, (0, 0, 0))
-                text_rect = text_surface.get_rect(topleft=(1750 * self.screen_scale_width, value))
+                text_rect = text_surface.get_rect(topleft=(1750 * screen_scale_width, value))
                 self.image.blit(text_surface, text_rect)
 
 

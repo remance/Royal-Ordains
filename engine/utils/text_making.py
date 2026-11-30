@@ -184,7 +184,7 @@ def text_render_with_texture(text, font, texture, with_bg=None):
     return surface
 
 
-def text_render_with_bg(text, font, gf_colour=Color("black"), o_colour=(255, 255, 255), opx=2):
+def text_render_with_bg(text, font, gf_colour=(20, 20, 20), o_colour=(230, 230, 230), opx=2):
     """
     Render text with background border
     :param text: Text strings

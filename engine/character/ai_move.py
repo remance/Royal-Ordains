@@ -19,21 +19,6 @@ def random_walk(self: (NonCombatCharacter, CombatCharacter)):
     self.command_action["direction"] = choice(("left", "right"))
 
 
-def follow_leader(self: (NonCombatCharacter, CombatCharacter)):
-    leader_distance = self.commander_character.base_pos[0] - self.base_pos[0]
-    abs_leader_distance = abs(leader_distance)
-    if abs_leader_distance > self.follow_leader_distance:  # follow leader
-        self.command_action = self.run_command_action
-        move_speed = self.run_speed
-        if self.run_speed > abs_leader_distance:
-            move_speed = abs_leader_distance
-        self.command_action["x_momentum"] = move_speed
-        if leader_distance > 0:  # move to right
-            self.command_action["direction"] = "right"
-        else:
-            self.command_action["direction"] = "left"
-
-
 def move_to_target_order(self: (NonCombatCharacter, CombatCharacter)):
     base_pos_x = self.base_pos[0]
     if "move" in self.commander_order:

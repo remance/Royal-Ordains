@@ -1887,6 +1887,7 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
     def __init__(self, tactic_alert_image):
         UIOuterGrand.__init__(self, player_cursor_interact=True)
         TacticalMap.__init__(self, tactic_alert_image)
+        self.strategy_icons = self.grand.strategy_icons
         self.player_interact = False
         self.battle = None
         self.rect = self.image.get_rect(midtop=(self.screen_width / 2, self.screen_height * 0.15))
@@ -1896,9 +1897,13 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
         if self.update_timer:
             self.draw_battle()
             self.update_timer = 0
+            grand.battle_detail_ui.reset_detail()
 
-        if not UIOuterGrand.update(self, dt) and self.cursor.event and not grand.time_setting_ui.mouse_over:
+        if not UIOuterGrand.update(self, dt) and self.cursor.event and not grand.time_setting_ui.mouse_over and not grand.battle_detail.mouse_over:
             self.remove_from_outer_ui_updater(grand.tactical_map_uis)
+
+    def warn_strategy(self, strategy_base_posx, strategy):
+        self.strategy_status.append([strategy_base_posx / self.map_scale_width, strategy, 3])
 
     def draw_battle(self):
         battle = self.battle
@@ -1948,10 +1953,38 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
 
         if self.strategy_status:
             for status in self.strategy_status:
-                status[1] -= self.update_timer
-                image.blit(self.tactic_alert_image,
-                           self.tactic_alert_image.get_rect(center=(status[0],
-                                                                    self.strategy_alert_pos_y)))
+                strategy_icon = self.strategy_icons[status[1]]
+                status[2] -= self.update_timer
+                image.blit(strategy_icon, strategy_icon.get_rect(center=(status[0], self.strategy_alert_pos_y)))
 
-                if status[1] <= 0:
+                if status[2] <= 0:
                     self.strategy_status.remove(status)
+
+
+class BattleDetail(UIOuterGrand):
+    def __init__(self, pos):
+        UIOuterGrand.__init__(self, player_cursor_interact=True)
+        self.font = self.game.large_generic_ui_font
+        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 100 * self.screen_scale_height))
+        self.image.fill((100, 100, 100))
+        self.battle = None
+        self.rect = self.image.get_rect(midtop=pos)
+        self.battle_detail = ()
+
+    def reset_detail(self):
+        battle_state = self.battle.battle_state
+        team_1_state = battle_state["team"][1]
+        team_2_state = battle_state["team"][2]
+        battle_detail = ((len(team_1_state["reinforcement_army"]), team_1_state["supply_resource"], team_1_state["supply_reserve"]),
+                         len(battle_state["team"][2]["reinforcement_army"]))
+        if self.battle_detail != battle_detail:
+            self.battle_detail = battle_detail
+            self.image.fill((100, 100, 100))
+        battle_name = battle_state["name"]
+        battle_header_name_text = text_render_with_bg(battle_name[0], self.font)
+        battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(self.image.get_width() / 2, 0))
+        self.image.blit(battle_header_name_text, battle_header_name_text_rect)
+
+        battle_name_text = text_render_with_bg(battle_name[1], self.font)
+        self.image.blit(battle_header_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
+

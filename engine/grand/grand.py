@@ -73,7 +73,7 @@ from engine.uioutergrand.uioutergrandcollapsible import (ArmyDeployManagement, P
                                                          DiplomacyManagement, PresetArmyGrandCharacterSelector,
                                                          RegionManagement, BuildingManagement, PresetArmyReserveList,
                                                          RegionManagementToggleButton, ArmyDeployToggleButton,
-                                                         GrandTacticalMap, ArmySetup, ArmyManagement)
+                                                         GrandTacticalMap, BattleDetail, ArmySetup, ArmyManagement)
 from engine.updater.updater import ReversedLayeredUpdates
 from engine.utils.common import clean_group_object
 
@@ -221,6 +221,7 @@ class Grand:
         self.weather_data = self.map_data.weather_data
         self.faction_list = self.map_data.faction_list
         self.building_list = self.stat_data.building_list
+        self.effect_list = self.stat_data.effect_list
         self.building_upgrade_list = self.stat_data.building_upgrade_list
         self.building_path_for_requirement_check = self.stat_data.building_path_for_requirement_check
         self.culture_list = self.stat_data.culture_list
@@ -228,10 +229,11 @@ class Grand:
 
         self.sprite_data = self.game.sprite_data
         self.building_portraits = self.sprite_data.building_portraits
-        self.culture_coas = self.sprite_data.culture_coas
         self.character_animation_data = self.sprite_data.character_animation_data
         self.character_portraits = self.sprite_data.character_portraits
+        self.culture_coas = self.sprite_data.culture_coas
         self.effect_animation_pool = self.sprite_data.effect_animation_pool
+        self.strategy_icons = self.sprite_data.strategy_icons
         self.language = self.game.language
         self.localisation = self.game.localisation
         self.grab_text = self.localisation.grab_text
@@ -414,8 +416,9 @@ class Grand:
         self.army_management_uis = (self.army_management_ui, self.army_setup_ui)
 
         self.tactical_map_ui = GrandTacticalMap(self.game.battle_ui_images["tactic_alert"])
+        self.battle_detail_ui = BattleDetail(self.tactical_map_ui.rect.midbottom)
 
-        self.tactical_map_uis = (self.tactical_map_ui)
+        self.tactical_map_uis = (self.tactical_map_ui, self.battle_detail_ui)
 
         self.event_notification_ui = EventNotification()
 
@@ -792,6 +795,7 @@ class Grand:
 
         self.ai_process_list = []
         self.tactical_map_ui.battle = None
+        self.battle_detail_ui.battle = None
 
         self.diplomacy_head_talk_queue = []
 

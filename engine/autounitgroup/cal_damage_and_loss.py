@@ -13,7 +13,6 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
     effect_list = self.effect_list
     move_id = moveset["Move"]
     self.power = moveset["Power"]
-    penetrate = moveset["Penetrate"]
     self.element = moveset["Element"]
     enemy_status = moveset["Enemy Status"]
     effect_enemy_status = moveset["Effect Enemy Status"]
@@ -38,9 +37,16 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
 
     self.moveset_cooldown[move_id] = moveset["Cooldown"]
 
-    print(self.animation_load_index)
-    # effects = [effect for effect in self.animation_load_index[move_id]["effect"] if effect_list[effect]["Damage"]]
-
+    dmg_effects = (None,)
+    animation_effect_list = self.animation_load_index[move_id]["effect"]
+    if animation_effect_list:
+        dmg_effects = []
+        for effect in animation_effect_list:
+            if effect_list[effect]["Damage"]:
+                dmg_effects.append(effect)
+            after_reach_effect = effect_list[effect]["After Reach Effect"]
+            if after_reach_effect and effect_list[after_reach_effect]["Damage"]:
+                dmg_effects.append(after_reach_effect)
     # if effect_enemy_status:
 
     front_hit = False
@@ -57,23 +63,30 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
     enemy_unit_character = enemy_unit.group_character
     enemy_dodge_chance = enemy_unit.dodge_chance
     for _ in self.group_character:  # all characters in group do damage with same moveset
-        for enemy_character in sorted(enemy_unit_character, key=lambda x: random()):
-            if (uniform(low_offence, offence) >
-                    uniform(0, enemy_dodge_chance * 2)):  # make dodge chance a bit higher in auto battle for balance
-                if self.power:
-                    critical = False
-                    if self.critical_chance >= uniform(0, 1):
-                        critical = True
-                    final_damage = cal_damage(self, enemy_unit, critical, front_hit)
-                    if final_damage >= enemy_character["health"]:
-                        # character die remove from unit group
-                        enemy_unit.character_die(enemy_character)
-                    else:
-                        enemy_character["health"] -= final_damage
+        for effect in dmg_effects:
+            penetrate = moveset["Penetrate"]
+            duration = 0
+            if effect in effect_list:
+                duration = effect_list[effect]["Duration"]
+            for enemy_character in sorted(enemy_unit_character, key=lambda x: random()):
+                if (uniform(low_offence, offence) >
+                        uniform(0, enemy_dodge_chance * 2)):  # make dodge chance a bit higher in auto battle for balance
+                    if self.power:
+                        critical = False
+                        if self.critical_chance >= uniform(0, 1):
+                            critical = True
+                        final_damage = cal_damage(self, enemy_unit, critical, front_hit)
+                        if duration:  # effect duration deal damage for fraction of duration at once in auto battle
+                            final_damage += final_damage * (duration / 2)
+                        if final_damage >= enemy_character["health"]:
+                            # character die remove from unit group
+                            enemy_unit.character_die(enemy_character)
+                        else:
+                            enemy_character["health"] -= final_damage
 
-                penetrate -= enemy_unit.body_mass
-                if penetrate <= 0:
-                    break
+                    penetrate -= enemy_unit.body_mass
+                    if penetrate <= 0:
+                        break
 
     if enemy_unit_character:
         impact_check = (abs(impact_x) + abs(impact_y)) - enemy_unit.body_mass

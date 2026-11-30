@@ -57,7 +57,8 @@ def base_ai_prepare(self):
 def ground_ai_prepare(self):
     """find distance of enemies and allies within range"""
     grid_range = base_ai_prepare(self)
-    near_enemy = [enemy for grid in grid_range for enemy in self.ground_enemy_collision_grids[-1][grid] if
+    all_ground_enemy_collision_grid = self.ground_enemy_collision_grids[-1]
+    near_enemy = [enemy for grid in grid_range for enemy in all_ground_enemy_collision_grid[grid] if
                   not enemy.invisible and not enemy.no_target]
     self.get_near_enemy(near_enemy)
 
@@ -101,7 +102,8 @@ def interceptor_ai_prepare(self):
 def bomber_ai_prepare(self):
     """Check only for ground enemy"""
     grid_range = base_ai_prepare(self)
-    near_enemy = [enemy for grid in grid_range for enemy in self.ground_enemy_collision_grids[-1][grid] if
+    all_ground_enemy_collision_grid = self.ground_enemy_collision_grids[-1]
+    near_enemy = [enemy for grid in grid_range for enemy in all_ground_enemy_collision_grid[grid] if
                   not enemy.invisible and not enemy.no_target]
     self.get_near_enemy(near_enemy)
 
@@ -109,9 +111,11 @@ def bomber_ai_prepare(self):
 def fighter_ai_prepare(self):
     """Check for both ground and air enemy"""
     grid_range = base_ai_prepare(self)
-    near_enemy = [enemy for grid in grid_range for enemy in self.ground_enemy_collision_grids[-1][grid] if
+    all_ground_enemy_collision_grid = self.ground_enemy_collision_grids[-1]
+    all_air_enemy_collision_grid = self.air_enemy_collision_grids[-1]
+    near_enemy = [enemy for grid in grid_range for enemy in all_ground_enemy_collision_grid[grid] if
                   not enemy.invisible and not enemy.no_target] + [enemy for grid in grid_range for enemy in
-                                                                  self.air_enemy_collision_grids[-1][grid] if
+                                                                  all_air_enemy_collision_grid[grid] if
                                                                   not enemy.invisible and not enemy.no_target]
     self.get_near_enemy(near_enemy)
 

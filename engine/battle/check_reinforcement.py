@@ -41,7 +41,7 @@ def check_reinforcement(self: Battle):
                                                                                data | self.character_list[character],
                                                                                self.team_commander[team])
                                         add_battle_character.enter_stage()
-                                        self.team_deployed[team] += 1
+                                        self.team_state[team]["deployed"] += 1
                                         self.last_char_game_id += 1
 
                                         this_reinforcement[3] -= 1

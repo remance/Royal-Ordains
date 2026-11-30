@@ -39,7 +39,7 @@ def check_reinforcement(self: AutoBattle):
                                                                                           Default_Battle_Ground_Pos)}
 
                                     self.add_auto_character(team, data)
-                                    self.team_deployed[team] += this_reinforcement[3]
+                                    self.team_state[team]["deployed"] += this_reinforcement[3]
 
                                     # remove reinforcement from list when all arrive
                                     reinforcement.remove(this_reinforcement)

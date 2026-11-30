@@ -5,6 +5,7 @@ from engine.aibattlecommander.change_strategy import change_strategy
 from engine.aibattlecommander.conduct_commander import conduct_commander
 from engine.aibattlecommander.conduct_troop_call import conduct_troop_call
 from engine.aibattlecommander.gather_info import clever_gather_info_level
+from engine.aibattlecommander.reset_commander_variables import reset_commander_variables
 from engine.utils.common import clean_object
 
 
@@ -17,6 +18,7 @@ class AIBattleCommander:
     change_strategy = change_strategy
     conduct_troop_call = conduct_troop_call
     conduct_commander = conduct_commander
+    reset_commander_variables = reset_commander_variables
 
     def __init__(self, battle, team, can_retreat=True):
         self.battle = battle
@@ -32,9 +34,13 @@ class AIBattleCommander:
         self.character_list = battle.character_list
         self.commander_character = battle.team_commander[team]
         self.enemy_commander_character = battle.team_commander[self.enemy_team]
-        self.team_state = battle.team_state[team]
+        self.own_team_state = battle.team_state[team]
         self.enemy_team_state = battle.team_state[self.enemy_team]
         self.enemy_strategy = ()
+        self.own_strategy_type = {"weather": set(), "ally": set(), "enemy": set(), "summon": set(),
+                                  "cure": set(), "clarity": set()}
+        self.has_cure_strategy = False
+        self.has_clarity_strategy = False
 
         self.ground_enemy_collision_grids = battle.all_team_ground_enemy_collision_grids[self.team]
         self.air_enemy_collision_grids = battle.all_team_air_enemy_collision_grids[self.team]
@@ -45,15 +51,6 @@ class AIBattleCommander:
         self.can_clarity_status_list = battle.can_clarity_status_list
         self.strategy_list = battle.strategy_list
         self.last_grid = battle.last_grid
-        self.air_group = self.team_state["air_group"]
-        self.own_strategy = tuple(self.team_state["strategy_cooldown"].keys())
-        self.own_strategy_type = {"weather": set(), "ally": set(), "enemy": set(), "summon": set(),
-                                  "cure": set(), "clarity": set()}
-        self.has_cure_strategy = False
-        self.has_clarity_strategy = False
-
-        self.reinforcement = self.team_state["later_reinforcement"]
-        self.enemy_reinforcement = self.enemy_team_state["later_reinforcement"]
 
         self.aggressive = 0  # determine how aggressive the AI commander is
         self.defensive = 0
@@ -83,8 +80,6 @@ class AIBattleCommander:
             self.commander_air_prefer = commander_stat["Commander Air Like"]
             self.commander_leader_prefer = commander_stat["Commander Leader Like"]
 
-        self.change_strategy()
-
         self.act_timer = 0
         self.act_time = 0
         self.think_time = 0
@@ -103,13 +98,27 @@ class AIBattleCommander:
             self.lower_act_time = 1 / self.swift
             self.higher_act_time = 30 / self.swift
             self.act_time = uniform(self.lower_act_time, self.higher_act_time)
-        self.start_pos = battle.team_state[self.team]["start_pos"]
+
+        self.air_group = ()
+        self.own_strategy = ()
+        self.reinforcement = ()
+        self.enemy_reinforcement = ()
+        self.start_pos = 0
+        if self.own_team_state:
+            self.air_group = self.own_team_state["air_group"]
+            self.own_strategy = tuple(self.own_team_state["strategy_cooldown"].keys())
+            self.reinforcement = self.own_team_state["later_reinforcement"]
+            self.enemy_reinforcement = self.enemy_team_state["later_reinforcement"]
+            self.start_pos = self.own_team_state["start_pos"]
+
+            self.change_strategy()
 
     def update(self, dt):
         if self.commander_character.alive:
             self.think_timer += dt
             if self.think_timer >= self.think_time:
                 self.think_timer -= self.think_time
+                self.reset_commander_variables()
                 self.current_info = self.gather_info()
                 self.think_time = uniform(self.lower_think_time, self.higher_think_time)
                 self.conduct_troop_call()

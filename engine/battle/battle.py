@@ -298,14 +298,8 @@ class Battle:
 
         self.current_weather = Weather(self, 1, 0, 0)
 
-        self.team_state = {team: {"faction": None, "culture": None, "strategy_resource": 0, "supply_resource": 0,
-                                  "supply_reserve": 0, "total_supply": 0, "leadership": 0, "start_pos": 0,
-                                  "leader_call_list": [], "troop_call_list": [],
-                                  "air_group": [], "strategy_cooldown": {}, "later_reinforcement": {}} for
-                           team in team_list}
+        self.team_state = {team: {} for team in team_list}
         self.team_commander = {team: None for team in team_list}
-        self.team_deployed = {team: 0 for team in team_list}
-        self.team_loss = {team: 0 for team in team_list}
         self.player_commander = None
         self.player_culture = None
         self.player_selected_strategy = None
@@ -447,6 +441,10 @@ class Battle:
             team_state["start_pos"] *= base_stage_end
             team_state["active_leader"] = 0
             team_state["later_reinforcement"] = {}
+            team_state["active_leader"] = 0
+            team_state["deployed"] = 0
+            team_state["loss"] = 0
+
             # add available strategies to team stat
             if team_state["main_army"] and team_state["main_army"].commander_id:  # army exist
                 main_army = team_state["main_army"]
@@ -950,11 +948,7 @@ class Battle:
         # remove all reference from battle object
         self.scene.images = {}
         self.scene.data = {}
-        self.team_state = {team: {"faction": None, "culture": None, "strategy_resource": 0,
-                                  "supply_resource": 0, "supply_reserve": 0, "total_supply": 0, "leadership": 0,
-                                  "start_pos": 0, "leader_call_list": [], "troop_call_list": [],
-                                  "air_group": [], "strategy": {}, "later_reinforcement": {}} for
-                           team in team_list}
+        self.team_state = {team: {} for team in team_list}
         self.team1_call_leader_cooldown_reinforcement = {}
         self.team1_call_troop_cooldown_reinforcement = {}
         self.team2_call_leader_cooldown_reinforcement = {}

@@ -1087,9 +1087,11 @@ class PlayerGrandInteract(UIOuterGrand):
                                             if tactical_map_ui.battle != this_battle:
                                                 # reset tactical map ui and redraw right away
                                                 tactical_map_ui.battle = this_battle
+                                                grand.battle_detail_ui.battle = this_battle
                                                 tactical_map_ui.setup()
                                                 tactical_map_ui.update_timer = Round_To_Game_Time
                                                 tactical_map_ui.update(0)
+                                                grand.battle_detail_ui.reset_detail()
                                             grand.add_to_outer_ui_updater(grand.tactical_map_uis)
 
                         grand.army_list_ui.draw_card_list_to_ui(player_armies, grand.player_selected_army)

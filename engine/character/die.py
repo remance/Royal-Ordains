@@ -6,6 +6,8 @@ from engine.utils.common import clean_object
 
 def die(self, retreat=False):
     """Character dead"""
+    team_state = self.battle.team_state
+    this_team_state = team_state[self.team]
     # remove from updater
     if self in self.battle.ai_process_list:
         self.battle.ai_process_list.remove(self)
@@ -32,7 +34,7 @@ def die(self, retreat=False):
             # does not include main character that is dead already
             self.main_character.health = 0
     elif not retreat:  # count dead only for main character and not retreat
-        self.battle.team_loss[self.team] += 1
+        this_team_state["loss"] += 1
     self.main_character = None
 
     if "die" in self.ai_speak_list:
@@ -46,15 +48,10 @@ def die(self, retreat=False):
     if not self.is_summon:
         if retreat:
             # manage to retreat mean return some supply but not give any to enemy
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
+            this_team_state["supply_reserve"] += self.supply * 0.5
         else:
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
-            self.battle.team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
-
-    if self.commander_character:  # remove self from leader stuff
-        if self.commander_character.alive:
-            self.commander_character.reset_commander_variables()
-        self.commander_character = None
+            this_team_state["supply_reserve"] += self.supply * 0.5
+            team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
 
     if self.spawns:
         for spawn_name, spawn_num in self.spawns.items():
@@ -97,6 +94,9 @@ def commander_die(self):
 
 def auto_die(self, retreat=False):
     """Character dead"""
+    team_state = self.battle.team_state
+    this_team_state = team_state[self.team]
+
     # remove from updater
     if self in self.battle.ai_process_list:
         self.battle.ai_process_list.remove(self)
@@ -119,7 +119,7 @@ def auto_die(self, retreat=False):
             # does not include main character that is dead already
             self.main_character.health = 0
     elif not retreat:  # count dead only for main character and not retreat
-        self.battle.team_loss[self.team] += 1
+        this_team_state["loss"] += 1
     self.main_character = None
 
     for sub_character in self.sub_characters:
@@ -130,15 +130,10 @@ def auto_die(self, retreat=False):
     if not self.is_summon:
         if retreat:
             # manage to retreat mean return some supply but not give any to enemy
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
+            this_team_state["supply_reserve"] += self.supply * 0.5
         else:
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
-            self.battle.team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
-
-    if self.commander_character:  # remove self from leader stuff
-        if self.commander_character.alive:
-            self.commander_character.reset_commander_variables()
-        self.commander_character = None
+            this_team_state["supply_reserve"] += self.supply * 0.5
+            team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
 
     if self.spawns:
         for spawn_name, spawn_num in self.spawns.items():

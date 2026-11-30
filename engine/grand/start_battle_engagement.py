@@ -34,16 +34,21 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
             if army.belong_to_player_faction:
                 self.army_list_ui.reset_card(army)
 
-    if team_1_army.current_region != self.region_list[team_1_army.current_region]["Settlement POS"]:
+    current_region = team_1_army.current_region
+    if team_1_army.base_pos != self.region_list[current_region]["Settlement POS"]:
         # fight outside of settlement, used random generated template
-        stage = self.region_list[team_1_army.current_region]["Route Stage Template"]
+        stage = self.region_list[current_region]["Route Stage Template"]
         self.map_data.read_map_data(self.campaign, stage)
         stage_len = randint(stage[1], stage[2])
+
+        battle_name = (self.grab_text(("ui", "info_text_battle_of")), self.grab_text(("region", current_region, "Name")))
     else:  # use specific stage preset
-        stage = team_1_army.current_region
+        stage = current_region
         self.map_data.read_map_data(self.campaign, stage)
         stage_len = len(
             [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
+
+        battle_name = (self.grab_text(("ui", "info_text_siege_of")), self.grab_text(("region", current_region, "Name")))
 
     campaign_battle_faction[base_pos] = [team_1_army.faction, team_2_army.faction]
 
@@ -86,7 +91,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                                                "swift": commander_2_stat["Commander AI Swiftness"]},
                                  "unit": [], "later_reinforcement": {}}},
                     "army": armies, "weather": None,
-                    "corpse": [], "stage": stage, "stage_size": stage_len}
+                    "corpse": [], "stage": stage, "stage_size": stage_len, "name": battle_name}
 
     self.battle.setup_battle_start(self.campaign, stage, battle_state["team"], battle_state=battle_state)
     current_campaign_state["battle"]["battles"][base_pos] = AutoBattle(battle_state)

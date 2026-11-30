@@ -9,8 +9,7 @@ from engine.utils.text_making import text_render_with_bg, make_long_text, minimi
 class UIGrand(UIMenu):
     def __init__(self, player_cursor_interact=False, has_containers=False):
         """
-        Parent class for all grand menu user interface that exist inside of grand camera,
-        typically player cannot directly interact with them
+        Parent class for all grand menu user interface that exist inside grand camera
         """
         from engine.grand.grand import Grand
         UIMenu.__init__(self, player_cursor_interact=player_cursor_interact, has_containers=has_containers)
@@ -18,7 +17,7 @@ class UIGrand(UIMenu):
         self.grand_camera_ui_drawer = self.grand.grand_camera_ui_drawer
         self.camera = self.grand.camera
 
-    def check_draw(self):
+    def check_draw(self, *args):
         grand_camera_ui_drawer = self.grand_camera_ui_drawer
         if self.rect.colliderect(self.camera.rect):
             if self not in grand_camera_ui_drawer:
@@ -43,16 +42,28 @@ class DotInfoBanner(UIGrand):
             body = self.grand.grand_ui_images["region_banner_body"]
             self.cache_banner_team["neutral"] = (end, body, flip(self.grand.grand_ui_images["region_banner_end"],
                                                                  True, False))
+            self.cache_banner_team["enemy_battle"] = (smoothscale(end, (end.get_width(), end.get_height() * 1.2)),
+                                                      smoothscale(apply_sprite_colour(body, (50, 50, 180)), (body.get_width(), body.get_height() * 1.2)),
+                                                      smoothscale(flip(end, True, False), (end.get_width(), end.get_height() * 1.2)))
+
             # player banner
             coloured_end = apply_sprite_colour(end, (50, 50, 180))
-            self.cache_banner_team["player"] = (coloured_end,
-                                                apply_sprite_colour(body, (50, 50, 180)),
+            coloured_body = apply_sprite_colour(body, (50, 50, 180))
+            self.cache_banner_team["player"] = (coloured_end, coloured_body,
                                                 flip(coloured_end, True, False))
+            self.cache_banner_team["player_battle"] = (smoothscale(coloured_end, (coloured_end.get_width(), coloured_end.get_height() * 1.2)),
+                                                       smoothscale(coloured_body, (body.get_width(), body.get_height() * 1.2)),
+                                                       smoothscale(flip(coloured_end, True, False), (coloured_end.get_width(), coloured_end.get_height() * 1.2)))
+
             # enemy banner
             coloured_end = apply_sprite_colour(end, (180, 50, 50))
-            self.cache_banner_team["enemy"] = (coloured_end,
-                                               apply_sprite_colour(body, (180, 50, 50)),
+            coloured_body = apply_sprite_colour(body, (180, 50, 50))
+            self.cache_banner_team["enemy"] = (coloured_end, coloured_body,
                                                flip(coloured_end, True, False))
+            self.cache_banner_team["enemy_battle"] = (smoothscale(coloured_end, (coloured_end.get_width(), coloured_end.get_height() * 1.2)),
+                                                      smoothscale(coloured_body, (body.get_width(), body.get_height() * 1.2)),
+                                                      smoothscale(flip(coloured_end, True, False), (coloured_end.get_width(), coloured_end.get_height() * 1.2)))
+
             # ally banner
             coloured_end = apply_sprite_colour(end, (50, 180, 50))
             self.cache_banner_team["ally"] = (coloured_end,
@@ -205,7 +216,12 @@ class DotInfoBannerArmy(DotInfoBanner):
                     team_index = team - 1
                     team_faction = battle_factions[team_index]
                     if team_faction == player_faction:
-                        state_value_list[2][team_index] = "player"
+                        # player battle use bigger banner to highlight it more
+                        state_value_list[2][team_index] = "player_battle"
+                        if team_index:
+                            state_value_list[2][0] = "enemy_battle"
+                        else:
+                            state_value_list[2][1] = "enemy_battle"
                     elif team_faction in player_faction_state["alliance"]:
                         state_value_list[2][team_index] = "ally"
                     elif team_faction != "free":

@@ -68,16 +68,6 @@ ai_condition_check_dict = {"health>": check_health_higher, "resource>": check_re
                            "target_type": check_target_type, "no_stay": check_no_stay}
 
 
-def leader_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
-    """Require leader to meet condition"""
-    if self.commander_character:
-        for condition2, value2 in value.items():
-            if not ai_condition_check_dict[condition2](self.commander_character, value2):
-                return None
-        return True
-    return None
-
-
 def allies_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
     """Require all nearby allies to meet condition"""
     for character in self.near_ally:
@@ -114,7 +104,7 @@ def enemy_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
     return None
 
 
-ai_who_check_dict = {"leader": leader_condition_check, "allies": allies_condition_check,
+ai_who_check_dict = {"allies": allies_condition_check,
                      "ally": ally_condition_check, "self": self_condition_check,
                      "enemy": enemy_condition_check}
 

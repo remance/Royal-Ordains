@@ -50,8 +50,6 @@ class AutoBattle:
         self.true_dt = 0
         self.battle_time = 0
         self.team_commander = {1: None, 2: None}
-        self.team_deployed = {1: 0, 2: 0}
-        self.team_loss = {team: 0 for team in team_list}
         self.all_team_ally = {index: sprite.Group() for index in team_list}
         self.all_team_enemy = {index: sprite.Group() for index in team_list}  # for victory check
 

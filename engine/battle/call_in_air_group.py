@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
 
-def call_in_air_group(self: Battle, team: int, groups: (tuple, list), pos):
+def call_in_air_group(self: Battle, team: int, groups: (tuple, list, set), pos):
     delay = 0.1
     for group_index in groups:
         if not any([air_character.active for air_character in self.team_state[team]["air_group"][group_index]]):

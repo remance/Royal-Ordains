@@ -17,9 +17,9 @@ def conduct_commander(self: AIBattleCommander):
     current_info = self.current_info
 
     # plan for commander, overall, strategy related
-    victory_chance = self.team_state["supply_resource"]
+    victory_chance = self.own_team_state["supply_resource"]
     if current_info and current_info["available_strategy"] and self.clever > uniform(
-            0, 120 - self.team_state["strategy_resource"]):
+            0, 120 - self.own_team_state["strategy_resource"]):
         for strategy in current_info["available_strategy"]:
             # shuffle strategy list so that
             strategy_stat = self.strategy_list[strategy]
@@ -127,7 +127,7 @@ def conduct_commander(self: AIBattleCommander):
             if "enemy_commander_health" in current_info:
                 victory_chance += current_info["enemy_commander_health"]
                 if "future_supply" in current_info:
-                    ((self.team_state["supply_resource"] + self.current_info["future_supply"]) / sum(
+                    ((self.own_team_state["supply_resource"] + self.current_info["future_supply"]) / sum(
                         self.current_info["enemy_supply"]))
 
             if "available_enemy_strategy" in current_info:
