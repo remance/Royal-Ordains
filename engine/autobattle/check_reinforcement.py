@@ -7,14 +7,14 @@ if TYPE_CHECKING:
 
 from engine.battle.setup_team_characters import add_neutral_stage_character
 from engine.battle.check_reinforcement import condition_check
-from engine.constants import Default_Battle_Ground_Pos, Round_To_Battle_Time, Phase_To_Round
+from engine.constants import Default_Battle_Ground_Pos, Battle_Second_In_Round, Round_In_Phase
 
-Round_to_Second = Round_To_Battle_Time / Phase_To_Round
+Round_to_Second = Battle_Second_In_Round / Round_In_Phase
 
 
 def check_reinforcement(self: AutoBattle):
     """Check for reinforcement and add them to battle"""
-    for team, team_state in self.team_state.items():
+    for team, team_state in self.all_team_state.items():
         later_reinforcement = team_state["later_reinforcement"]
         for condition_type in tuple(later_reinforcement.keys()):
             condition_data = later_reinforcement[condition_type]
@@ -39,7 +39,7 @@ def check_reinforcement(self: AutoBattle):
                                                                                           Default_Battle_Ground_Pos)}
 
                                     self.add_auto_character(team, data)
-                                    self.team_state[team]["deployed"] += this_reinforcement[3]
+                                    self.all_team_state[team]["deployed"] += this_reinforcement[3]
 
                                     # remove reinforcement from list when all arrive
                                     reinforcement.remove(this_reinforcement)

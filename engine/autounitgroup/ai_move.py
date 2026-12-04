@@ -163,18 +163,18 @@ def auto_flank_ai(self: AutoUnitGroup):
         auto_random_walk(self)
 
 
-def auto_leader_common_ai(self: AutoUnitGroup, attack_range: (int, float)):
+def auto_commander_common_ai(self: AutoUnitGroup, attack_range: (int, float)):
     if not self.nearest_enemy or self.nearest_enemy_distance > attack_range:
         # keep moving to attack target point, stop moving if there are enemy to attack
         self.move_to_target_order()
 
 
 def auto_commander_melee_ai(self: AutoUnitGroup):
-    auto_leader_common_ai(self, self.ai_min_attack_range)
+    auto_commander_common_ai(self, self.ai_min_attack_range)
 
 
 def auto_commander_range_ai(self: AutoUnitGroup):
-    auto_leader_common_ai(self, self.ai_max_attack_range)
+    auto_commander_common_ai(self, self.ai_max_attack_range)
 
 
 def auto_air_ai(self: AutoUnitGroup):

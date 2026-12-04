@@ -6,12 +6,12 @@ from pygame import Vector2, Surface, SRCALPHA, draw
 from pygame.transform import flip
 
 from engine.army.army import Army
-from engine.constants import Culture_Policy_Integration, Turn_To_Phase
+from engine.constants import Culture_Policy_Integration, Phase_In_Turn
 from engine.uimenu.uimenu import PresetArmySetupUI, CharacterSelector, SliderMenu
 from engine.uiouterbattle.uiouterbattle import TacticalMap
 from engine.uioutergrand.uioutergrand import (GrandListUI, UIOuterGrand, ToggleButton, FactionCultureList)
 from engine.utils.text_making import (add_plus_to_number, text_render_with_bg, convert_modifier_number_to_percent_text,
-                                      make_long_text)
+                                      make_long_text, minimise_number_text)
 
 
 class CourtManagement(GrandListUI, UIOuterGrand):
@@ -1184,7 +1184,7 @@ class ArmyDeployManagement(UIOuterGrand):
                             self.portrait_button_showing[list_index] = (
                             army.army_followers[follower[0]][follower[1]][0],
                             follower[2])
-                            number_text = make_long_text((self.grab_text(str(int(assemble_time / Turn_To_Phase))),
+                            number_text = make_long_text((self.grab_text(str(int(assemble_time / Phase_In_Turn))),
                                                           self.grand_ui_images["turn"]), self.header_font,
                                                          with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)))
                             image.blit(number_text, number_text.get_rect(
@@ -1446,65 +1446,42 @@ class RegionManagement(UIOuterGrand):
     def popup_building_info(self, building, building_state=()):
         building_stat = self.building_list[building]
         grab_text = self.grab_text
-        text = [grab_text(("building", building, "Name")), "", ]
+        building_info_text = [grab_text(("building", building, "Name")), "", ]
 
         if building_state:
             add_empty_line_at_the_end = False
             if building_state[2]:
                 add_empty_line_at_the_end = True
-                text.append((grab_text(("ui", "info_text_building_change"))))
+                building_info_text.append((grab_text(("ui", "info_text_building_change"))))
             if not building_state[1]:
                 add_empty_line_at_the_end = True
-                text.append((grab_text(("ui", "info_text_building_damaged"))))
+                building_info_text.append((grab_text(("ui", "info_text_building_damaged"))))
             if not building_state[3]:
                 add_empty_line_at_the_end = True
-                text.append((grab_text(("ui", "info_text_building_inactive"))))
+                building_info_text.append((grab_text(("ui", "info_text_building_inactive"))))
             if add_empty_line_at_the_end:
-                text.append("")
+                building_info_text.append("")
 
-        text += [(grab_text(("ui", "info_header_cost")) + str(building_stat["Cost"]),
-                 self.grand_ui_images["gold"]),
-                (grab_text(("ui", "info_header_build_time")) + str(building_stat["Build Time"]),
-                 self.grand_ui_images["turn"])]
+        building_info_text += [(grab_text(("ui", "info_header_cost")) + str(building_stat["Cost"]),
+                                self.grand_ui_images["gold"]),
+                               (grab_text(("ui", "info_header_build_time")) + str(building_stat["Build Time"]),
+                                self.grand_ui_images["turn"])]
 
-        if building_stat["Precede"]:
-            text.append(grab_text(("ui", "info_header_precede")) +
-                        grab_text(("building", building_stat["Precede"], "Name")))
+        precede_building = building_stat["Precede"]
+        if precede_building:
+            building_info_text += [(grab_text(("ui", "info_header_precede")),
+                                    self.building_portraits[precede_building]["small"] if
+                                    precede_building in self.building_portraits else
+                                    self.building_portraits["default"]["small"])]
 
         if building_stat["Requirement"]:
-            text.append(grab_text(("ui", "info_header_requirement")) + str([
-                grab_text(("building", require_building, "Name")) for require_building in
-                building_stat["Requirement"]]).replace("'", ""))
-
-        garrison = False
-        garrison_text = grab_text(("ui", "info_header_garrison"))
-        garrison_count = {}
-
-        for garrison_stat in ("Leader Reinforcement", "Troop Reinforcement", "Air Reinforcement"):
-            for item in building_stat[garrison_stat]:
-                garrison_count[item] = garrison_count.get(item, 0) + 1
-
-        for key, value in garrison_count.items():
-            garrison = True
-            garrison_text += grab_text(("character", key, "Name")) + "x" + str(value) + ", "
-        if building_stat["Garrison Strategy"]:
-            garrison_text += grab_text(("strategy", building_stat["Garrison Strategy"], "Name")) + ", "
-            garrison = True
-        if garrison:
-            text.append(garrison_text[:-2])
-
-        recruit = False
-        recruit_text = grab_text(("ui", "info_header_recruit"))
-        for recruit_stat in ("Leader Recruit", "Troop Recruit", "Air Recruit"):
-            for item in building_stat[recruit_stat]:
-                recruit_text += grab_text(("character", item, "Name")) + ", "
-                recruit = True
-        if recruit:
-            text.append(recruit_text[:-2])
+            building_info_text.append([grab_text(("ui", "info_header_requirement"))] + [
+                self.building_portraits[require_building]["small"] if require_building in self.building_portraits else
+                self.building_portraits["default"]["small"] for require_building in building_stat["Requirement"]])
 
         for other_stat in ("Gold Income", "Supply Income", "Happiness"):
             if building_stat[other_stat]:
-                text.append((grab_text(("ui", "info_header_" + other_stat.lower().replace(" ", "_"))) +
+                building_info_text.append((grab_text(("ui", "info_header_" + other_stat.lower().replace(" ", "_"))) +
                              add_plus_to_number(str(building_stat[other_stat])),
                              self.grand_ui_images[other_stat.lower().split(" ")[0]]))
 
@@ -1514,13 +1491,40 @@ class RegionManagement(UIOuterGrand):
                 boost_text.append((add_plus_to_number(convert_modifier_number_to_percent_text(value))) + "%")
                 boost_text.append(self.grand_ui_images[boost_stat])
                 boost_text.append(" ")
-            text.append(boost_text)
+            building_info_text.append(boost_text)
 
         if building_stat["Influence"]:
-            text.append((grab_text(("ui", "info_header_influence")) +
+            building_info_text.append((grab_text(("ui", "info_header_influence")) +
                          add_plus_to_number(str(building_stat["Influence"])),
                          self.culture_coas[building_stat["Culture"]]["text"]))
-        self.text_popup.popup(self.cursor.rect, text,
+
+        garrison = False
+        garrison_text = [grab_text(("ui", "info_header_garrison"))]
+        garrison_count = {}
+
+        for garrison_stat in ("Leader Reinforcement", "Troop Reinforcement", "Air Reinforcement"):
+            for item in building_stat[garrison_stat]:
+                garrison_count[item] = garrison_count.get(item, 0) + 1
+
+        for key, value in garrison_count.items():
+            garrison = True
+            garrison_text += ["x" + str(value), self.character_portraits[key]["small"]["right"]]
+        if building_stat["Garrison Strategy"]:
+            garrison_text.append(grab_text(("strategy", building_stat["Garrison Strategy"], "Name")))
+            garrison = True
+        if garrison:
+            building_info_text.append(garrison_text)
+
+        recruit = False
+        recruit_text = [grab_text(("ui", "info_header_recruit"))]
+        for recruit_stat in ("Leader Recruit", "Troop Recruit", "Air Recruit"):
+            for item in building_stat[recruit_stat]:
+                recruit_text.append(self.character_portraits[item]["small"]["right"])
+                recruit = True
+        if recruit:
+            building_info_text.append(recruit_text)
+
+        self.text_popup.popup(self.cursor.rect, building_info_text,
                               width_text_wrapper=self.max_description_box_width)
         self.add_to_outer_ui_updater(self.text_popup)
 
@@ -1835,9 +1839,9 @@ class ArmySetup(PresetArmySetupUI, UIOuterGrand):
 
                                 if character:
                                     if character_type == "commander":
-                                        character_text = [self.grab_text(("ui", "info_text_army_commander_dismiss"))]
+                                        character_text = [self.grab_text(("ui", "info_text_army_commander_dismiss")), ""]
                                     else:
-                                        character_text = [self.grab_text(("ui", "info_text_army_follower_dismiss"))]
+                                        character_text = [self.grab_text(("ui", "info_text_army_follower_dismiss")), ""]
 
                                     if not character[1]:  # still not assembled
                                         for follower, assemble_time in army.can_assemble.items():
@@ -1885,7 +1889,8 @@ class ArmyManagement(UIOuterGrand):
 
 class GrandTacticalMap(TacticalMap, UIOuterGrand):
     def __init__(self, tactic_alert_image):
-        UIOuterGrand.__init__(self, player_cursor_interact=True)
+        self._layer = 10
+        UIOuterGrand.__init__(self)
         TacticalMap.__init__(self, tactic_alert_image)
         self.strategy_icons = self.grand.strategy_icons
         self.player_interact = False
@@ -1898,9 +1903,6 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
             self.draw_battle()
             self.update_timer = 0
             grand.battle_detail_ui.reset_detail()
-
-        if not UIOuterGrand.update(self, dt) and self.cursor.event and not grand.time_setting_ui.mouse_over and not grand.battle_detail.mouse_over:
-            self.remove_from_outer_ui_updater(grand.tactical_map_uis)
 
     def warn_strategy(self, strategy_base_posx, strategy):
         self.strategy_status.append([strategy_base_posx / self.map_scale_width, strategy, 3])
@@ -1962,29 +1964,92 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
 
 
 class BattleDetail(UIOuterGrand):
+    background_colour = (220, 220, 220)
+
     def __init__(self, pos):
+        self._layer = 12
         UIOuterGrand.__init__(self, player_cursor_interact=True)
+        self.header_font = self.game.preset_name_font
         self.font = self.game.large_generic_ui_font
-        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 100 * self.screen_scale_height))
-        self.image.fill((100, 100, 100))
+        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 250 * self.screen_scale_height))
+        self.image.fill(self.background_colour)
         self.battle = None
         self.rect = self.image.get_rect(midtop=pos)
         self.battle_detail = ()
 
     def reset_detail(self):
+        grand = self.grand
         battle_state = self.battle.battle_state
         team_1_state = battle_state["team"][1]
         team_2_state = battle_state["team"][2]
-        battle_detail = ((len(team_1_state["reinforcement_army"]), team_1_state["supply_resource"], team_1_state["supply_reserve"]),
-                         len(battle_state["team"][2]["reinforcement_army"]))
+        banner_info_value_list = grand.dots_army_info_banners[battle_state["base_pos"]].previous_state_value_list
+        battle_detail = ((len(team_1_state["reinforcement_army"]), minimise_number_text(team_1_state["supply_resource"]),
+                          minimise_number_text(team_1_state["supply_reserve"]),
+                          banner_info_value_list[0],
+                          minimise_number_text(team_1_state["loss"])),
+                         (len(team_2_state["reinforcement_army"]), minimise_number_text(team_2_state["supply_resource"]),
+                          minimise_number_text(team_2_state["supply_reserve"]),
+                          banner_info_value_list[1],
+                          minimise_number_text(team_2_state["loss"])))
         if self.battle_detail != battle_detail:
             self.battle_detail = battle_detail
-            self.image.fill((100, 100, 100))
-        battle_name = battle_state["name"]
-        battle_header_name_text = text_render_with_bg(battle_name[0], self.font)
-        battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(self.image.get_width() / 2, 0))
-        self.image.blit(battle_header_name_text, battle_header_name_text_rect)
+            self.image.fill(self.background_colour)
+            team_1_commander_icon = self.character_portraits[team_1_state["main_army"].commander_id]["mini"]["right"]
+            team_1_commander_rect = team_1_commander_icon.get_rect(midright=(self.image.get_width() * 0.4, self.image.get_height() / 2))
+            self.image.blit(team_1_commander_icon, team_1_commander_rect)
 
-        battle_name_text = text_render_with_bg(battle_name[1], self.font)
-        self.image.blit(battle_header_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
+            team_2_commander_icon = self.character_portraits[team_2_state["main_army"].commander_id]["mini"]["left"]
+            team_2_commander_rect = team_2_commander_icon.get_rect(midleft=(self.image.get_width() * 0.6, self.image.get_height() / 2))
+            self.image.blit(team_2_commander_icon, team_2_commander_rect)
 
+            reinforce_plus_text = text_render_with_bg(str(battle_detail[0][0]) + "+", self.font)
+            reinforce_plus_text_rect = reinforce_plus_text.get_rect(midright=team_1_commander_rect.midleft)
+            self.image.blit(reinforce_plus_text, reinforce_plus_text_rect)
+
+            reinforce_plus_text = text_render_with_bg("+" + str(battle_detail[1][0]), self.font)
+            reinforce_plus_text_rect = reinforce_plus_text.get_rect(midleft=team_2_commander_rect.midright)
+            self.image.blit(reinforce_plus_text, reinforce_plus_text_rect)
+
+            number_text = make_long_text((self.grand_ui_images["number_death"], battle_detail[0][4],
+                                          self.grand_ui_images["number"], battle_detail[0][3]), self.font)
+            number_text_rect = number_text.get_rect(midleft=(self.image.get_width() * 0.05, self.image.get_height() * 0.3))
+            self.image.blit(number_text, number_text_rect)
+
+            number_text = make_long_text((battle_detail[1][3], self.grand_ui_images["number"],
+                                          battle_detail[1][4], self.grand_ui_images["number_death"]), self.font)
+            number_text_rect = number_text.get_rect(midright=(self.image.get_width() * 0.95, self.image.get_height() * 0.3))
+            self.image.blit(number_text, number_text_rect)
+
+            supply_text = make_long_text((self.grand_ui_images["supply_reserve"], battle_detail[0][2],
+                                          self.grand_ui_images["supply"], battle_detail[0][1]), self.font)
+            supply_text_rect = supply_text.get_rect(midleft=(self.image.get_width() * 0.05, self.image.get_height() * 0.7))
+            self.image.blit(supply_text, supply_text_rect)
+
+            supply_text = make_long_text((battle_detail[1][1], self.grand_ui_images["supply"],
+                                          battle_detail[1][2], self.grand_ui_images["supply_reserve"]), self.font)
+            supply_text_rect = supply_text.get_rect(midright=(self.image.get_width() * 0.95, self.image.get_height() * 0.7))
+            self.image.blit(supply_text, supply_text_rect)
+
+            battle_name = battle_state["name"]
+            battle_header_name_text = text_render_with_bg(battle_name[0], self.header_font)
+            battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(self.image.get_width() / 2, 0))
+            self.image.blit(battle_header_name_text, battle_header_name_text_rect)
+
+            battle_name_text = text_render_with_bg(battle_name[1], self.header_font)
+            self.image.blit(battle_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
+
+    def update(self, dt):
+        grand = self.grand
+        if UIOuterGrand.update(self, dt):
+            pass
+        elif self.cursor.event and not grand.time_setting_ui.mouse_over and not grand.tactical_map_ui.mouse_over:
+            self.remove_from_outer_ui_updater(grand.tactical_map_uis)
+
+
+            # player army in battle, this will cause battle lost and armies retreat from battle,
+            # ask for confirmation first
+            # grand.activate_input_popup(("confirm_input", "retreat",
+            #                             (region_id, grand.shift_press)),
+            #                            self.grab_text(
+            #                                ("ui", "warn_input_retreat")),
+            #                            self.grand.confirm_popup_uis)

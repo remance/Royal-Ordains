@@ -15,10 +15,11 @@ def check_enemy_army(self):
         region_owner = current_campaign_state["region"][self.current_region]["control"]
 
         for army in dots_army_occupation[self.base_pos]:
-            if army != self and army.faction not in alliance:  # enemy faction
+            if (army != self and not army.disable_timer and army.faction not in alliance and
+                    army.faction != self.faction):  # enemy faction
                 # get enemy alliance
                 if not enemy_alliance:
-                    enemy_alliance = current_campaign_state["faction"][self.faction]["alliance"]
+                    enemy_alliance += current_campaign_state["faction"][self.faction]["alliance"] + [army.faction]
                     battle_army_list[2].append(army)
                     campaign_battle_army.append(army.game_id)
                 elif army.faction in enemy_alliance:  # enemy army join the battle
@@ -49,13 +50,14 @@ def check_enemy_army(self):
             if self.faction == battle_faction[1] or battle_faction[1] in faction_state["alliance"]:
                 team = 2
             campaign_battle_army.append(self.game_id)
-            team_state = current_campaign_state["battle"]["battles"][self.base_pos].team_state[team]
-            current_campaign_state["battle"]["battles"][self.base_pos].team_state[team]["reinforcement_army"].append(
-                self)
+            battle = current_campaign_state["battle"]["battles"][self.base_pos]
+            team_state = battle.all_team_state[team]
+
             if self.belong_to_player_faction and self.faction not in battle_faction:
                 # replace battle faction as player when player faction join for banner colouring
                 battle_faction[team - 1] = self.faction
-            self.battle.add_new_army_to_reinforcement(team_state, self)
+
+            battle.add_new_reinforcement_army_arrive(self, team_state)
             if self.belong_to_player_faction:
                 grand.army_list_ui.reset_card(self)
             return True

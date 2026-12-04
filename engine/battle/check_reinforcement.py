@@ -12,7 +12,7 @@ from engine.constants import Default_Battle_Ground_Pos
 
 def check_reinforcement(self: Battle):
     """Check for reinforcement and add them to battle"""
-    for team, team_state in self.team_state.items():
+    for team, team_state in self.all_team_state.items():
         later_reinforcement = team_state["later_reinforcement"]
         for condition_type in tuple(later_reinforcement.keys()):
             condition_data = later_reinforcement[condition_type]
@@ -41,7 +41,7 @@ def check_reinforcement(self: Battle):
                                                                                data | self.character_list[character],
                                                                                self.team_commander[team])
                                         add_battle_character.enter_stage()
-                                        self.team_state[team]["deployed"] += 1
+                                        self.all_team_state[team]["deployed"] += 1
                                         self.last_char_game_id += 1
 
                                         this_reinforcement[3] -= 1

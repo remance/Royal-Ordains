@@ -12,7 +12,7 @@ from engine.constants import Default_Battle_Ground_Pos, Default_Battle_Float_Pos
 
 def setup_team_characters(self: Battle, stage_data: dict):
     """Setup all characters at the start of battle, not used for character spawn afterward"""
-    for team, team_state in self.team_state.items():
+    for team, team_state in self.all_team_state.items():
         if "unit" in team_state:
             if team_state["commander_character"]:
                 data = {key: value for key, value in team_state["commander_character"].items()}
@@ -38,7 +38,7 @@ def setup_team_characters(self: Battle, stage_data: dict):
 
         elif team_state["main_army"]:
             data = {}
-            if self.team_state[team]["start_pos"] == 0:
+            if self.all_team_state[team]["start_pos"] == 0:
                 start_x = Team_Start_x_Distance
             else:
                 start_x = self.base_stage_end - Team_Start_x_Distance

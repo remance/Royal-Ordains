@@ -21,11 +21,11 @@ def activate_strategy(self: Battle, team: int, strategy_id: str, base_pos_x: (in
     range_check = stat["Range"]
     stat_property = stat["Property"]
     commander = self.team_commander[team]
-    this_team_state = self.team_state[team]
-    if (this_team_state["strategy_resource"] > stat["Resource Cost"] and (
+    team_state = self.all_team_state[team]
+    if (team_state["strategy_resource"] > stat["Resource Cost"] and (
             not commander or not stat["Activate Range"] or
             abs(commander.base_pos[0] - base_pos_x) < stat["Activate Range"])):
-        this_team_state["strategy_resource"] -= stat["Resource Cost"]
+        team_state["strategy_resource"] -= stat["Resource Cost"]
 
         if team == self.player_team:
             self.drama_text.queue.append((False, self.grab_text(("strategy", strategy_id, "Ally")), None))
@@ -35,7 +35,7 @@ def activate_strategy(self: Battle, team: int, strategy_id: str, base_pos_x: (in
 
         StrategyIcon(strategy_id, base_pos_x)
 
-        this_strategy_cooldown = this_team_state["strategy_cooldown"][strategy_id]
+        this_strategy_cooldown = team_state["strategy_cooldown"][strategy_id]
         for index, value in enumerate(this_strategy_cooldown):
             if not value:  # replace cooldown 0 with strategy cooldown
                 this_strategy_cooldown[index] = stat["Cooldown"]
@@ -61,7 +61,7 @@ def activate_strategy(self: Battle, team: int, strategy_id: str, base_pos_x: (in
 
         if stat["Damage Effects"]:
             for effect_stat in stat["Damage Effects"]:
-                if not this_team_state["start_pos"]:  # assume that the data is based on right side origin
+                if not team_state["start_pos"]:  # assume that the data is based on right side origin
                     # effect come from left side to right
                     direction = "right"
                     angle = effect_stat[4]

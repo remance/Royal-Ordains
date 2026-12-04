@@ -536,7 +536,7 @@ class CombatCharacter(NonCombatCharacter):
 
         if self.ai_behaviour in ai_prepare_dict:
             self.ai_prepare = MethodType(ai_prepare_dict[self.ai_behaviour], self)
-        self.start_pos = self.battle.team_state[self.team]["start_pos"]
+        self.start_pos = self.battle.all_team_state[self.team]["start_pos"]
         if not self.start_pos:
             self.retreat_pos = -10000
         else:
@@ -582,7 +582,7 @@ class CombatCharacter(NonCombatCharacter):
 
         self.retreat_stage_end = self.base_stage_end + (self.sprite_width * 2)
         self.retreat_stage_start = -self.sprite_width * 2
-        self.enemy_start_pos = self.battle.team_state[self.enemy_team]["start_pos"]
+        self.enemy_start_pos = self.battle.all_team_state[self.enemy_team]["start_pos"]
 
         if self.movesets:
             if self.is_commander:
@@ -650,7 +650,7 @@ class CombatCharacter(NonCombatCharacter):
                     hold_check = True
 
             if self.sprite_deal_damage and self.penetrate:
-                if hold_check and self.hit_collide_check():  # release hold when hit something
+                if self.hit_collide_check() and hold_check:  # release hold when hit something
                     hold_check = False
                     self.hold_timer = 5
                 if not self.penetrate and "run" in self.current_action:
@@ -833,7 +833,7 @@ class CommanderCombatCharacter(CombatCharacter):
         self.total_power_score = 0
         CombatCharacter.__init__(self, game_id, character_data, is_commander=True, additional_layer=100000000)
         max_ai_commander_range = self.ai_max_attack_range
-        for strategy in self.battle.team_state[self.team]["strategy_cooldown"]:
+        for strategy in self.battle.all_team_state[self.team]["strategy_cooldown"]:
             strategy_stat = self.battle.strategy_list[strategy]
             if strategy_stat["Activate Range"] > max_ai_commander_range:
                 max_ai_commander_range = strategy_stat["Activate Range"]

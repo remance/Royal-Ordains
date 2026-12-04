@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 def call_reinforcement_to_battle(self: Battle, team: int, call_type: str, character_index: int):
     """Call unit to battle, add to reinforcement list"""
-    team_state = self.team_state[team]
+    team_state = self.all_team_state[team]
     if call_type == "leader":
         call_pool = team_state["leader_call_list"]
         if team == 1:

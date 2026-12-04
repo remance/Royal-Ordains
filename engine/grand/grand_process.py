@@ -5,19 +5,19 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
-from engine.constants import Round_To_Game_Time, Turn_To_Phase, Phase_To_Round
+from engine.constants import Game_Second_In_Round, Phase_In_Turn, Round_In_Phase
 
 
 def grand_process(self: Grand, dt: float):
     current_campaign_state = self.current_campaign_state
     current_campaign_state["round_timer"] += dt
-    if current_campaign_state["round_timer"] > Round_To_Game_Time:
-        current_campaign_state["round_timer"] -= Round_To_Game_Time
-        if current_campaign_state["round"] < Phase_To_Round:
+    if current_campaign_state["round_timer"] > Game_Second_In_Round:
+        current_campaign_state["round_timer"] -= Game_Second_In_Round
+        if current_campaign_state["round"] < Round_In_Phase:
             current_campaign_state["round"] += 1
         else:
             current_campaign_state["round"] = 1
-            if current_campaign_state["phase"] < Turn_To_Phase:
+            if current_campaign_state["phase"] < Phase_In_Turn:
                 current_campaign_state["phase"] += 1
             else:  # pass final phase, increase turn and reset phase
                 current_campaign_state["phase"] = 1

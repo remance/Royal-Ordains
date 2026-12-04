@@ -7,9 +7,9 @@ if TYPE_CHECKING:
 
 from math import ceil
 
-from engine.constants import Turn_To_Phase
+from engine.constants import Phase_In_Turn
 
-time_per_phase = 1 / Turn_To_Phase  # 1 cosmic time is 1 turn
+time_per_phase = 1 / Phase_In_Turn  # 1 cosmic time is 1 turn
 
 
 def change_phase(self: Grand, phase_change: bool = True):
@@ -28,10 +28,16 @@ def change_phase(self: Grand, phase_change: bool = True):
 
     # process respective faction ai assigned to the phase
 
+    if phase_change:
+        for army in self.dots_army_garrison.values():
+            army.change_phase()
+
     # process faction state
     building_path_for_requirement_check = self.building_path_for_requirement_check
     for faction, faction_state in current_campaign_state["faction"].items():
         if phase_change:
+            # sort update list by power, higher power army get update first and act as leading army
+            faction_state["army"].sort(key=lambda x: x.power, reverse=True)
             for army in faction_state["army"]:
                 army.change_phase()
 

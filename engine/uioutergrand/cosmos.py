@@ -4,7 +4,7 @@ from pygame import Vector2, draw, Surface
 from pygame.mask import from_surface
 from pygame.transform import rotate
 
-from engine.constants import Turn_To_Phase
+from engine.constants import Phase_In_Turn
 from engine.uioutergrand.uioutergrand import UIOuterGrand
 from engine.utils.rotation import set_rotate
 
@@ -107,7 +107,7 @@ class CosmosUI(UIOuterGrand):
         self.original_image = self.grand.cosmos_ui_images["cosmos"].copy()
 
         self.image_center = (self.image.get_width() / 2, self.image.get_height() / 2)
-        self.one_phase_dt = 1 / Turn_To_Phase
+        self.one_phase_dt = 1 / Phase_In_Turn
 
         # Create the earth
         self.terra = CosmicEntity(15, 0, (50, 50, 180), "earth",
@@ -233,7 +233,7 @@ class CosmosUI(UIOuterGrand):
                         "event_cosmos", self.grab_text(("ui", "cosmos_" + event)),
                         str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]), ()))
 
-            current_campaign_state["cosmic_event"][event] = Turn_To_Phase * event_data["Duration"]
+            current_campaign_state["cosmic_event"][event] = Phase_In_Turn * event_data["Duration"]
 
     def phase_change(self):
         self.must_update_image = True

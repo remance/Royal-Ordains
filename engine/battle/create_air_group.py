@@ -11,11 +11,11 @@ from engine.character.character import AirCombatCharacter, CommanderCombatCharac
 def create_air_group(self: Battle, character_id: str, team: int, commander_character: CommanderCombatCharacter):
     this_group = []
     number = self.character_list[character_id]["Arrive Per Call"]
-    self.team_state[team]["deployed"] += number
+    self.all_team_state[team]["deployed"] += number
     for _ in range(int(number)):
         this_group.append(
             AirCombatCharacter(self.last_char_game_id, self.character_list[character_id] |
                                {"ID": character_id, "Team": team, "POS": (-10000, 0)},
                                commander_character=commander_character))
         self.last_char_game_id += 1
-    self.team_state[team]["air_group"].append(this_group)
+    self.all_team_state[team]["air_group"].append(this_group)

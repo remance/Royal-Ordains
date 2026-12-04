@@ -282,7 +282,7 @@ class Command(UIOuterBattle):
 
     def setup(self):
         self.player_team = self.battle.player_team
-        self.player_team_stat = self.battle.team_state[self.player_team]
+        self.player_team_stat = self.battle.all_team_state[self.player_team]
         self.player_enemy_team = self.battle.player_enemy_team
         self.player_air_group = self.player_team_stat["air_group"]
         self.check_air_group = None
@@ -477,7 +477,7 @@ class Command(UIOuterBattle):
                                 # active or completely dead air group cannot be activated
                                 if self.player_air_group_number[air_group]:
                                     self.battle.call_in_air_group(self.player_team, (air_group,),
-                                                                  self.battle.team_state[self.player_enemy_team][
+                                                                  self.battle.all_team_state[self.player_enemy_team][
                                                                       "start_pos"])
                             elif self.event_alt_press:
                                 if (self.player_air_group_number[air_group] and
@@ -495,7 +495,7 @@ class Command(UIOuterBattle):
         if character not in self.cache_stat:
             # Cache stuffs that are static
             character_data = self.character_list[character]
-            char_stat = [grab_text(("ui", "info_header_name")) + grab_text(("character", character, "Name")),
+            char_stat = [grab_text(("character", character, "Name")) + " (" + str(character_data["Arrive Per Call"]) + ")",
                          grab_text(("ui", "info_header_call_keybind")) +
                          pygame_key_name(self.battle.player_key_bind[call_shortcut_name]),
                          grab_text(("character", character, "Description")),
@@ -997,7 +997,7 @@ class StrategySelect(UIOuterBattle):
 
     def setup(self):
         self.player_team = self.battle.player_team
-        self.player_team_stat = self.battle.team_state[self.player_team]
+        self.player_team_stat = self.battle.all_team_state[self.player_team]
         self.strategy_status = {}
         self.strategy_rect = {}
         self.image = self.base_image.copy()
@@ -1180,7 +1180,7 @@ class PlayerBattleInteract(UIOuterBattle):
                                 line_end = (pos_to_use + self.current_strategy_range) - (
                                         battle.shown_camera_center_pos[0] - self.battle_camera.camera_w_center)
 
-                                if battle.team_state[battle.player_team]["strategy_resource"] > \
+                                if battle.all_team_state[battle.player_team]["strategy_resource"] > \
                                         battle.strategy_list[battle.player_selected_strategy]["Resource Cost"]:
                                     # green line when enough resource to use
                                     colour = (120, 180, 80)
@@ -1253,7 +1253,7 @@ class BattleResult(UIOuterBattle, BoxUI):
         # Always assume that main army of team 1 and 2 exist
         screen_scale_width = self.screen_scale_width
         screen_scale_height = self.screen_scale_height
-        team_state = self.battle.team_state
+        team_state = self.battle.all_team_state
         if team_state[1]["main_army"]:
             portrait = self.character_portraits[team_state[1]["main_army"].commander_id]["character_ui"]
             self.image.blit(portrait,

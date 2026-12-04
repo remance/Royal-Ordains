@@ -11,16 +11,17 @@ def change_region_control(self: Grand, region_id, new_faction_id):
     campaign_region_state = current_campaign_state["region"]
     this_region_state = campaign_region_state[region_id]
 
+    base_pos = self.region_list[region_id]["Settlement POS"]
     if new_faction_id == self.player_faction:
         self.event_notification_ui.add_new_event((
             "event_good", self.grab_text(("ui", "info_text_gain_region")) + self.grab_text(("region", region_id, "Name")),
             str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]),
-            self.region_list[region_id]["Settlement POS"]))
+            base_pos))
     elif this_region_state["control"] == self.player_faction:
         self.event_notification_ui.add_new_event((
             "event_bad", self.grab_text(("ui", "info_text_lose_region")) + self.grab_text(("region", region_id, "Name")),
             str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]),
-            self.region_list[region_id]["Settlement POS"]))
+            base_pos))
 
     new_faction_owner_campaign_state = current_campaign_state["faction"][new_faction_id]
     # remove region control from old faction
@@ -40,3 +41,4 @@ def change_region_control(self: Grand, region_id, new_faction_id):
         self.region_management_ui.change_selected_region(None)
     self.mini_map.change_grand_faction(campaign_region_state)
     self.region_object_list[region_id].change_owner_state(new_faction_id, play_animation=True)
+    self.cal_region_income_recruit(new_faction_id, region_id, control_change=True)

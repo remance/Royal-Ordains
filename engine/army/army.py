@@ -1,6 +1,6 @@
 from engine.army.change_commander import change_commander
 from engine.army.change_follower import change_follower
-from engine.army.change_phase import change_phase
+from engine.army.change_phase import change_phase, garrison_change_phase
 from engine.army.check_assemble import check_assemble
 from engine.army.check_enemy_army import check_enemy_army
 from engine.army.deploy_army_from_reserve import deploy_army_from_reserve
@@ -8,7 +8,6 @@ from engine.army.issue_move_command import issue_move_command
 from engine.army.remove_army_from_active import remove_army_from_active
 from engine.army.remove_army_from_reserve import remove_army_from_reserve
 from engine.army.reset_stat import reset_stat
-from engine.utils.common import empty_method
 
 
 class Army:
@@ -38,6 +37,7 @@ class Army:
         self.commander_id = commander_char_id
         self.custom_preset_id = custom_preset_id
         self.commander_actor = None
+        self.disable_timer = 0
         self.leadership = 0
         self.strategy_regen = 0
         self.total_number = 0
@@ -70,6 +70,8 @@ class Army:
             self.enable_assemble = grand_state["enable_assemble"]
             self.activity = grand_state["activity"]
             self.current_region = grand_state["current_region"]  # current region the army is at
+            if "disable_timer" in grand_state:
+                self.disable_timer = grand_state["disable_timer"]
 
             self.base_world_map = self.grand.map_data.base_world_map
             self.sort_dot_army_occupation = self.grand.sort_dot_army_occupation
@@ -98,12 +100,12 @@ class Army:
                 "Supply": self.supply, "Max Supply": self.max_supply, "custom_preset_id": self.custom_preset_id,
                 "grand_state": {"activity": self.activity, "enable_resupply": self.enable_resupply,
                                 "enable_assemble": self.enable_assemble, "base_pos": self.base_pos,
-                                "current_region": self.current_region, },
+                                "current_region": self.current_region, "disable_timer": self.disable_timer},
                 }
 
 
 class GarrisonArmy(Army):
-    change_phase = empty_method
+    change_phase = garrison_change_phase
 
     def __init__(self, army_id: str, faction: str, culture: str, commander_char_id: str, army_followers: dict,
                  garrison_strategy: tuple | list = ()):

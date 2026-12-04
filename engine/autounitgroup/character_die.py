@@ -3,6 +3,7 @@ from random import choice
 
 def character_die(self, character, retreat=False):
     # add corpse
+    team_state = self.battle.all_team_state
     if not retreat and not self.no_corpse:
         if self.direction == "right":
             corpse_pos = self.base_pos[0] - (self.group_character.index(character) * 20)
@@ -20,8 +21,9 @@ def character_die(self, character, retreat=False):
     if not self.is_summon:
         if retreat:
             # manage to retreat mean return some supply but not give any to enemy
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
+            team_state[self.team]["supply_reserve"] += self.supply * 0.5
         else:
-            self.battle.team_state[self.team]["supply_reserve"] += self.supply * 0.5
-            self.battle.team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
+            team_state[self.team]["loss"] += 1
+            team_state[self.team]["supply_reserve"] += self.supply * 0.5
+            team_state[self.enemy_team]["supply_reserve"] += self.supply * 0.25
 

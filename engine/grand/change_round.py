@@ -1,4 +1,4 @@
-from engine.constants import Round_To_Game_Time
+from engine.constants import Game_Second_In_Round
 
 
 def change_round(self):
@@ -7,5 +7,5 @@ def change_round(self):
         battle.change_round()
 
     if self.tactical_map_ui in self.outer_ui_updater:
-        self.tactical_map_ui.update_timer = Round_To_Game_Time
+        self.tactical_map_ui.update_timer = Game_Second_In_Round
         self.tactical_map_ui.update(0)

@@ -46,6 +46,7 @@ from engine.grand.draw_route import draw_route
 from engine.grand.fix_camera import fix_camera
 from engine.grand.give_faction_gift import give_faction_gift
 from engine.grand.grand_process import grand_process
+from engine.grand.issue_battle_retreat import issue_battle_retreat
 from engine.grand.make_esc_menu import make_esc_menu
 from engine.grand.offer_faction_ally import offer_faction_ally
 from engine.grand.player_input import player_input_grand, battle_no_player_input_grand
@@ -108,6 +109,7 @@ class Grand:
     fix_camera = fix_camera
     give_faction_gift = give_faction_gift
     grand_process = grand_process
+    issue_army_battle_retreat = issue_battle_retreat
     make_esc_menu = make_esc_menu
     offer_faction_ally = offer_faction_ally
     play_sound_effect = play_sound_effect
@@ -193,7 +195,8 @@ class Grand:
 
         self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 1000)])
 
-        self.text_popup = TextPopup(font_size=56)
+        self.text_popup = self.game.text_popup
+        self.pinned_text_popup = self.game.pinned_text_popup
 
         self.input_box = game.input_box
         self.input_ui = game.input_ui
@@ -440,9 +443,9 @@ class Grand:
         self.player_collapsable_uis = (list(self.army_deploy_uis) + list(self.culture_management_uis) +
                                        list(self.diplomacy_management_uis) + list(self.army_reserve_setup_uis) +
                                        list(self.court_management_uis) + list(self.region_management_uis) +
-                                       list(self.army_management_uis) +
+                                       list(self.army_management_uis) + list(self.tactical_map_uis) +
                                        # list(self.tech) +
-                                       [self.cosmic_ui, self.tactical_map_ui])
+                                       [self.cosmic_ui,])
 
         self.always_uis = (self.player_interact, self.mini_map, self.map_setting_option_ui,
                            self.mini_cosmic_ui, self.time_setting_ui, self.menu_bar_ui, self.cursor)

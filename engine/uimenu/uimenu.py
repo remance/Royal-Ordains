@@ -16,12 +16,12 @@ from engine.constants import (Custom_Default_Culture, Default_Showcase_Character
                               Default_Showcase_Character, Opposite_Team)
 from engine.utils.common import keyboard_mouse_press_check
 from engine.utils.data_loading import load_image
-from engine.utils.text_making import text_render_with_bg, make_long_text, add_comma_number
+from engine.utils.text_making import text_render_with_bg, make_long_text, add_comma_number, infinity
 
 none_type = type(None)
 
 
-@lru_cache(maxsize=2 ** 8)
+@lru_cache(maxsize=8192)
 def draw_text(text, font, color, ellipsis_length=None):
     # NOTE: this can be very slow. Imagine you have a very long text it has to step down each
     #       character till it find the character length that works.
@@ -318,6 +318,10 @@ class MenuCursor(UIMenu):
             mouse, 1, self.is_middle_mouse_select_just_down, self.is_middle_mouse_select_down,
             self.is_middle_mouse_select_just_up)
         self.middle_mouse_select_up = self.is_middle_mouse_select_just_up
+        if self.middle_mouse_select_up:
+            game = self.game
+            game.remove_from_ui_updater(game.pinned_text_popup)
+            game.grand.remove_from_outer_ui_updater(game.pinned_text_popup)
 
         if any((self.is_select_just_down, self.is_alt_select_just_down, self.is_middle_mouse_select_just_down,
                 self.is_select_just_up, self.is_alt_select_just_up, self.is_middle_mouse_select_just_up)):
@@ -547,6 +551,7 @@ class CharacterSelector(UIMenu):
         self._layer = 11
         UIMenu.__init__(self)
         self.character_portraits = self.game.sprite_data.character_portraits
+        self.strategy_icons = self.game.sprite_data.strategy_icons
         self.character_list = self.game.character_list
         self.race_list = self.game.race_list
         self.custom_character_setup = self.game.stat_data.custom_character_setup
@@ -659,7 +664,7 @@ class CharacterSelector(UIMenu):
                     influence_cost_mod = (1 - culture_state[character_culture]["influence"]) * 2
 
             character_text.append((grab_text(("ui", "info_header_cost_upkeep")) + add_comma_number(
-                int(character_data["Cost"] + (character_data["Cost"] * influence_cost_mod))) + "(" + add_comma_number(
+                int(character_data["Cost"] + (character_data["Cost"] * influence_cost_mod))) + " (" + add_comma_number(
                 int(character_data["Upkeep"] + (character_data["Upkeep"] * influence_cost_mod))) + ")",
                                   self.grand_ui_images["gold"]))
         else:
@@ -676,9 +681,12 @@ class CharacterSelector(UIMenu):
             character_text.append((grab_text(("ui", "info_header_leadership")) + str(
                 character_data["Leadership"]), self.grand_ui_images["leadership"]))
         if character_data["Strategy"]:
-            character_text.append(
-                grab_text(("ui", "info_header_strategy")) + grab_text(
-                    ("strategy", character_data["Strategy"], "Name")))
+            character_text.append((grab_text(("ui", "info_header_strategy")),
+                                   {self.grab_text(("strategy", character_data["Strategy"], "Name")):
+                                        self.strategy_icons[character_data["Strategy"]]} if
+                                   character_data["Strategy"] in self.strategy_icons else
+                                   {self.grab_text(("strategy", character_data["Strategy"], "Name")):
+                                        self.strategy_icons["default"]}))
         if character_data["Supply"]:
             character_text.append(
                 (grab_text(("ui", "info_header_supply_cost")) + str(character_data["Supply"]),
@@ -774,12 +782,15 @@ class CharacterSelector(UIMenu):
                                         [[0, key] for key in animation_list if key != "Default"])
                                     game.lorebook_character_description_showcase.change_character(character_id)
                                     game.lorebook_character_moveset_showcase.change_moveset(character_id, None)
+                        elif self.event_middle_mouse_press:
+                            game.pin_text_popup()
                         else:
                             char_stat = self.grab_character_stat_text(character_id, character_data,
                                                                       race_data)
 
                             game.text_popup.popup(self.cursor.rect, char_stat,
-                                                  width_text_wrapper=int(1000 * self.screen_scale_width))
+                                                  width_text_wrapper=int(1000 * self.screen_scale_width),
+                                                  pinnable=True)
                             self.add_to_ui_updater(game.text_popup)
                     return
 
@@ -1158,7 +1169,7 @@ class PresetArmySetupUI(UIMenu):
         self.preset_cost = self.game.showcase_army.cost
         self.preset_supply = self.game.showcase_army.total_supply_usage
         self.preset_leadership = self.game.showcase_army.leadership
-        self.game.custom_army_title_popup.change_text(self.current_preset_name, self.preset_cost,
+        self.game.custom_army_title_popup.change_text("", self.preset_cost,
                                                       self.preset_supply, self.preset_leadership)
         self.game.custom_preset_army_title.change_text(self.current_preset_name, self.preset_cost,
                                                        self.preset_supply, self.preset_leadership)
@@ -2477,7 +2488,7 @@ class CustomPresetTitle(UIMenu):
         text_rect = text_surface.get_rect(midleft=(0, self.image.get_height() / 2))
         self.image.blit(text_surface, text_rect)
 
-        text_stuff = [self.grab_text(("ui", "info_header_leadership")) + add_comma_number(int(leadership)),
+        text_stuff = [add_comma_number(int(leadership)),
                       self.grand_ui_images["leadership"],
                       "/" + self.grab_text(("ui", "info_header_supply_max_usage")) + add_comma_number(int(supply)),
                       self.grand_ui_images["supply"],
@@ -2522,7 +2533,7 @@ class TickBox(UIMenu):
 class TextPopup(UIMenu):
     def __init__(self, font_size=48, layer=30):
         self._layer = layer
-        UIMenu.__init__(self, player_cursor_interact=False)
+        UIMenu.__init__(self, player_cursor_interact=True)
         self.font_size = int(font_size * self.screen_scale_height)
         self.font = Font(self.ui_font["main_button"], self.font_size)
         self.pos = (0, 0)
@@ -2532,49 +2543,37 @@ class TextPopup(UIMenu):
         self.last_shown_id = None
         self.popup_rect = None
         self.text_input = ""
+        self.hoverable_popup_text_rect = {}
         self.image = Surface((0, 0))
 
     def popup(self, popup_rect, text_input, width_text_wrapper=None, custom_screen_size=None,
-              bg_colour=(220, 220, 220), font_colour=(30, 30, 30)):
+              bg_colour=(220, 220, 220), font_colour=(30, 30, 30), pinnable=False):
         """Pop out text box with input text list in multiple line"""
         if self.text_input != text_input:  # only recreate image surface for new text input
+            self.hoverable_popup_text_rect = {}
             font = self.font
-            font_size = self.font_size
             if type(text_input) is str:
                 text_input = [text_input]
+            if pinnable:
+                text_input += ["", self.grab_text(("ui", "info_text_pin_popup_instruction"))]
             text_surfaces = []
-            if width_text_wrapper:  # has specific popup width size
-                max_height = 0
-                max_width = width_text_wrapper
-                for text in text_input:
-                    if type(text) in (list, tuple):
-                        text_image = make_long_text(text, font,
-                                                    color=font_colour, specific_width=width_text_wrapper)
-                        text_surfaces.append(text_image)
-                        max_height += text_image.get_height()
-                    else:
-                        image_height = int((font.size(text)[0] + font_size) / width_text_wrapper)
-                        if not image_height:  # only one line
-                            text_image = Surface((width_text_wrapper,
-                                                  font_size), SRCALPHA)
-                            surface = font.render(text, True, font_colour)
-                            text_image.blit(surface, (0, 0))
-                        else:
-                            text_image = make_long_text(text, font,
-                                                        color=font_colour, specific_width=width_text_wrapper)
-                        text_surfaces.append(text_image)
-                        max_height += text_image.get_height()
-            else:
-                max_width = 0
-                max_height = 0
-                for text in text_input:
-                    surface = self.font.render(text, True, font_colour)
-                    text_surfaces.append(surface)  # text input font surface
-                    text_rect = surface.get_rect(
-                        topleft=(self.font_size, self.font_size))  # text input position at (1, 1) on white box image
-                    if text_rect.width > max_width:
-                        max_width = text_rect.width
-                    max_height += self.font_size
+            max_height = 0
+            max_width = 0
+            for text in text_input:
+                if type(text) not in (list, tuple):
+                    text = (text, )
+                text_image = make_long_text(text, font,
+                                            color=font_colour, specific_width=width_text_wrapper)
+                text_surfaces.append(text_image)
+                if type(text_image) is tuple:
+                    text_image = text_image[0]
+                max_height += text_image.get_height()
+                if width_text_wrapper:  # has specific popup width size
+                    max_width = width_text_wrapper
+                else:
+                    surface_width = text_image.get_width()
+                    if surface_width > max_width:
+                        max_width = surface_width
 
             self.image = Surface((max_width + self.black_border_size_x4,
                                   max_height + self.black_border_size_x4))  # white Box
@@ -2585,6 +2584,11 @@ class TextPopup(UIMenu):
 
             height = self.black_border_size
             for surface in text_surfaces:
+                if type(surface) is tuple:
+                    for key, rect in surface[1].items():  # add line height to rect
+                        rect.y += height
+                        self.hoverable_popup_text_rect[key] = rect
+                    surface = surface[0]
                 text_rect = surface.get_rect(topleft=(self.black_border_size_x2, height))
                 self.image.blit(surface, text_rect)  # blit text
                 height += surface.get_height()
@@ -2619,6 +2623,16 @@ class TextPopup(UIMenu):
                 else:
                     self.rect = self.image.get_rect(topleft=popup_rect)
         self.popup_rect = popup_rect
+
+    def update(self, dt):
+        if self.hoverable_popup_text_rect and UIMenu.update(self, dt):
+            inside_mouse_pos = Vector2(
+                (self.cursor.pos[0] - self.rect.topleft[0]),
+                (self.cursor.pos[1] - self.rect.topleft[1]))
+            for key, rect in self.hoverable_popup_text_rect.items():
+                if rect.collidepoint(inside_mouse_pos):
+                    self.game.text_popup.popup(self.cursor.rect, key, bg_colour=(230, 230, 120))
+                    self.add_to_ui_updater(self.game.text_popup)
 
 
 class BoxUI(UIMenu, Containable, Container):

@@ -10,7 +10,7 @@ from math import ceil
 
 from pygame.mixer import Sound
 
-from engine.constants import Opposite_Team, Round_To_Battle_Time, Battle_Supply_Transfer_Rate
+from engine.constants import Opposite_Team, Battle_Second_In_Round, Battle_Supply_Transfer_Rate
 
 
 def mode_battle_process(self: Battle):
@@ -91,7 +91,7 @@ def mode_battle_process(self: Battle):
 
         self.check_reinforcement()
 
-        for team, team_state in self.team_state.items():
+        for team, team_state in self.all_team_state.items():
             team_state["strategy_cooldown"] = {key: [cooldown - dt if cooldown > dt else 0 for cooldown in value] for
                                                key, value in team_state["strategy_cooldown"].items()}
             team_commander = self.team_commander[team]
@@ -187,33 +187,7 @@ def mode_battle_process(self: Battle):
                 result = "defeat"
                 self.winner_team = int(win_team)
 
-                # give upto 15% of loser's max supply to winning team
-                loser_team = Opposite_Team[self.winner_team]
-
-                gain_supply = 0
-                transfer_supply = ceil(self.team_state[loser_team]["total_supply"] * 0.2)
-                remain_supply = self.team_state[loser_team]["supply_resource"] + self.team_state[loser_team][
-                    "supply_reserve"] * 0.2
-                if transfer_supply < remain_supply:  # max supply is less than remain supply, use remain instead
-                    transfer_supply = remain_supply
-                if transfer_supply > self.team_state[loser_team]["supply_resource"]:
-                    # transfer from remaining active supply
-                    gain_supply += self.team_state[loser_team]["supply_resource"]
-                    transfer_supply -= self.team_state[loser_team]["supply_resource"]
-                    self.team_state[loser_team]["supply_resource"] = 0
-                    # transfer the rest from reserve
-                    if self.team_state[loser_team]["supply_reserve"] < transfer_supply:
-                        # not enough in reserve give whatever remain left
-                        gain_supply += self.team_state[loser_team]["supply_reserve"]
-                        self.team_state[loser_team]["supply_reserve"] = 0
-                    else:
-                        gain_supply += transfer_supply
-                        self.team_state[loser_team]["supply_reserve"] -= transfer_supply
-                else:
-                    gain_supply += transfer_supply
-                    self.team_state[loser_team]["supply_resource"] -= transfer_supply
-
-                self.team_state[self.winner_team]["supply_resource"] += gain_supply
+                self.distribute_end_battle_supply(self.winner_team)
 
                 bad_drama = True
                 if self.winner_team == self.player_team:
@@ -224,15 +198,6 @@ def mode_battle_process(self: Battle):
                                  self.grab_text(("ui", "result_text_team")) + win_team +
                                  self.grab_text(("ui", "result_text_win")), None)
 
-                # redistribute remaining supply to army
-                for team in self.team_state:
-                    army = [self.team_state[team]["main_army"]] + self.team_state[team]["reinforcement_army"]
-                    army = [this_army for this_army in army if this_army and this_army.commander_id]
-                    if army:
-                        equal_distribute_supply = self.team_state[team]["supply_resource"] + self.team_state[team][
-                            "supply_reserve"] / len(army)
-                        for this_army in army:
-                            this_army.supply = equal_distribute_supply
 
                 self.end_delay = 0.1
                 self.drama_text.queue = []  # clear all drama text queue
@@ -255,7 +220,7 @@ def mode_battle_process(self: Battle):
         elif self.grand:  # update grand campaign during battle still ongoing
             # time in battle is slower than time in grand campaign
             # instead of 1 second in campaign at normal game speed
-            self.grand.grand_process(dt / Round_To_Battle_Time)
+            self.grand.grand_process(dt / Battle_Second_In_Round)
 
     else:  # game speed pause
         for character in self.battle_character_updater:

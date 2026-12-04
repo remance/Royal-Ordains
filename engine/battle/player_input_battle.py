@@ -43,7 +43,7 @@ def change_pause(self: Battle):
 
 
 def key_call_leader(self: Battle, index: int):
-    if index < len(self.team_state[self.player_team]["leader_call_list"]):
+    if index < len(self.all_team_state[self.player_team]["leader_call_list"]):
         self.call_reinforcement_to_battle(self.player_team, "leader", index)
 
 
@@ -60,7 +60,7 @@ def key_call_leader_3(self: Battle):
 
 
 def key_call_troop(self: Battle, index: int):
-    if index < len(self.team_state[self.player_team]["troop_call_list"]):
+    if index < len(self.all_team_state[self.player_team]["troop_call_list"]):
         self.call_reinforcement_to_battle(self.player_team, "troop", index)
 
 
@@ -85,8 +85,8 @@ def key_call_troop_5(self: Battle):
 
 
 def key_call_air(self: Battle, index: int):
-    if self.team_state[self.player_team]["air_group"] and index < len(self.team_state[self.player_team]["air_group"]):
-        self.call_in_air_group(self.player_team, (index,), self.team_state[self.player_enemy_team]["start_pos"])
+    if self.all_team_state[self.player_team]["air_group"] and index < len(self.all_team_state[self.player_team]["air_group"]):
+        self.call_in_air_group(self.player_team, (index,), self.all_team_state[self.player_enemy_team]["start_pos"])
 
 
 def key_call_air_1(self: Battle):
@@ -110,7 +110,7 @@ def key_call_air_5(self: Battle):
 
 
 def key_select_strategy(self: Battle, index: int):
-    player_team_state = self.team_state[self.player_team]
+    player_team_state = self.all_team_state[self.player_team]
     player_team_state_strategy = player_team_state["strategy_cooldown"]
     if player_team_state_strategy and index < len(player_team_state_strategy):
         this_strategy = tuple(player_team_state_strategy.keys())[index]

@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
 
-def add_new_army_to_reinforcement(self: Battle, team_state: dict, army: Army):
+def add_new_reinforcement_army_to_teamstate(self: Battle, team_state: dict, army: Army):
     commander_id = army.commander_id
     character_list = self.character_list
     team_state["supply_reserve"] += army.supply
@@ -20,10 +20,6 @@ def add_new_army_to_reinforcement(self: Battle, team_state: dict, army: Army):
     team_state["troop_call_list"] += [
         [item[0], character_list[item[0]]["Capacity"], character_list[item[0]]["Supply"]] if not army.is_garrison else
         [item[0], character_list[item[0]]["Capacity"], 0] for item in army.army_followers["troop"] if item and item[1]]
-
-    if army.garrison_strategy:
-        for strategy in army.garrison_strategy:
-            self.add_strategy_to_team_state(team_state, strategy)
 
     air_reinforcement = [air_group[0] for air_group in army.army_followers["air"] if air_group and air_group[1]]
     if air_reinforcement:

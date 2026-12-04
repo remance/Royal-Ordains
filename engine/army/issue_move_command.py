@@ -1,7 +1,7 @@
 from engine.constants import Route_Travel_Modifier
 
 
-def issue_move_command(self, target_destination, direct=False):
+def issue_move_command(self, target_destination, direct=False, retreat=False):
     activity = self.activity
     already_travel = "travel" in activity
     if not already_travel or activity["travel"] != "retreat":
@@ -80,7 +80,7 @@ def issue_move_command(self, target_destination, direct=False):
                     if not dot_routes:  # turn out no route to move
                         return
 
-                if self.game_id in self.grand.current_campaign_state["battle"]["army"]:
+                if retreat:
                     command_type = "retreat"
 
                 route_difficulties = [Route_Travel_Modifier[route_list[new_travel_route_id[index]]["Type"]] for

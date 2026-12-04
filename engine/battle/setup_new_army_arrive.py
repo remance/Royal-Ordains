@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 def setup_new_army_arrive(self: Battle, army: Army, team: int):
     battle_character_list = []
-    team_state = self.team_state[team]
+    team_state = self.all_team_state[team]
 
     # add leader
     if team_state["active_leader"] < 3:

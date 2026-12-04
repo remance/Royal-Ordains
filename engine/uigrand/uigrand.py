@@ -189,7 +189,7 @@ class DotInfoBannerArmy(DotInfoBanner):
     def reset(self, state_value_list):
         if "battle" in state_value_list:
             text = ((state_value_list[0], self.grand_ui_images["number"], " V"),
-                    (" S ", state_value_list[1], self.grand_ui_images["number"]))
+                    (" S", state_value_list[1], self.grand_ui_images["number"]))
             self.battle_state = True
         else:
             text = (minimise_number_text(state_value_list[0]), self.grand_ui_images["number"], "/",
@@ -209,10 +209,10 @@ class DotInfoBannerArmy(DotInfoBanner):
             player_faction_state = current_campaign_state["faction"][player_faction]
             if self.base_pos in current_campaign_state["battle"]["dot"]:  # battle going on
                 battle_factions = current_campaign_state["battle"]["faction"][self.base_pos]
-                team_state = current_campaign_state["battle"]["battles"][self.base_pos].team_state
+                all_team_state = current_campaign_state["battle"]["battles"][self.base_pos].all_team_state
                 state_value_list = [0, 0, ["neutral", "neutral"], "battle"]
                 for team in (1, 2):
-                    this_team_state = team_state[team]
+                    team_state = all_team_state[team]
                     team_index = team - 1
                     team_faction = battle_factions[team_index]
                     if team_faction == player_faction:
@@ -226,9 +226,9 @@ class DotInfoBannerArmy(DotInfoBanner):
                         state_value_list[2][team_index] = "ally"
                     elif team_faction != "free":
                         state_value_list[2][team_index] = "enemy"
-                    if this_team_state["commander_character"] and this_team_state["commander_character"].alive:
+                    if team_state["commander_character"] and team_state["commander_character"].alive:
                         state_value_list[team_index] = minimise_number_text(
-                            1 + sum([len(item.group_character) for item in this_team_state["unit"]]))
+                            1 + sum([len(item.group_character) for item in team_state["unit"]]))
             else:
                 state_value_list = [0, "100", "neutral"]
                 total_supply = 0
@@ -237,16 +237,17 @@ class DotInfoBannerArmy(DotInfoBanner):
                 if self.base_pos in grand.dots_army_garrison:
                     army_list.append(grand.dots_army_garrison[self.base_pos])
                 for army in army_list:
-                    state_value_list[0] += army.total_number
-                    total_supply += army.supply
-                    total_supply_usage += army.total_supply_usage
-                    if player_faction and state_value_list[2] not in ("player", "ally"):
-                        if army.belong_to_player_faction:
-                            state_value_list[2] = "player"
-                        elif army.faction in current_campaign_state["faction"][player_faction]["alliance"]:
-                            state_value_list[2] = "ally"
-                        else:
-                            state_value_list[2] = "enemy"
+                    if not army.disable_timer:
+                        state_value_list[0] += army.total_number
+                        total_supply += army.supply
+                        total_supply_usage += army.total_supply_usage
+                        if player_faction and state_value_list[2] not in ("player", "ally"):
+                            if army.belong_to_player_faction:
+                                state_value_list[2] = "player"
+                            elif army.faction in current_campaign_state["faction"][player_faction]["alliance"]:
+                                state_value_list[2] = "ally"
+                            elif army.faction != "free":
+                                state_value_list[2] = "enemy"
 
                 if total_supply_usage:
                     state_value_list[1] = str(int(total_supply / total_supply_usage * 100))

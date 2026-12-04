@@ -25,6 +25,7 @@ def conduct_commander(self: AIBattleCommander):
             strategy_stat = self.strategy_list[strategy]
             character_in_range = []
             strategy_range = strategy_stat["Range"]
+            activate_range = strategy_stat["Activate Range"]
             if strategy in self.own_strategy_type["enemy"] or strategy in self.own_strategy_type["summon"]:
                 if "density" in current_info:  # use density information
                     grid_range = find_grid_range(commander_base_posx, strategy_stat["Activate Range"] +
@@ -69,18 +70,20 @@ def conduct_commander(self: AIBattleCommander):
                 character_in_range += [ally.base_pos[0] for grid in grid_range for ally in
                                        self.ground_ally_collision_grids[-1][grid] if
                                        ally in current_info["can_clarity"]]
-
-            if len(character_in_range) >= strategy_range / uniform(50, 200):
+            character_in_range = [item for item in character_in_range if abs(commander_base_posx - item) <= activate_range + strategy_range]
+            test = uniform(self.low_strategy_character_number_check,
+                                                                   self.high_strategy_character_number_check)
+            if len(character_in_range) >= strategy_range / test:
                 # consider using strategy if possible number of characters is worth using based on range
                 if strategy in self.own_strategy_type["summon"]:
                     self.activate_strategy(self.team, strategy, commander_base_posx)
                 else:
                     character_in_range = sorted(character_in_range)
-                    activate_range = strategy_stat["Activate Range"]
                     radius = strategy_stat["Range"]
                     best_pos = None
                     best_number = 0
                     for i, this_target in enumerate(character_in_range[:-1]):
+                        # search for best position using character as center
                         if abs(this_target - commander_base_posx) < activate_range:
                             cover_number = 0
                             for x in character_in_range:

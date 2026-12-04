@@ -2,11 +2,11 @@ def remove_army_from_active(self, destroyed=False):
     """remove army and put it in reserved instead"""
 
     grand = self.grand
+    faction = self.faction
     current_campaign_state = grand.current_campaign_state
-    faction_state = current_campaign_state["faction"][self.faction]
+    faction_state = current_campaign_state["faction"][faction]
     if destroyed:
         if self.belong_to_player_faction:
-            grand = self.grand
             grand.event_notification_ui.add_new_event((
                 "event_bad", self.grab_text(("character", self.commander_id, "Name")) +
                 self.grab_text(("ui", "army_destroyed")) + self.grab_text(("region", self.current_region, "Name")),
@@ -19,7 +19,9 @@ def remove_army_from_active(self, destroyed=False):
     self.current_region = None
 
     faction_state["army"].remove(self)
-    faction_state["reserve"].append(self)
+    if faction != "free":  # free faction has no reserve
+        faction_state["reserve"].append(self)
+
     grand.dots_army_occupation[self.base_pos].remove(self)
     grand.sort_dot_army_occupation(self.base_pos)
 

@@ -31,7 +31,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                 campaign_battle_army.append(army.game_id)
                 army.activity = {"battle": True}
 
-            if army.belong_to_player_faction:
+            if army.belong_to_player_faction and not army.is_garrison:
                 self.army_list_ui.reset_card(army)
 
     current_region = team_1_army.current_region
@@ -91,7 +91,8 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                                                "swift": commander_2_stat["Commander AI Swiftness"]},
                                  "unit": [], "later_reinforcement": {}}},
                     "army": armies, "weather": None,
-                    "corpse": [], "stage": stage, "stage_size": stage_len, "name": battle_name}
+                    "corpse": [], "stage": stage, "stage_size": stage_len, "name": battle_name,
+                    "base_pos": base_pos}
 
     self.battle.setup_battle_start(self.campaign, stage, battle_state["team"], battle_state=battle_state)
     current_campaign_state["battle"]["battles"][base_pos] = AutoBattle(battle_state)

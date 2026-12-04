@@ -20,9 +20,15 @@ class AIBattleCommander:
     conduct_commander = conduct_commander
     reset_commander_variables = reset_commander_variables
 
-    def __init__(self, battle, team, can_retreat=True):
+    def __init__(self, battle, team, can_retreat: bool = True, auto_battle_commander: bool = True):
         self.battle = battle
         self.team = team
+        if auto_battle_commander:
+            self.low_strategy_character_number_check = 2000
+            self.high_strategy_character_number_check = 6000
+        else:
+            self.low_strategy_character_number_check = 50
+            self.high_strategy_character_number_check = 200
         self.enemy_team = 1
         if self.team == 1:
             self.enemy_team = 2
@@ -34,8 +40,8 @@ class AIBattleCommander:
         self.character_list = battle.character_list
         self.commander_character = battle.team_commander[team]
         self.enemy_commander_character = battle.team_commander[self.enemy_team]
-        self.own_team_state = battle.team_state[team]
-        self.enemy_team_state = battle.team_state[self.enemy_team]
+        self.own_team_state = battle.all_team_state[team]
+        self.enemy_team_state = battle.all_team_state[self.enemy_team]
         self.enemy_strategy = ()
         self.own_strategy_type = {"weather": set(), "ally": set(), "enemy": set(), "summon": set(),
                                   "cure": set(), "clarity": set()}

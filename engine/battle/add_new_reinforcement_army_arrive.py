@@ -18,33 +18,17 @@ def add_new_army_arrive(self: Battle):
         grab_text = self.grab_text
         player_team = self.player_team
         strategy_change = False
-        character_list = self.character_list
         for team, army_list in tuple(self.awaiting_armies.items()):
             for army in army_list:
-                team_state = self.team_state[team]
+                team_state = self.all_team_state[team]
                 commander_id = army.commander_id
-                if team_state["active_leader"] < 3:
-                    strategy_change = True
-                    team_state["leadership"] += (character_list[commander_id]["Leadership"] *
-                                                 Leadership_Add_Modifier)
-                    self.add_strategy_to_team_state(team_state, character_list[commander_id]["Strategy"])
-                    team_state["active_leader"] += 1
-                    if team_state["active_leader"] < 3:
-                        # add new army leader until reach 3
-                        if army.army_followers["leader"]:
-                            for leader in [item[0] for item in army.army_followers["leader"] if item and item[1]]:
-                                team_state["leadership"] += (character_list[leader]["Leadership"] *
-                                                             Leadership_Add_Modifier)
-                                self.add_strategy_to_team_state(team_state, character_list[leader]["Strategy"])
-                                team_state["active_leader"] += 1
-                                if team_state["active_leader"] == 3:
-                                    break
-                    if team == player_team:
-                        self.strategy_select_ui.setup()
+                self.add_active_leader(army, team_state)
+                if team == player_team:
+                    self.strategy_select_ui.setup()
 
                 team_state["reinforcement_army"].append(army)
 
-                self.add_new_army_to_reinforcement(team_state, army)
+                self.add_new_reinforcement_army_to_teamstate(team_state, army)
 
                 if team == player_team:
                     self.grand_event_notification.add_event(("event_good", grab_text(("ui", "info_text_your")) +

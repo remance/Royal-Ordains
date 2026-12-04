@@ -69,7 +69,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.enemy_team = 2
 
         self.base_pos = Vector2(character_data["base_pos"])
-        self.team_state = self.battle.team_state[self.team]
+        self.team_state = self.battle.all_team_state[self.team]
         self.start_pos = self.team_state["start_pos"]
         if not self.start_pos:
             self.retreat_pos = -10000
@@ -98,8 +98,8 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.ai_prepare = MethodType(auto_ai_prepare_dict["default"], self)
 
         self.all_team_enemy = self.battle.all_team_enemy
-        self.all_ground_enemy = self.battle.all_team_ground_enemy_collision_grids[self.team][-1]
-        self.all_air_enemy = self.battle.all_team_air_enemy_collision_grids[self.team][-1]
+        self.all_ground_enemy = self.battle.all_team_ground_enemy_collision_grids[self.team][0][0]
+        self.all_air_enemy = self.battle.all_team_air_enemy_collision_grids[self.team][0][0]
         self.ally_list = self.battle.all_team_ally[self.team]
         self.near_ally = []
         self.near_enemy = []
@@ -156,9 +156,9 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             for team in self.battle.all_team_enemy:
                 if team != self.team and not self.no_target:
                     if self.character_type == "ground":
-                        self.battle.all_team_ground_enemy_collision_grids[team][0].append(self)
+                        self.battle.all_team_ground_enemy_collision_grids[team][0][0].append(self)
                     else:
-                        self.battle.all_team_air_enemy_collision_grids[team][0].append(self)
+                        self.battle.all_team_air_enemy_collision_grids[team][0][0].append(self)
         else:
             self.enter_stage()
 

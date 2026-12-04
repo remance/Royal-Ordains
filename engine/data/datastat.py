@@ -1,7 +1,7 @@
 import csv
 import os
 
-from engine.constants import Turn_To_Phase
+from engine.constants import Phase_In_Turn
 from engine.data.data import GameData
 from engine.utils.data_loading import stat_convert
 
@@ -267,7 +267,7 @@ class DataStat(GameData):
                     row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
                 self.building_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
                 self.building_list[row[0]]["Real Build Time"] = self.building_list[row[0]][
-                                                                    "Build Time"] * Turn_To_Phase  # convert build time to phase
+                                                                    "Build Time"] * Phase_In_Turn  # convert build time to phase
 
                 for character in self.building_list[row[0]]["Leader Recruit"] + self.building_list[row[0]][
                     "Troop Recruit"] + self.building_list[row[0]]["Air Recruit"]:

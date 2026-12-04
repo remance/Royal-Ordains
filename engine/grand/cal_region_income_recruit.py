@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
 
-def cal_region_income_recruit(self: Grand, faction_id: str, region_id: str):
+def cal_region_income_recruit(self: Grand, faction_id: str, region_id: str, control_change=False):
     """Calculate region income from each active building based on faction culture influence"""
     total_gold_income = 0
     total_supply_income = 0
@@ -88,7 +88,7 @@ def cal_region_income_recruit(self: Grand, faction_id: str, region_id: str):
     region_income_state["happiness"] = total_happiness
     if total_happiness > 0:
         region_income_state["happiness"] *= income_mod["happiness"]
-    if garrison_state != region_state["garrison"]:
+    if garrison_state != region_state["garrison"] or control_change:
         # reset garrison army when anything change
         region_state["garrison"] = garrison_state
         garrison_army = self.dots_army_garrison[self.region_list[region_id]["Settlement POS"]]

@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.character.character import CombatCharacter, GrandAutoNonCombatCharacter
 
-from engine.constants import Phase_To_Round, Round_To_Battle_Time
+from engine.constants import Round_In_Phase, Battle_Second_In_Round
 
-Tick_to_Second = Round_To_Battle_Time / Phase_To_Round
+Tick_to_Second = Battle_Second_In_Round / Round_In_Phase
 
 
 def ai_logic(self: CombatCharacter, dt: float):

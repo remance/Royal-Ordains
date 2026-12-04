@@ -3,7 +3,7 @@ from random import choice
 
 from pygame import Vector2, Surface, SRCALPHA, Rect, draw, Color
 
-from engine.constants import Base_Animation_Frame_Play_Time, Round_To_Game_Time
+from engine.constants import Base_Animation_Frame_Play_Time, Game_Second_In_Round
 from engine.uibattle.uibattle import CharacterSpeechBox
 from engine.uimenu.uimenu import UIMenu, UIScroll
 from engine.uiouterbattle.drama import TextDrama
@@ -772,6 +772,8 @@ class ArmyList(GrandListUI, UIOuterGrand):
             "assemble": self.grand_ui_images["army_resupply_disable"].get_rect(bottomleft=(
                 10 * self.screen_scale_width,
                 self.empty_card_image.get_height() - 10 * self.screen_scale_height))}
+        self.card_icon_rects["portrait"] = self.character_portraits["default"]["tiny"]["right"].get_rect(
+            topleft=(self.card_icon_rects["assemble"].topright[0], -10 * self.screen_scale_height))
 
         self.card_rects = [self.empty_card_image.get_rect(
             topleft=(0, self.empty_card_image.get_height() * index)) for index in range(8)]
@@ -793,12 +795,11 @@ class ArmyList(GrandListUI, UIOuterGrand):
         self.card_list[army][1].blit(image, rect)
 
     def draw_army_card(self, army):
+        grab_text = self.grab_text
         card_image = self.empty_card_image.copy()
         if army.commander_id:
             commander_image = self.character_portraits[army.commander_id]["tiny"]["right"]
-            commander_image_rect = commander_image.get_rect(topleft=(self.card_icon_rects["assemble"].topright[0],
-                                                                     -10 * self.screen_scale_height))
-            card_image.blit(commander_image, commander_image_rect)
+            card_image.blit(commander_image, self.card_icon_rects["portrait"])
 
         army_remain_supply_percent = 1
         if army.max_supply:
@@ -837,7 +838,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                                                      80 * self.screen_scale_height)))
 
         if army.current_region not in self.cache_value_text_font:
-            text_surface = text_render_with_bg(self.grab_text(("region", army.current_region, "Name")),
+            text_surface = text_render_with_bg(grab_text(("region", army.current_region, "Name")),
                                                self.font, (0, 0, 0), supply_text_colour)
             self.cache_value_text_font[army.current_region] = text_surface
         else:
@@ -847,14 +848,14 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                                                       10 * self.screen_scale_height)))
 
         if army.game_id in self.grand.current_campaign_state["battle"]["army"]:
-            activity = self.grab_text(("ui", "info_text_combat"))
+            activity = grab_text(("ui", "info_text_combat"))
         elif "travel" in army.activity:
-            activity = ">" + self.grab_text(("region", army.activity["destination"], "Name"))
+            activity = ">" + grab_text(("region", army.activity["destination"], "Name"))
         elif "assemble" in army.activity:
-            activity = self.grab_text(("ui", "info_text_assemble")) + " " + str(
-                max(army.can_assemble.values())) + " " + self.grab_text(("ui", "info_text_phases"))
+            activity = grab_text(("ui", "info_text_assemble")) + " " + str(
+                max(army.can_assemble.values())) + " " + grab_text(("ui", "info_text_phases"))
         else:
-            activity = self.grab_text(("ui", "info_text_idle"))
+            activity = grab_text(("ui", "info_text_idle"))
         text_surface = text_render_with_bg(activity,
                                            self.font, (0, 0, 0), (255, 255, 255))
         card_image.blit(text_surface, text_surface.get_rect(topright=(card_image.get_width() -
@@ -926,28 +927,42 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                 (inside_mouse_pos[1] - rect.topleft[1]))
                             if icon_rect.collidepoint(inside_card_mouse_pos):  # mouse at icon rather than card itself
                                 if self.event_press:  # change enable/disable
-                                    if which == "assemble":
-                                        if army.enable_assemble:
-                                            army.enable_assemble = False
-                                        else:
-                                            army.enable_assemble = True
+                                    if which == "portrait":
+                                        # open army management ui
+                                        if army.game_id not in self.grand.current_campaign_state["battle"]["army"]:
+                                            # only open for army not in battle to prevent player dismiss character or army
+                                            grand.army_setup_ui.reset(army)
+                                            grand.army_management_ui.reset(army)
+                                            grand.add_to_outer_ui_updater(grand.army_management_uis)
                                     else:
-                                        if army.enable_resupply:
-                                            army.enable_resupply = False
+                                        if which == "assemble":
+                                            if army.enable_assemble:
+                                                army.enable_assemble = False
+                                            else:
+                                                army.enable_assemble = True
                                         else:
-                                            army.enable_resupply = True
-                                    self.add_assemble_resupply_button_to_card(army, which)
-                                    self.draw_card_list_to_ui(
-                                        grand.current_campaign_state["faction"][grand.player_faction]["army"],
-                                        grand.player_selected_army)
+                                            if army.enable_resupply:
+                                                army.enable_resupply = False
+                                            else:
+                                                army.enable_resupply = True
+                                        self.add_assemble_resupply_button_to_card(army, which)
+                                        self.draw_card_list_to_ui(
+                                            grand.current_campaign_state["faction"][grand.player_faction]["army"],
+                                            grand.player_selected_army)
 
                                 else:
-                                    if which == "assemble":
-                                        value = army.enable_assemble
+                                    if which == "portrait":
+                                        if army.game_id in self.grand.current_campaign_state["battle"]["army"]:
+                                            text = self.grab_text(("ui", "info_army_detail_in_combat_warn"))
+                                        else:
+                                            text = self.grab_text(("ui", "info_army_detail_popup_instruction"))
                                     else:
-                                        value = army.enable_resupply
-                                    text = (self.grab_text(("ui", "info_header_" + which)) +
-                                            self.grab_text(("ui", "info_text_" + str(value))))
+                                        if which == "assemble":
+                                            value = army.enable_assemble
+                                        elif which == "resupply":
+                                            value = army.enable_resupply
+                                        text = (self.grab_text(("ui", "info_header_" + which)) +
+                                                self.grab_text(("ui", "info_text_" + str(value))))
                                     self.text_popup.popup(self.cursor.rect, text)
                                     self.add_to_outer_ui_updater(self.text_popup)
                                 return
@@ -965,11 +980,6 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                 grand.current_campaign_state["faction"][grand.player_faction]["army"],
                                 grand.player_selected_army)
                         elif self.event_alt_press:
-                            # open army management ui
-                            grand.army_setup_ui.reset(army)
-                            grand.army_management_ui.reset(army)
-                            grand.add_to_outer_ui_updater(grand.army_management_uis)
-                        elif self.event_middle_mouse_press:
                             grand.camera_topleft_pos = Vector2(
                                 (army.base_pos[
                                      0] * grand.map_shown_to_base_scale_width) - self.half_screen_width,
@@ -1089,7 +1099,7 @@ class PlayerGrandInteract(UIOuterGrand):
                                                 tactical_map_ui.battle = this_battle
                                                 grand.battle_detail_ui.battle = this_battle
                                                 tactical_map_ui.setup()
-                                                tactical_map_ui.update_timer = Round_To_Game_Time
+                                                tactical_map_ui.update_timer = Game_Second_In_Round
                                                 tactical_map_ui.update(0)
                                                 grand.battle_detail_ui.reset_detail()
                                             grand.add_to_outer_ui_updater(grand.tactical_map_uis)
@@ -1105,14 +1115,7 @@ class PlayerGrandInteract(UIOuterGrand):
                             region_id = grand.region_by_colour_index[region_colour]
                             if any([army.game_id in grand.current_campaign_state["battle"]["army"] for army in
                                     grand.player_selected_army]):
-                                # player army in battle, this will cause battle lost and armies retreat from battle,
-                                # ask for confirmation first
-                                grand.activate_input_popup(("confirm_input", "retreat",
-                                                            (region_id, grand.shift_press)),
-                                                           self.grab_text(
-                                                               ("ui", "warn_input_retreat")),
-                                                           self.grand.confirm_popup_uis)
-
+                                pass  # army in battle, cannot issue command
                             else:  # no problem, issue move command
                                 for army in grand.player_selected_army:
                                     if grand.shift_press:

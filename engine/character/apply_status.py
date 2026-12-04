@@ -22,7 +22,7 @@ def apply_status(self, status: str):
         if "false_order" in status_property and not self.is_commander:  # apply false order
             if status_property["false_order"] == "advance":
                 # move command to enemy camp
-                self.issue_commander_order(("move", self.battle.team_state[self.enemy_team]["start_pos"]),
+                self.issue_commander_order(("move", self.battle.all_team_state[self.enemy_team]["start_pos"]),
                                            false_order=True)
             elif status_property["false_order"] == "idle":
                 # attack command to enemy camp

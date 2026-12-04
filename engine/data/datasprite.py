@@ -114,9 +114,9 @@ class DataSprite(GameData):
             for file, image in building_portraits.items():
                 self.building_portraits[file] = {"building_ui": smoothscale(image, (
                     image.get_width() * self.screen_scale_width, image.get_height() * self.screen_scale_height))}
-                # self.building_portraits[file]["big"] = smoothscale(image,
-                #                                                    (300 * self.screen_scale_width,
-                #                                                     300 * self.screen_scale_height))
+                self.building_portraits[file]["small"] = smoothscale(image,
+                                                                   (150 * self.screen_scale_width,
+                                                                    150 * self.screen_scale_height))
 
             character_portraits = load_images(self.data_dir, subfolder=("ui", "character_ui"))
             self.character_portraits = {}

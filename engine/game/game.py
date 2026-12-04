@@ -48,6 +48,7 @@ from engine.game.menu_lorebook_beast import menu_lorebook_beast
 from engine.game.menu_main import menu_main
 from engine.game.menu_mission_setup import menu_mission_setup
 from engine.game.menu_option import menu_option
+from engine.game.pin_text_popup import pin_text_popup
 from engine.game.start_battle import start_battle
 from engine.grand.grand import Grand
 from engine.menuobject.menuobject import MenuActor, MenuRotate, StaticImage
@@ -111,6 +112,7 @@ class Game:
     menu_main = menu_main
     menu_mission_setup = menu_mission_setup
     menu_option = menu_option
+    pin_text_popup = pin_text_popup
     start_battle = start_battle
 
     resolution_list = ("3840 x 2160", "3200 x 1800", "2560 x 1440", "1920 x 1080", "1600 x 900", "1360 x 768",
@@ -426,6 +428,7 @@ class Game:
                                   self.option_button, self.quit_button)
 
         self.text_popup = TextPopup(font_size=56, layer=10000)
+        self.pinned_text_popup = TextPopup(font_size=56, layer=10000)
         self.loading_lore_text_popup = TextPopup(font_size=70)
 
         # Option menu button

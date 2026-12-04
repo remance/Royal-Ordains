@@ -18,6 +18,6 @@ def activate_retreat(self: Battle, team: int):
         character.broken = True
         if character.is_summon:
             character.health = 0
-    for air_group in self.battle.team_state[team]["air_group"]:
+    for air_group in self.battle.all_team_state[team]["air_group"]:
         for character in air_group:
             character.broken = True

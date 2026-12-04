@@ -1,5 +1,6 @@
 import csv
 import os
+from functools import lru_cache
 
 from engine.utils.data_loading import csv_read, lore_csv_read
 
@@ -94,6 +95,7 @@ class DataLocalisation:
             except FileNotFoundError:
                 pass
 
+    @lru_cache(maxsize=8192)
     def grab_text(self, key):
         """
         Find localisation of provided object key name list,

@@ -21,10 +21,10 @@ from pygame.mixer import Sound, Channel
 from engine.aibattlecommander.aibattlecommander import AIBattleCommander
 from engine.battle.activate_retreat import activate_retreat
 from engine.battle.activate_strategy import activate_strategy
-from engine.battle.add_new_army_arrive import add_new_army_arrive
-from engine.battle.add_new_army_to_reinforcement import add_new_army_to_reinforcement
+from engine.battle.add_new_reinforcement_army_arrive import add_new_army_arrive
+from engine.battle.add_new_reinforcement_army_to_teamstate import add_new_reinforcement_army_to_teamstate
 from engine.battle.add_sound_effect_queue import add_sound_effect_queue
-from engine.battle.add_strategy_to_team_state import add_strategy_to_team_state
+from engine.battle.add_active_leader import add_active_leader
 from engine.battle.call_in_air_group import call_in_air_group
 from engine.battle.call_reinforcement_to_battle import call_reinforcement_to_battle
 from engine.battle.change_game_mode import change_game_mode
@@ -32,6 +32,7 @@ from engine.battle.check_battle_character_to_load import check_battle_character_
 from engine.battle.check_event import check_event
 from engine.battle.check_reinforcement import check_reinforcement
 from engine.battle.create_air_group import create_air_group
+from engine.battle.distribute_end_battle_supply import distribute_end_battle_supply
 from engine.battle.drama_process import drama_process
 from engine.battle.end_cutscene_event import end_cutscene_event
 from engine.battle.event_process import event_process
@@ -90,9 +91,9 @@ class Battle:
     activate_strategy = activate_strategy
     activate_retreat = activate_retreat
     add_new_army_arrive = add_new_army_arrive
-    add_new_army_to_reinforcement = add_new_army_to_reinforcement
+    add_new_reinforcement_army_to_teamstate = add_new_reinforcement_army_to_teamstate
     add_sound_effect_queue = add_sound_effect_queue
-    add_strategy_to_team_state = add_strategy_to_team_state
+    add_active_leader = add_active_leader
     back_to_battle_state = back_to_battle_state
     call_in_air_group = call_in_air_group
     call_reinforcement_to_battle = call_reinforcement_to_battle
@@ -102,6 +103,7 @@ class Battle:
     check_event = check_event
     check_reinforcement = check_reinforcement
     create_air_group = create_air_group
+    distribute_end_battle_supply = distribute_end_battle_supply
     drama_process = drama_process
     end_cutscene_event = end_cutscene_event
     event_process = event_process
@@ -214,7 +216,8 @@ class Battle:
         self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 1000)])
 
         # Text popup
-        self.text_popup = TextPopup()
+        self.text_popup = self.game.text_popup
+        self.pinned_text_popup = self.game.pinned_text_popup
         self.scene_translation_text_popup = TextPopup()  # popup box for text that translate background script
 
         self.input_box = game.input_box
@@ -298,7 +301,7 @@ class Battle:
 
         self.current_weather = Weather(self, 1, 0, 0)
 
-        self.team_state = {team: {} for team in team_list}
+        self.all_team_state = {team: {} for team in team_list}
         self.team_commander = {team: None for team in team_list}
         self.player_commander = None
         self.player_culture = None
@@ -309,8 +312,8 @@ class Battle:
         self.team2_call_leader_cooldown_reinforcement = {}
         self.team2_call_troop_cooldown_reinforcement = {}
         self.awaiting_armies = {}
-        self.battle_ai_commander1 = AIBattleCommander(self, 1)
-        self.battle_ai_commander2 = AIBattleCommander(self, 2)
+        self.battle_ai_commander1 = AIBattleCommander(self, 1, auto_battle_commander=False)
+        self.battle_ai_commander2 = AIBattleCommander(self, 2, auto_battle_commander=False)
         self.all_battle_ai_commanders = []
 
         self.game_mode = "battle"
@@ -420,7 +423,7 @@ class Battle:
         self.cutscene_playing = None
         self.current_scene = 1
 
-    def setup_battle_start(self, campaign, stage, full_team_state, battle_state=None):
+    def setup_battle_start(self, campaign, stage, all_team_state, battle_state=None):
         """setup battle used for both auto and manual"""
         if not battle_state:
             # not already loaded battle stage
@@ -431,7 +434,7 @@ class Battle:
             stage_len = battle_state["stage_size"]
         base_stage_end = stage_len * Default_Screen_Width
 
-        for team, team_state in full_team_state.items():
+        for team, team_state in all_team_state.items():
             team_state["leader_call_list"] = []
             team_state["troop_call_list"] = []
             team_state["supply_resource"] = 0
@@ -457,35 +460,13 @@ class Battle:
                 team_state["troop_call_list"] = [
                     [item[0], self.character_list[item[0]]["Capacity"], self.character_list[item[0]]["Supply"]] for
                     item in main_army.army_followers["troop"] if item and item[1]]
-                commander_stat = self.character_list[main_army.commander_id]
-                team_state["leadership"] += commander_stat["Leadership"]
-                if main_army.garrison_strategy:
-                    for strategy in main_army.garrison_strategy:
-                        self.add_strategy_to_team_state(team_state, strategy)
-                if commander_stat["Strategy"]:
-                    self.add_strategy_to_team_state(team_state, commander_stat["Strategy"])
+                self.add_active_leader(main_army, team_state)
 
-                leader_list = [item[0] for item in main_army.army_followers["leader"] if item and item[1]]
-                if len(leader_list) < 3:  # check for leader in reinforcement armies until can get full 3
-                    for army in team_state["reinforcement_army"]:
-                        if army.army_followers["leader"]:
-                            leader_list += [item[0] for item in army.army_followers["leader"][:3 - len(leader_list)]
-                                            if item and item[1]]
-                            if len(leader_list) == 3:
-                                break
-
-                for leader in leader_list:
-                    team_state["leadership"] += (self.character_list[leader]["Leadership"] *
-                                                 Leadership_Add_Modifier)
-                    self.add_strategy_to_team_state(team_state, self.character_list[leader]["Strategy"])
-
-                team_state["active_leader"] = len(leader_list)
             team_state["strategy_resource"] = team_state["leadership"]
-            team_state["strategy_regen"] = team_state["leadership"] / 100
 
             for army in team_state["reinforcement_army"]:
                 if army.commander_id:
-                    self.add_new_army_to_reinforcement(team_state, army)
+                    self.add_new_reinforcement_army_to_teamstate(team_state, army)
 
     def prepare_new_stage(self, attach_grand, campaign, stage, team_state, player_team, battle_name,
                           custom_stage_data, ai_retreat):
@@ -494,11 +475,11 @@ class Battle:
             self.game.error_log.write("Start Stage:" + "." + str(stage))
             print(message, end="")
 
-    def inner_prepare_new_stage(self, attach_grand, campaign, stage, team_state, player_team, battle_name,
+    def inner_prepare_new_stage(self, attach_grand, campaign, stage, all_team_state, player_team, battle_name,
                                 custom_stage_data=None, ai_retreat=False):
         """Setup stuff when start new battle"""
         self.battle_name = battle_name
-        self.team_state = team_state
+        self.all_team_state = all_team_state
         stage_len = len(
             [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
         self.base_stage_end = stage_len * Default_Screen_Width
@@ -516,7 +497,7 @@ class Battle:
         self.add_to_outer_ui_updater(self.always_command_ui)
         if self.player_team:
             self.player_enemy_team = (0, 2, 1)[self.player_team]
-            self.player_culture = team_state[self.player_team]["culture"]
+            self.player_culture = all_team_state[self.player_team]["culture"]
             self.player_input = MethodType(player_input_battle, self)
             self.add_to_outer_ui_updater(self.only_player_command_ui)
         else:  # no player in battle, use another method that does not allow some hotkey input
@@ -602,7 +583,7 @@ class Battle:
             if "summon" in effect["Property"]:
                 battle_character_list.append(effect["Property"]["summon"])  # add all summon for all effects
 
-        for team_value in self.team_state.values():
+        for team_value in self.all_team_state.values():
             for strategy in team_value["strategy_cooldown"]:
                 if self.strategy_list[strategy]["Summon"]:
                     battle_character_list += list(self.strategy_list[strategy]["Summon"].keys())
@@ -652,7 +633,7 @@ class Battle:
             if item["Arrive Condition"]:
                 for key, value in item["Arrive Condition"].items():
                     # use only first condition
-                    later_reinforcement = self.team_state[item["Team"]]["later_reinforcement"]
+                    later_reinforcement = self.all_team_state[item["Team"]]["later_reinforcement"]
                     if key not in later_reinforcement:
                         later_reinforcement[key] = {}
                     if value not in later_reinforcement[key]:
@@ -664,11 +645,11 @@ class Battle:
         self.all_battle_ai_commanders = []
         if (self.player_team == 1 or not self.player_team) and self.battle.team_commander[2]:
             # commander exist for team 2
-            self.battle_ai_commander2.__init__(self, 2, can_retreat=ai_retreat)
+            self.battle_ai_commander2.__init__(self, 2, can_retreat=ai_retreat, auto_battle_commander=False)
             self.all_battle_ai_commanders.append(self.battle_ai_commander2)
         if (self.player_team == 2 or not self.player_team) and self.battle.team_commander[1]:
             # commander exist for team 1
-            self.battle_ai_commander1.__init__(self, 1, can_retreat=ai_retreat)
+            self.battle_ai_commander1.__init__(self, 1, can_retreat=ai_retreat, auto_battle_commander=False)
             self.all_battle_ai_commanders.append(self.battle_ai_commander1)
         self.all_battle_ai_commanders = tuple(self.all_battle_ai_commanders)
 
@@ -728,7 +709,7 @@ class Battle:
                                                  custom_stage_data["weather"][1])
 
         if self.player_team:
-            self.camera_center_pos = Vector2(self.team_state[self.player_team]["start_pos"] * self.screen_scale_width,
+            self.camera_center_pos = Vector2(self.all_team_state[self.player_team]["start_pos"] * self.screen_scale_width,
                                              self.camera_center_y)
         else:  # no player, camera at center
             self.camera_center_pos = Vector2((self.base_stage_end / 2) * self.screen_scale_width,
@@ -948,7 +929,7 @@ class Battle:
         # remove all reference from battle object
         self.scene.images = {}
         self.scene.data = {}
-        self.team_state = {team: {} for team in team_list}
+        self.all_team_state = {team: {} for team in team_list}
         self.team1_call_leader_cooldown_reinforcement = {}
         self.team1_call_troop_cooldown_reinforcement = {}
         self.team2_call_leader_cooldown_reinforcement = {}

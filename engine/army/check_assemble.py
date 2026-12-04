@@ -1,4 +1,4 @@
-from engine.constants import Turn_To_Phase
+from engine.constants import Phase_In_Turn
 
 
 def check_assemble(self):
@@ -27,7 +27,7 @@ def check_assemble(self):
                     not_yet_assemble += 1
                     character = value[0]
                     if character_list[character]["Is Unique"]:  # unique hero can assemble within 1 turn
-                        can_assemble[(key, index, self.current_region)] = Turn_To_Phase
+                        can_assemble[(key, index, self.current_region)] = Phase_In_Turn
                     else:  # all other characters require check with building within faction to region
                         if character in cache_assemble_time_check:  # already has nearest check for same character
                             can_assemble[(key, index, cache_assemble_time_check[character][1])] = (
@@ -41,8 +41,8 @@ def check_assemble(self):
 
                                 if recruit_building_number:
                                     if self.current_region == region:  # same region use 1 turn, no need to check further
-                                        can_assemble[(key, index, region)] = Turn_To_Phase  # convert to phase
-                                        cache_assemble_time_check[character] = (Turn_To_Phase, region)
+                                        can_assemble[(key, index, region)] = Phase_In_Turn  # convert to phase
+                                        cache_assemble_time_check[character] = (Phase_In_Turn, region)
                                         break
 
                                     if (self.current_region, region) in campaign_path_finding:
@@ -53,7 +53,7 @@ def check_assemble(self):
                                         how_long -= recruit_building_number
                                         if how_long < 1:  # cannot reduce lower than 1 turn requirement
                                             how_long = 1
-                                        how_long *= Turn_To_Phase  # convert to phase
+                                        how_long *= Phase_In_Turn  # convert to phase
                                         index_assemble = (key, index, region)
                                         if index_assemble not in can_assemble or can_assemble[index_assemble] > how_long:
                                             can_assemble[(key, index, region)] = how_long

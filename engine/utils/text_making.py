@@ -58,11 +58,14 @@ def recursive_convert_line_item(result, item, first_run):
                 result.append(line)
             recursive_convert_line_item(line, item2, False)
     else:
-        if type(item) is Surface:
+        if type(item) in (Surface, dict):
             line.append(item)
         else:
             line_split = [[item2 for item2 in word.split(" ")] for word in str(item).splitlines()]
-            line += [x for x in line_split[0]]
+            if line_split:
+                line += [x for x in line_split[0]]
+            else:
+                line += [""]
 
 
 def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_texture=(),
@@ -79,7 +82,8 @@ def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_textu
     """
     # TODO Add sizing and colouring for highlight and maybe URL system
     font_render = font.render
-    x, y = [indent_pos[0], indent_pos[1]]
+    x, y = indent_pos
+    hoverable_rect = {}
 
     max_width = infinity
     if specific_width:
@@ -96,6 +100,9 @@ def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_textu
         inline_y = 0
         start_line_y = y
         for index, word in enumerate(line):
+            key = None
+            if type(word) is dict:  # assuming dict is only 1 item
+                (key, word), = word.items()
             if type(word) is Surface:  # image, not text
                 word_surface = word
                 word_width = word_surface.get_width() + space
@@ -106,10 +113,6 @@ def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_textu
                     word_surface = text_render_with_texture(word, font, with_texture[0], with_bg=with_texture[1])
                 word_width = word_surface.get_width() + space
 
-                # if index < len(line) - 1 and type(line[index + 1]) is Surface:  # has image after text word
-                #     # attach image after word to total word width so they are in the same line
-                #     word_width += line[index + 1].get_width()
-
             word_height = word_surface.get_height()
             if x + word_width >= max_width:  # this word exceed max_width, start new line
                 x = 0  # reset x
@@ -119,22 +122,25 @@ def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_textu
 
             if inline_y not in this_line_word_surface_list:
                 this_line_word_surface_list[inline_y] = {}
-            this_line_word_surface_list[inline_y][x] = word_surface
-
+            if not key:
+                this_line_word_surface_list[inline_y][x] = word_surface
+            else:
+                this_line_word_surface_list[inline_y][x] = (key, word_surface)
             x += word_width
             max_width_this_text_line.append(x)
         max_height_this_text_line.append(word_height)
 
         line_surface = Surface((max(max_width_this_text_line), sum(max_height_this_text_line)), SRCALPHA)
-
         for w_y, y_list in this_line_word_surface_list.items():
             for w_x, w_surface in y_list.items():
+                if type(w_surface) is tuple:  # add hoverable rect
+                    hoverable_rect[w_surface[0]] = w_surface[1].get_rect(topleft=(w_x, w_y + start_line_y))
+                    w_surface = w_surface[1]
                 line_surface.blit(w_surface, (w_x, w_y))
 
         line_surfaces[start_line_y] = line_surface
         y += sum(max_height_this_text_line)
         x = 0  # reset x
-
     if specific_width:
         surface_width = specific_width
     else:
@@ -149,7 +155,10 @@ def make_long_text(text, font, indent_pos=(0, 0), color=(30, 30, 30), with_textu
             surface.blit(line_surface, line_surface.get_rect(topright=(surface.get_width() - indent_pos[0], y)))
         else:
             surface.blit(line_surface, line_surface.get_rect(midtop=(surface.get_rect().center[0], y)))
-    return surface
+    if hoverable_rect:
+        return surface, hoverable_rect
+    else:
+        return surface
 
 
 def text_render_with_texture(text, font, texture, with_bg=None):

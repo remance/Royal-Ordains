@@ -6,6 +6,7 @@ def change_phase(self):
     campaign_battle_army = current_campaign_state["battle"]["army"]
     dots_army_occupation = self.dots_army_occupation
     activity = self.activity
+
     if self.game_id in campaign_battle_army:  # in battle
         if self.belong_to_player_faction:
             grand.army_list_ui.reset_card(self)
@@ -99,3 +100,8 @@ def change_phase(self):
                     else:
                         if self.belong_to_player_faction:
                             grand.army_list_ui.reset_card(self)
+
+
+def garrison_change_phase(self):
+    if self.disable_timer:
+        self.disable_timer -= 1

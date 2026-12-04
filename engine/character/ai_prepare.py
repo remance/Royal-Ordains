@@ -7,11 +7,13 @@ from engine.utils.common import empty_method
 grid_width = Default_Screen_Width / Collision_Grid_X_Per_Battle_Scene
 
 
-@lru_cache(maxsize=10000)
+@lru_cache(maxsize=8192)
 def find_grid_range(base_pos_x, max_range_check, last_grid):
     grid_left = int((base_pos_x - max_range_check) / grid_width)
     if grid_left < 0:
         grid_left = 0
+    elif grid_left >= last_grid:
+        grid_left = last_grid - 1
     grid_right = int((base_pos_x + max_range_check) / grid_width) + 1
     if grid_right > last_grid:
         grid_right = last_grid
