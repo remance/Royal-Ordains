@@ -52,7 +52,7 @@ class DataStat(GameData):
                             "Fire Resistance Bonus", "Water Resistance Bonus", "Air Resistance Bonus",
                             "Earth Resistance Bonus",
                             "Magic Resistance Bonus", "Poison Resistance Bonus", "Magic Resistance Bonus")
-            tuple_column = ("Status Conflict", "Exclude Race Type")  # value in tuple only
+            tuple_column = ("Remove By", "Exclude Race Type")  # value in tuple only
             dict_column = [index for index, item in enumerate(header) if item in dict_column]
             percent_column = [index for index, item in enumerate(header) if item in percent_column]
             float_column = [index for index, item in enumerate(header) if item in float_column]
@@ -63,9 +63,9 @@ class DataStat(GameData):
                                        tuple_column=tuple_column, float_column=float_column,
                                        dict_column=dict_column)
                 self.status_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
-                if "Cure" in self.status_list[row[0]]["Status Conflict"]:
+                if "Cure" in self.status_list[row[0]]["Remove By"]:
                     self.can_cure_status_list.append(row[0])
-                if "Clarity" in self.status_list[row[0]]["Status Conflict"]:
+                if "Clarity" in self.status_list[row[0]]["Remove By"]:
                     self.can_clarity_status_list.append(row[0])
         edit_file.close()
 
@@ -83,14 +83,15 @@ class DataStat(GameData):
             for index, row in enumerate(rd[1:]):
                 for n, i in enumerate(row):
                     row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
-                self.strategy_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
-                self.strategy_list[row[0]]["owner data"] = {
-                    "offence": self.strategy_list[row[0]]["Offence"],
-                    "low_offence": self.strategy_list[row[0]]["Offence"] * 0.5,
-                    "impact": (self.strategy_list[row[0]]["Impact X"], self.strategy_list[row[0]]["Impact Y"]),
-                    "impact_sum": abs(self.strategy_list[row[0]]["Impact X"]) + abs(
-                        self.strategy_list[row[0]]["Impact Y"]),
-                    "critical_chance": self.strategy_list[row[0]]["Critical Chance"]}
+                strategy_id = row[0]
+                self.strategy_list[strategy_id] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
+                self.strategy_list[strategy_id]["owner data"] = {
+                    "offence": self.strategy_list[strategy_id]["Offence"],
+                    "low_offence": self.strategy_list[strategy_id]["Offence"] * 0.5,
+                    "impact": (self.strategy_list[strategy_id]["Impact X"], self.strategy_list[strategy_id]["Impact Y"]),
+                    "impact_sum": abs(self.strategy_list[strategy_id]["Impact X"]) + abs(
+                        self.strategy_list[strategy_id]["Impact Y"]),
+                    "critical_chance": self.strategy_list[strategy_id]["Critical Chance"]}
         edit_file.close()
 
         # Character dict
@@ -106,8 +107,9 @@ class DataStat(GameData):
             for index, row in enumerate(rd[1:]):
                 for n, i in enumerate(row):
                     row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
-                self.character_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
-                item_row = self.character_list[row[0]]
+                character_id = row[0]
+                self.character_list[character_id] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
+                item_row = self.character_list[character_id]
                 item_row["Move"] = {}
                 item_row["Behaviour Class"] = str(item_row["AI Behaviour"]) + "_" + str(item_row["Class"])
                 race_stat = self.race_list[item_row["Race"]]
@@ -137,10 +139,11 @@ class DataStat(GameData):
                     item_row["Supply Drop"] = item_row["Supply"] / item_row["Arrive Per Call"]
                 summon_list = []
                 item_row["Die Move"] = {}
+                item_row["Recruit From"] = None
                 # Add character move data
                 if os.path.exists(
-                        os.path.join(self.data_dir, "character", "moveset", str(row[0]) + ".csv")):
-                    with open(os.path.join(self.data_dir, "character", "moveset", str(row[0]) + ".csv"),
+                        os.path.join(self.data_dir, "character", "moveset", str(character_id) + ".csv")):
+                    with open(os.path.join(self.data_dir, "character", "moveset", str(character_id) + ".csv"),
                               encoding="utf-8", mode="r") as edit_file2:
                         rd2 = tuple(csv.reader(edit_file2, quoting=csv.QUOTE_ALL))
                         header2 = rd2[0]
@@ -265,16 +268,18 @@ class DataStat(GameData):
             for index, row in enumerate(rd[1:]):
                 for n, i in enumerate(row):
                     row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
-                self.building_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
-                self.building_list[row[0]]["Real Build Time"] = self.building_list[row[0]][
-                                                                    "Build Time"] * Phase_In_Turn  # convert build time to phase
+                building_id = row[0]
+                self.building_list[building_id] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
+                building_stat = self.building_list[building_id]
+                building_stat["Real Build Time"] = building_stat["Build Time"] * Phase_In_Turn  # convert build time to phase
 
-                for character in self.building_list[row[0]]["Leader Recruit"] + self.building_list[row[0]][
-                    "Troop Recruit"] + self.building_list[row[0]]["Air Recruit"]:
-                    # ready state of building, (building_id, active_state, progress_value, requirement_state)
-                    if character not in self.character_recruit_building_list:
-                        self.character_recruit_building_list[character] = []
-                    self.character_recruit_building_list[character].append([row[0], True, 0, True])
+                for recruit_list in (building_stat["Leader Recruit"], building_stat["Troop Recruit"], building_stat["Air Recruit"]):
+                    for character in recruit_list:
+                        # ready state of building, (building_id, active_state, progress_value, requirement_state)
+                        if character not in self.character_recruit_building_list:
+                            self.character_recruit_building_list[character] = []
+                        self.character_list[character]["Recruit From"] = building_id
+                        self.character_recruit_building_list[character].append([building_id, True, 0, True])
 
             requirement_check = {}
             for building, building_data in self.building_list.items():

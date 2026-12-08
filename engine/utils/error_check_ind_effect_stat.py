@@ -81,7 +81,7 @@ def effect_check():
               encoding="utf-8", mode="r") as edit_file:
         rd = tuple(csv.reader(edit_file, quoting=csv.QUOTE_ALL))
         header = rd[0]
-        tuple_column = ("Status Conflict", "Status", "Enemy Status",
+        tuple_column = ("Remove By", "Status", "Enemy Status",
                         "Special Effect")  # value in tuple only
         tuple_column = [index for index, item in enumerate(header) if item in tuple_column]
         dict_column = ("Property",)

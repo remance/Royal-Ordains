@@ -447,14 +447,14 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
         self._layer = 10
         UIOuterGrand.__init__(self)
         self.character_list = self.grand.character_list
-        self.image = Surface((800 * self.screen_scale_width, 1080 * self.screen_scale_height))
+        self.image = Surface((700 * self.screen_scale_width, 1080 * self.screen_scale_height))
         self.rect = self.image.get_rect(topleft=pos)
         GrandListUI.__init__(self)
         self.font = self.game.large_generic_ui_font
         self.image.fill((240, 240, 240))
         self.base_image = self.image.copy()
 
-        self.empty_card_image = Surface((800 * self.screen_scale_width, 200 * self.screen_scale_height))
+        self.empty_card_image = Surface((700 * self.screen_scale_width, 200 * self.screen_scale_height))
         self.empty_card_image.fill((150, 150, 150))
         draw.rect(self.empty_card_image, (0, 0, 0), self.empty_card_image.get_rect(),
                   width=int(10 * self.screen_scale_height))
@@ -473,14 +473,14 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
         self.card_button_rects = {
             "commander": default_portrait.get_rect(midleft=(30 * self.screen_scale_width, card_image_center_y)),
             "leader1": default_portrait.get_rect(
-                midleft=(150 * self.screen_scale_width, card_image_center_y)),
+                midleft=(130 * self.screen_scale_width, card_image_center_y)),
             "leader2": default_portrait.get_rect(
-                midleft=(250 * self.screen_scale_width, card_image_center_y)),
+                midleft=(230 * self.screen_scale_width, card_image_center_y)),
             "leader3": default_portrait.get_rect(
-                midleft=(350 * self.screen_scale_width, card_image_center_y)),
-            "delete": delete_button.get_rect(center=(580 * self.screen_scale_width,
+                midleft=(330 * self.screen_scale_width, card_image_center_y)),
+            "delete": delete_button.get_rect(center=(480 * self.screen_scale_width,
                                                      card_image_center_y)),
-            "copy": copy_button.get_rect(center=(700 * self.screen_scale_width,
+            "copy": copy_button.get_rect(center=(600 * self.screen_scale_width,
                                                  card_image_center_y))}
         for button, button_rect in self.card_button_rects.items():
             if button in ("delete", "copy"):
@@ -907,14 +907,17 @@ class PresetArmyGrandCharacterSelector(CharacterSelector, UIOuterGrand):
                                     self.add(selected_portrait[0])  # reset character list to update hero adding if any
                         elif self.event_alt_press:
                             pass
-
+                        elif self.event_middle_mouse_press:
+                            grand.pin_text_popup()
                         else:
                             char_stat = self.grab_character_stat_text(character_id, character_data,
                                                                       grand.race_list[character_data["Race"]],
-                                                                      culture_state=grand.current_campaign_state["faction"][grand.player_faction]["culture"])
+                                                                      culture_state=grand.current_campaign_state["faction"][grand.player_faction]["culture"],
+                                                                      include_recruit_building=True)
 
                             self.text_popup.popup(cursor.rect, char_stat,
-                                                  width_text_wrapper=int(1000 * self.screen_scale_width))
+                                                  width_text_wrapper=int(1000 * self.screen_scale_width),
+                                                  pinnable=True)
 
                             self.add_to_outer_ui_updater(self.text_popup)
 
@@ -1041,63 +1044,68 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                             inside_card_mouse_pos = Vector2(
                                 (inside_mouse_pos[0] - rect.topleft[0]),
                                 (inside_mouse_pos[1] - rect.topleft[1]))
-                            for button_key, button_rect in self.card_button_rects.items():
-                                if button_rect.collidepoint(inside_card_mouse_pos):
-                                    if self.event_press:
-                                        if button_key not in ("portrait", "info"):
-                                            player_state_culture = \
-                                                grand.current_campaign_state["faction"][grand.player_faction]["culture"]
-                                            culture = tuple(player_state_culture.keys())[index]
-                                            if player_state_culture[culture]["policy"] != button_key:
-                                                player_state_culture[culture]["policy"] = button_key
-                                                grand.faction_culture_list_ui.culture_change()
-                                                self.create_culture_card(culture, player_state_culture[culture])
-                                                self.draw_card_list_to_ui(
-                                                    grand.current_campaign_state["faction"][grand.player_faction][
-                                                        "culture"])
-                                    else:
-                                        text_popup = self.text_popup
-                                        grab_text = self.grab_text
-                                        if button_key == "portrait":
-                                            player_state_culture = \
-                                                grand.current_campaign_state["faction"][grand.player_faction]["culture"]
-                                            culture = tuple(player_state_culture.keys())[index]
-                                            text = [grab_text(("culture", culture, "Name")), "",
-                                                    grab_text(("culture", culture, "Description"))]
-
-                                            this_culture_coexistence_modifier = grand.culture_list[culture][
-                                                "Coexistence Modifier"]
-                                            like_list = []
-                                            hate_list = []
-                                            if this_culture_coexistence_modifier:
-                                                text.append("")
-                                                for key, value in this_culture_coexistence_modifier.items():
-                                                    if value < 0:
-                                                        hate_list.append(key)
-                                                    else:
-                                                        like_list.append(key)
-                                            if like_list:
-                                                text.append([grab_text(("ui", "info_header_coexist_like"))] + [
-                                                    grand.sprite_data.culture_coas[item]["text"] for item in like_list])
-                                            if hate_list:
-                                                text.append([grab_text(("ui", "info_header_coexist_hate"))] + [
-                                                    grand.sprite_data.culture_coas[item]["text"] for item in hate_list])
-                                            text_popup.popup(cursor.rect, text,
-                                                             width_text_wrapper=self.max_description_box_width)
-                                            self.add_to_outer_ui_updater(text_popup)
+                            player_state_culture = \
+                                grand.current_campaign_state["faction"][grand.player_faction]["culture"]
+                            if index < len(player_state_culture):
+                                for button_key, button_rect in self.card_button_rects.items():
+                                    if button_rect.collidepoint(inside_card_mouse_pos):
+                                        if self.event_press:
+                                            if button_key not in ("portrait", "info"):
+                                                culture = tuple(player_state_culture.keys())[index]
+                                                if player_state_culture[culture]["policy"] != button_key:
+                                                    player_state_culture[culture]["policy"] = button_key
+                                                    grand.faction_culture_list_ui.culture_change()
+                                                    self.create_culture_card(culture, player_state_culture[culture])
+                                                    self.draw_card_list_to_ui(
+                                                        grand.current_campaign_state["faction"][grand.player_faction][
+                                                            "culture"])
+                                        elif self.event_middle_mouse_press:
+                                            grand.pin_text_popup()
                                         else:
-                                            text = [grab_text(("ui", "info_text_culture_" + button_key)), "",
-                                                    grab_text(
-                                                        ("ui", "info_text_culture_" + button_key + "_description")),
-                                                    "",
-                                                    grab_text(("ui", "info_header_integration_capacity")) +
-                                                    str(convert_modifier_number_to_percent_text(
-                                                        Culture_Policy_Integration[button_key]) + "%")]
-                                            text_popup.popup(cursor.rect, text,
-                                                             width_text_wrapper=self.max_description_box_width)
+                                            text_popup = self.text_popup
+                                            grab_text = self.grab_text
+                                            if button_key == "portrait":
+                                                player_state_culture = \
+                                                    grand.current_campaign_state["faction"][grand.player_faction]["culture"]
+                                                culture = tuple(player_state_culture.keys())[index]
+                                                text = [grab_text(("culture", culture, "Name")), "",
+                                                        grab_text(("culture", culture, "Description"))]
 
-                                            self.add_to_outer_ui_updater(text_popup)
-                                    return
+                                                this_culture_coexistence_modifier = grand.culture_list[culture][
+                                                    "Coexistence Modifier"]
+                                                like_list = []
+                                                hate_list = []
+                                                if this_culture_coexistence_modifier:
+                                                    text.append("")
+                                                    for key, value in this_culture_coexistence_modifier.items():
+                                                        if value < 0:
+                                                            hate_list.append(key)
+                                                        else:
+                                                            like_list.append(key)
+                                                if like_list:
+                                                    text.append([grab_text(("ui", "info_header_coexist_like"))] + [
+                                                        {grab_text(("culture", item, "Name")):
+                                                             grand.sprite_data.culture_coas[item]["text"]} for item in like_list])
+                                                if hate_list:
+                                                    text.append([grab_text(("ui", "info_header_coexist_hate"))] + [
+                                                        {grab_text(("culture", item, "Name")): grand.sprite_data.culture_coas[item]["text"]} for item in hate_list])
+                                                text_popup.popup(cursor.rect, text,
+                                                                 width_text_wrapper=self.max_description_box_width,
+                                                                 pinnable=True)
+                                                self.add_to_outer_ui_updater(text_popup)
+                                            else:
+                                                text = [grab_text(("ui", "info_text_culture_" + button_key)), "",
+                                                        grab_text(
+                                                            ("ui", "info_text_culture_" + button_key + "_description")),
+                                                        "",
+                                                        grab_text(("ui", "info_header_integration_capacity")) +
+                                                        str(convert_modifier_number_to_percent_text(
+                                                            Culture_Policy_Integration[button_key]) + "%")]
+                                                text_popup.popup(cursor.rect, text,
+                                                                 width_text_wrapper=self.max_description_box_width)
+
+                                                self.add_to_outer_ui_updater(text_popup)
+                                        return
                             return
 
         elif self.cursor.event and not grand.faction_culture_list_ui.mouse_over and not grand.time_setting_ui.mouse_over:
@@ -1229,6 +1237,9 @@ class ArmyDeployManagement(UIOuterGrand):
                                         grand.reserve_army_title.change_text("")
                                         reserve_list_ui.create_cards_surface()
                                     return
+                    elif self.event_middle_mouse_press:
+                        if type(button_key) is int:
+                            grand.pin_text_popup()
                     else:
                         text_popup = self.text_popup
                         grab_text = self.grab_text
@@ -1265,6 +1276,7 @@ class RegionManagement(UIOuterGrand):
         UIOuterGrand.__init__(self)
         self.culture_coas = self.grand.sprite_data.culture_coas
         self.building_list = self.grand.stat_data.building_list
+        self.strategy_icons = self.grand.strategy_icons
         self.font = self.game.large_generic_ui_font
         self.header_font = self.game.battle_timer_font
         self.player_selected_region = None
@@ -1470,14 +1482,16 @@ class RegionManagement(UIOuterGrand):
         precede_building = building_stat["Precede"]
         if precede_building:
             building_info_text += [(grab_text(("ui", "info_header_precede")),
-                                    self.building_portraits[precede_building]["small"] if
+                                    {self.grab_text(("building", precede_building, "Name")):
+                                         self.building_portraits[precede_building]["small"]} if
                                     precede_building in self.building_portraits else
-                                    self.building_portraits["default"]["small"])]
+                                    {self.grab_text(("building", precede_building, "Name")):
+                                         self.building_portraits["default"]["small"]})]
 
         if building_stat["Requirement"]:
             building_info_text.append([grab_text(("ui", "info_header_requirement"))] + [
-                self.building_portraits[require_building]["small"] if require_building in self.building_portraits else
-                self.building_portraits["default"]["small"] for require_building in building_stat["Requirement"]])
+                {grab_text(("building", require_building, "Name")): self.building_portraits[require_building]["small"] if require_building in self.building_portraits else
+                 self.building_portraits["default"]["small"] for require_building in building_stat["Requirement"]}])
 
         for other_stat in ("Gold Income", "Supply Income", "Happiness"):
             if building_stat[other_stat]:
@@ -1507,25 +1521,31 @@ class RegionManagement(UIOuterGrand):
                 garrison_count[item] = garrison_count.get(item, 0) + 1
 
         for key, value in garrison_count.items():
+            garrison_text.append("x" + str(value))
+            garrison_text.append({grab_text(("character", key, "Name")):
+                                      self.character_portraits[key]["small"]["right"]})
             garrison = True
-            garrison_text += ["x" + str(value), self.character_portraits[key]["small"]["right"]]
-        if building_stat["Garrison Strategy"]:
-            garrison_text.append(grab_text(("strategy", building_stat["Garrison Strategy"], "Name")))
-            garrison = True
+
         if garrison:
             building_info_text.append(garrison_text)
+
+        if building_stat["Garrison Strategy"]:
+            building_info_text += [grab_text(("ui", "info_header_garrison_strategy")),
+                                   {grab_text(("strategy", building_stat["Garrison Strategy"], "Name")):
+                                        self.strategy_icons[building_stat["Garrison Strategy"]]}]
 
         recruit = False
         recruit_text = [grab_text(("ui", "info_header_recruit"))]
         for recruit_stat in ("Leader Recruit", "Troop Recruit", "Air Recruit"):
             for item in building_stat[recruit_stat]:
-                recruit_text.append(self.character_portraits[item]["small"]["right"])
+                recruit_text.append({grab_text(("character", item, "Name")):
+                                         self.character_portraits[item]["small"]["right"]})
                 recruit = True
         if recruit:
             building_info_text.append(recruit_text)
 
         self.text_popup.popup(self.cursor.rect, building_info_text,
-                              width_text_wrapper=self.max_description_box_width)
+                              width_text_wrapper=self.max_description_box_width, pinnable=True)
         self.add_to_outer_ui_updater(self.text_popup)
 
     def update(self, dt):
@@ -1595,6 +1615,8 @@ class RegionManagement(UIOuterGrand):
                         region_building_state = region_buildings[building_index]
                         if self.event_press:
                             self.change_selected_building(building_index)
+                        elif self.event_middle_mouse_press:
+                            grand.pin_text_popup()
                         elif self.event_alt_press:
                             if region_building_state[1] is False or (
                                     region_building_state[1] is True and region_building_state[2]):
@@ -1767,6 +1789,8 @@ class BuildingManagement(UIOuterGrand):
                                     grand.player_faction, self.player_selected_region,
                                     grand.region_management_ui.selected_building_index, building)
                                 grand.region_management_ui.change_selected_region(self.player_selected_region)
+                            elif self.event_middle_mouse_press:
+                                grand.pin_text_popup()
                             else:
                                 grand.region_management_ui.popup_building_info(building)
                             return
@@ -1854,7 +1878,8 @@ class ArmySetup(PresetArmySetupUI, UIOuterGrand):
                                     character_data = self.character_list[character[0]]
                                     character_text += grand.grand_character_selector_ui.grab_character_stat_text(
                                         character[0], character_data, grand.race_list[character_data["Race"]],
-                                        culture_state=grand.current_campaign_state["faction"][grand.player_faction]["culture"])
+                                        culture_state=grand.current_campaign_state["faction"][grand.player_faction]["culture"],
+                                        include_recruit_building=True)
 
                                 else:
                                     character_text = self.grab_text(
@@ -1971,7 +1996,7 @@ class BattleDetail(UIOuterGrand):
         UIOuterGrand.__init__(self, player_cursor_interact=True)
         self.header_font = self.game.preset_name_font
         self.font = self.game.large_generic_ui_font
-        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 250 * self.screen_scale_height))
+        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 300 * self.screen_scale_height))
         self.image.fill(self.background_colour)
         self.battle = None
         self.rect = self.image.get_rect(midtop=pos)

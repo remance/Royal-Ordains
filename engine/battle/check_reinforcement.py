@@ -38,8 +38,7 @@ def check_reinforcement(self: Battle):
                                             data["POS"] = (team_state["start_pos"], Default_Battle_Ground_Pos)
 
                                         add_battle_character = CombatCharacter(self.last_char_game_id,
-                                                                               data | self.character_list[character],
-                                                                               self.team_commander[team])
+                                                                               data | self.character_list[character])
                                         add_battle_character.enter_stage()
                                         self.all_team_state[team]["deployed"] += 1
                                         self.last_char_game_id += 1
@@ -52,8 +51,7 @@ def check_reinforcement(self: Battle):
                         if condition == "air":
                             if reinforcement and len(team_state["air_group"]) < 5:
                                 # No more than 5 controllable air groups can be available in battle
-                                self.create_air_group(reinforcement[0], team,
-                                                      self.team_commander[team])
+                                self.create_air_group(reinforcement[0], team)
                                 reinforcement.pop(0)
 
                     else:  # dead/not exist commander remove reinforcement

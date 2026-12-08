@@ -152,9 +152,9 @@ def gather_info_density(self: AIBattleCommander):  # clever 4
 
 def gather_info_enemy_commander(self: AIBattleCommander):  # clever 5
     if self.enemy_commander_character.alive:
-        return {"enemy_commander_pos": self.enemy_commander_character.base_pos[0],
+        return {"enemy_commander_pos_x": self.enemy_commander_character.base_pos[0],
                 "enemy_commander_health": self.enemy_commander_character.health / self.enemy_commander_character.base_health}
-    return {"enemy_commander_pos": 100000000000000,
+    return {"enemy_commander_pos_x": 100000000000000,
             "enemy_commander_health": 0}
 
 
@@ -196,11 +196,14 @@ def check_air_group(self: AIBattleCommander, enemy_team: bool = False):
         team_state = self.own_team_state
     else:
         team_state = self.enemy_team_state
-
     for index, group in enumerate(team_state["air_group"]):
         if group:
-            air_group[group[0].active][group[0].ai_behaviour] = {
-                index: (len(group), sum([character.power_score for character in group]), group)}
+            if type(group) is list:
+                air_group[group[0].active][group[0].ai_behaviour] = {
+                    index: (len(group), sum([character.power_score for character in group]), group)}
+            else:  # auto air unit group for auto battle
+                air_group[group.active][group.ai_behaviour] = {
+                    index: (len(group), len(group) * group.power, group)}
     air_group[True]["interceptor"]["power"] = sum([value[1] for value in air_group[True]["interceptor"].values()] +
                                                   [value[1] for value in air_group[True]["fighter"].values()])
     return air_group

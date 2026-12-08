@@ -327,7 +327,7 @@ class MenuCursor(UIMenu):
                 self.is_select_just_up, self.is_alt_select_just_up, self.is_middle_mouse_select_just_up)):
             self.event = True
 
-        if self.is_select_down or self.is_alt_select_down:
+        if self.is_select_down or self.is_alt_select_down or self.is_middle_mouse_select_down:
             self.change_image("click")
         else:
             self.change_image("normal")
@@ -636,7 +636,8 @@ class CharacterSelector(UIMenu):
                 else:
                     break
 
-    def grab_character_stat_text(self, character_id, character_data, race_data, culture_state=None):
+    def grab_character_stat_text(self, character_id, character_data, race_data, culture_state=None,
+                                 include_recruit_building=False):
         grab_text = self.grab_text
         class_text = [grab_text(("ui", "info_header_race_type")) +
                       grab_text(("ui", "race_type_" + character_data["Race Type"])),
@@ -651,7 +652,16 @@ class CharacterSelector(UIMenu):
             call_text = " (" + str(character_data["Arrive Per Call"]) + "x" + str(character_data["Capacity"]) + ")"
 
         character_text = [grab_text(("character", character_id, "Name")) + call_text,
-                     grab_text(("character", character_id, "Description")), ""] + class_text
+                          grab_text(("character", character_id, "Description")), ""] + class_text
+
+        if include_recruit_building:
+            if character_data["Recruit From"]:
+                character_text.append((grab_text(("ui", "info_header_recruit")),
+                                       {self.grab_text(("building", character_data["Recruit From"], "Name")):
+                                            self.building_portraits[character_data["Recruit From"]]["small"]} if
+                                       character_data["Recruit From"] in self.building_portraits else
+                                       {self.grab_text(("building", character_data["Recruit From"], "Name")):
+                                            self.building_portraits["default"]["small"]}))
 
         if culture_state:
             character_culture = character_data["Culture"]
@@ -2583,16 +2593,17 @@ class TextPopup(UIMenu):
                                         self.image.get_height() - self.black_border_size_x2))
 
             height = self.black_border_size
+            rect_count = 0
             for surface in text_surfaces:
                 if type(surface) is tuple:
                     for key, rect in surface[1].items():  # add line height to rect
                         rect.y += height
-                        self.hoverable_popup_text_rect[key] = rect
+                        self.hoverable_popup_text_rect[rect_count] = (key, rect)
+                        rect_count += 1
                     surface = surface[0]
                 text_rect = surface.get_rect(topleft=(self.black_border_size_x2, height))
                 self.image.blit(surface, text_rect)  # blit text
                 height += surface.get_height()
-
             self.text_input = text_input
 
         if hasattr(popup_rect, "bottomright"):  # popup_rect is rect
@@ -2626,13 +2637,17 @@ class TextPopup(UIMenu):
 
     def update(self, dt):
         if self.hoverable_popup_text_rect and UIMenu.update(self, dt):
+            cursor = self.cursor
             inside_mouse_pos = Vector2(
-                (self.cursor.pos[0] - self.rect.topleft[0]),
-                (self.cursor.pos[1] - self.rect.topleft[1]))
-            for key, rect in self.hoverable_popup_text_rect.items():
+                (cursor.pos[0] - self.rect.topleft[0]),
+                (cursor.pos[1] - self.rect.topleft[1]))
+            for key, rect in self.hoverable_popup_text_rect.values():
                 if rect.collidepoint(inside_mouse_pos):
-                    self.game.text_popup.popup(self.cursor.rect, key, bg_colour=(230, 230, 120))
-                    self.add_to_ui_updater(self.game.text_popup)
+                    game = self.game
+                    text_popup = game.text_popup
+                    text_popup.popup(cursor.rect, key, bg_colour=(230, 230, 120))
+                    self.add_to_ui_updater(text_popup)
+                    game.grand.add_to_outer_ui_updater(text_popup)
 
 
 class BoxUI(UIMenu, Containable, Container):

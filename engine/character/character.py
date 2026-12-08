@@ -510,7 +510,7 @@ class CombatCharacter(NonCombatCharacter):
     is_sub_character = False
     active = True
 
-    def __init__(self, game_id: int, character_data: dict, commander_character: (None, CommanderCombatCharacter) = None,
+    def __init__(self, game_id: int, character_data: dict,
                  additional_layer: (int, str) = 0, is_commander: bool = False, is_summon: bool = False,
                  load_current_state=None) -> None:
         """
@@ -780,8 +780,7 @@ class AirCombatCharacter(CombatCharacter):
     move_logic = air_move_logic
     die = air_die
 
-    def __init__(self, game_id: int, character_data: dict,
-                 commander_character: (None, CommanderCombatCharacter) = None):
+    def __init__(self, game_id: int, character_data: dict):
         """
         SubBattleCharacter object represent a battle character that is linked to a main BattleCharacter
 
@@ -791,7 +790,7 @@ class AirCombatCharacter(CombatCharacter):
         """
         self.active = False
         self.enter_delay = 0
-        CombatCharacter.__init__(self, game_id, character_data, commander_character=commander_character)
+        CombatCharacter.__init__(self, game_id, character_data)
         self.all_team_enemy_collision_grids = self.battle.all_team_air_enemy_collision_grids
         self.character_type = "air"
         self.enemy_collision_grids = self.air_enemy_collision_grids

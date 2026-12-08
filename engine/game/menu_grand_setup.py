@@ -20,6 +20,9 @@ def menu_grand_setup(self: Game):
         self.back_mainmenu()
 
     elif self.grand_setup_start_button.event_press:
+        self.grand.remove_from_outer_ui_updater(self.pinned_text_popup)
+        self.remove_from_ui_updater(self.pinned_text_popup)
+
         faction_state = {}
         player_faction = self.grand_faction_selector.selected_culture
         for faction, faction_value in self.map_data.faction_list.items():

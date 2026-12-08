@@ -1,6 +1,7 @@
 from pygame import Surface, SRCALPHA
 from pygame.transform import smoothscale, flip
 
+from engine.constants import Opposite_Team
 from engine.uimenu.uimenu import UIMenu
 from engine.utils.sprite_altering import apply_sprite_colour
 from engine.utils.text_making import text_render_with_bg, make_long_text, minimise_number_text
@@ -42,8 +43,8 @@ class DotInfoBanner(UIGrand):
             body = self.grand.grand_ui_images["region_banner_body"]
             self.cache_banner_team["neutral"] = (end, body, flip(self.grand.grand_ui_images["region_banner_end"],
                                                                  True, False))
-            self.cache_banner_team["enemy_battle"] = (smoothscale(end, (end.get_width(), end.get_height() * 1.2)),
-                                                      smoothscale(apply_sprite_colour(body, (50, 50, 180)), (body.get_width(), body.get_height() * 1.2)),
+            self.cache_banner_team["neutral_battle"] = (smoothscale(end, (end.get_width(), end.get_height() * 1.2)),
+                                                      smoothscale(body, (body.get_width(), body.get_height() * 1.2)),
                                                       smoothscale(flip(end, True, False), (end.get_width(), end.get_height() * 1.2)))
 
             # player banner
@@ -218,10 +219,11 @@ class DotInfoBannerArmy(DotInfoBanner):
                     if team_faction == player_faction:
                         # player battle use bigger banner to highlight it more
                         state_value_list[2][team_index] = "player_battle"
-                        if team_index:
-                            state_value_list[2][0] = "enemy_battle"
-                        else:
-                            state_value_list[2][1] = "enemy_battle"
+                        enemy_type = "enemy_battle"
+                        opposite_team_index = Opposite_Team[team] - 1
+                        if battle_factions[opposite_team_index] == "free":
+                            enemy_type = "neutral_battle"
+                        state_value_list[2][opposite_team_index] = enemy_type
                     elif team_faction in player_faction_state["alliance"]:
                         state_value_list[2][team_index] = "ally"
                     elif team_faction != "free":

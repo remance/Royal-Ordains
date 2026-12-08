@@ -476,9 +476,7 @@ class Command(UIOuterBattle):
                             if self.event_press:  # call air group
                                 # active or completely dead air group cannot be activated
                                 if self.player_air_group_number[air_group]:
-                                    self.battle.call_in_air_group(self.player_team, (air_group,),
-                                                                  self.battle.all_team_state[self.player_enemy_team][
-                                                                      "start_pos"])
+                                    self.battle.call_in_air_group(self.player_team, (air_group,))
                             elif self.event_alt_press:
                                 if (self.player_air_group_number[air_group] and
                                         any([air_character.active for air_character in

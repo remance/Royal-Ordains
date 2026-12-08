@@ -86,7 +86,7 @@ def key_call_troop_5(self: Battle):
 
 def key_call_air(self: Battle, index: int):
     if self.all_team_state[self.player_team]["air_group"] and index < len(self.all_team_state[self.player_team]["air_group"]):
-        self.call_in_air_group(self.player_team, (index,), self.all_team_state[self.player_enemy_team]["start_pos"])
+        self.call_in_air_group(self.player_team, (index,))
 
 
 def key_call_air_1(self: Battle):

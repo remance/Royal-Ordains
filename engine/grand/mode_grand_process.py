@@ -9,7 +9,7 @@ import sys
 from random import choice
 
 import pygame
-from pygame import Sound, quit as pg_quit
+from pygame import Vector2, Sound, quit as pg_quit
 
 
 def mode_grand_process(self: Grand):
@@ -19,6 +19,36 @@ def mode_grand_process(self: Grand):
         # Update game time
         dt = true_dt * self.game_speed
         self.dt = dt  # apply dt with game_speed for calculation
+
+        old_cursor_pos = self.cursor_pos
+
+        cursor_pos = self.cursor.pos
+        camera_topleft_pos = self.camera_topleft_pos
+        new_cursor_pos = Vector2(cursor_pos[0] + camera_topleft_pos[0],
+                                 cursor_pos[1] + camera_topleft_pos[1])
+        if old_cursor_pos != new_cursor_pos:
+            self.cursor_pos = new_cursor_pos
+            self.base_cursor_pos = Vector2(  # mouse pos on the map based on camera position
+                (new_cursor_pos[0] / self.map_shown_to_base_scale_width,
+                 new_cursor_pos[1] / self.map_shown_to_base_scale_height))
+
+            camera_change = False
+            if not cursor_pos[0]:
+                camera_topleft_pos[0] -= (2000 * self.true_dt)
+                camera_change = True
+            elif cursor_pos[0] >= self.cursor_screen_border_width:
+                camera_topleft_pos[0] += (2000 * self.true_dt)
+                camera_change = True
+
+            if not cursor_pos[1]:
+                camera_topleft_pos[1] -= (2000 * self.true_dt)
+                camera_change = True
+            elif cursor_pos[1] >= self.cursor_screen_border_height:
+                camera_topleft_pos[1] += (2000 * self.true_dt)
+                camera_change = True
+
+            if camera_change:
+                self.fix_camera()
 
         self.player_input()
 

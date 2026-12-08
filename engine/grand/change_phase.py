@@ -25,10 +25,10 @@ def change_phase(self: Grand, phase_change: bool = True):
             self.cosmic_ui.reset(0)
         current_campaign_state["cosmic_event"] = {key: value - 1 for key, value in
                                                   current_campaign_state["cosmic_event"].items() if value > 1}
-
     # process respective faction ai assigned to the phase
 
     if phase_change:
+        # update all garrison army first
         for army in self.dots_army_garrison.values():
             army.change_phase()
 

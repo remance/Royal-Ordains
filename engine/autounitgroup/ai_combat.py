@@ -30,6 +30,7 @@ def auto_common_ai(self: AutoUnitGroup):
             enemy_unit = self.nearest_enemy
         else:
             enemy_unit = self.furthest_enemy
+
         self.cal_damage_and_loss(self.current_moveset, enemy_unit, self.offence, self.low_offence)
 
         if status:  # apply status to nearby allies
@@ -42,7 +43,8 @@ def auto_common_ai(self: AutoUnitGroup):
         if move_range and enemy_status:  # apply status to all enemies within range if moveset has range
             for enemy_group, distance in self.near_enemy:
                 if move_range > distance:
-                    enemy_group.apply_status()
+                    for this_status in enemy_status:
+                        enemy_group.apply_status(this_status)
                 else:
                     break
 

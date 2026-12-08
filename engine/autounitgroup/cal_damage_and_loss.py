@@ -11,16 +11,13 @@ from engine.effect.cal_damage import cal_damage
 
 def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnitGroup, offence, low_offence):
     effect_list = self.effect_list
-    move_id = moveset["Move"]
     self.power = moveset["Power"]
     self.element = moveset["Element"]
     enemy_status = moveset["Enemy Status"]
-    effect_enemy_status = moveset["Effect Enemy Status"]
     impact_x = moveset["Impact X"]
     impact_y = moveset["Impact Y"]
     ai_condition = moveset["AI Condition"]
     moveset_property = moveset["Property"]
-    critical_chance = self.base_critical_chance + moveset["Critical Chance Bonus"]
 
     self.no_defence = False
     if "no_defence" in moveset_property:
@@ -35,10 +32,13 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
         # effect intend to hit air enemy only
         self.enemy_collision_grids = self.battle.all_team_air_enemy_collision_grids[self.team]
 
-    self.moveset_cooldown[move_id] = moveset["Cooldown"]
-
     dmg_effects = (None,)
-    animation_effect_list = self.animation_load_index[move_id]["effect"]
+    if "Move" in moveset:  # character moveset
+        move_id = moveset["Move"]
+        self.moveset_cooldown[move_id] = moveset["Cooldown"]
+        animation_effect_list = self.animation_load_index[move_id]["effect"]
+    else:  # strategy
+        animation_effect_list = moveset["Damage Effects"]
     if animation_effect_list:
         dmg_effects = []
         for effect in animation_effect_list:

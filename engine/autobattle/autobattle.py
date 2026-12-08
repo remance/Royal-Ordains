@@ -11,7 +11,7 @@ from engine.battle.add_active_leader import add_active_leader
 from engine.battle.add_new_reinforcement_army_to_teamstate import add_new_reinforcement_army_to_teamstate
 from engine.battle.battle import team_list
 from engine.battle.call_reinforcement_to_battle import call_reinforcement_to_battle
-from engine.battle.create_air_group import create_air_group
+from engine.autobattle.create_air_group import create_air_group
 from engine.battle.distribute_end_battle_supply import distribute_end_battle_supply
 from engine.constants import (Battle_Second_In_Round, Battle_Supply_Transfer_Rate, Team_Start_x_Distance,
                               Default_Screen_Width, Default_Battle_Ground_Pos)
@@ -77,7 +77,7 @@ class AutoBattle:
 
         self.base_stage_end = stage_len * Default_Screen_Width
         self.last_grid = 1  # auto battle use only 1 grid
-        self.last_game_id = 0
+        self.last_char_game_id = 0
 
         self.battle_ai_commander1 = AIBattleCommander(self, 1, can_retreat=True)
         self.battle_ai_commander2 = AIBattleCommander(self, 2, can_retreat=True)
@@ -168,3 +168,5 @@ class AutoBattle:
             self.end_battle(2)
         elif not self.all_team_ally[2]:
             self.end_battle(1)
+
+    def kill(self): pass  # does nothing here

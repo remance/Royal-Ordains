@@ -24,6 +24,7 @@ def delayed_enter_stage(self, dt):
     self.enter_delay -= dt
 
     if self.enter_delay <= 0:
+        print(self.char_id, self.game_id)
         self.enter_delay = 0
         self.active = True
         if self.character_type == "air":

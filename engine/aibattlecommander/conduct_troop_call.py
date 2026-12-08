@@ -69,7 +69,7 @@ def conduct_troop_call(self: AIBattleCommander):
             if any(item in check_troop_class for item in troop_behaviour_class_to_call["attack_cavalry"]):
                 roulette[
                     next(reversed(roulette)) + self.commander_attack_cavalry_prefer + int(
-                        random() * 10)] = "melee_cavalry"
+                        random() * 10)] = "attack_cavalry"
             if any(item in check_troop_class for item in troop_behaviour_class_to_call["defend_cavalry"]):
                 roulette[
                     next(reversed(roulette)) + self.commander_defend_cavalry_prefer + int(
@@ -144,9 +144,14 @@ def conduct_troop_call(self: AIBattleCommander):
                     if send_back > uniform(0, 10):
                         # call for retreat of bombers
                         for air_group in self.air_group:
-                            for character in air_group:
-                                if character.alive and character.active:
-                                    character.issue_commander_order(("back", character.retreat_pos))
+                            if type(air_group) is list:  # manual battle air group with individual character
+                                if air_group[0].ai_behaviour == "bomber":
+                                    for character in air_group:
+                                        if character.alive and character.active:
+                                            character.issue_commander_order(("back", character.retreat_pos))
+                            else:  # auto battle air group
+                                if air_group.alive and air_group.active and air_group.ai_behaviour == "bomber":
+                                    air_group.issue_commander_order(("back", air_group.retreat_pos))
 
             elif air_interceptor_available_to_call and self.commander_air_prefer >= uniform(0, 10):
                 # stupid commander randomly send interceptor
@@ -156,4 +161,4 @@ def conduct_troop_call(self: AIBattleCommander):
                         air_interceptor_available_to_call.remove(air_group)
 
             if air_to_call:
-                self.call_in_air_group(self.team, air_to_call, self.own_team_state["start_pos"])
+                self.call_in_air_group(self.team, air_to_call)

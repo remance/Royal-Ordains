@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from engine.autounitgroup.autounitgroup import AutoUnitGroup
+    from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 
 from random import choice, uniform
 
@@ -177,8 +177,35 @@ def auto_commander_range_ai(self: AutoUnitGroup):
     auto_commander_common_ai(self, self.ai_max_attack_range)
 
 
-def auto_air_ai(self: AutoUnitGroup):
+def base_air_ai(self: AirAutoUnitGroup, command_target_x):
     # air unit keep moving at all time
+    battle = self.battle
+    base_pos = self.base_pos
+    base_pos_x = base_pos[0]
+    distance_to_target = abs(base_pos_x - command_target_x)
+    if distance_to_target > self.ai_max_attack_range:
+        if command_target_x > base_pos_x:
+            self.direction = "right"
+        else:
+            self.direction = "left"
+        if command_target_x < base_pos_x:  # left direction
+            base_pos[0] -= self.run_speed
+            if base_pos[0] < 0:
+                base_pos[0] = 0
+        else:
+            base_pos[0] += self.run_speed
+            if base_pos[0] > self.base_stage_end:
+                base_pos[0] = self.base_stage_end
+
+    if 0 > base_pos[0] or base_pos[0] >= self.base_stage_end:
+        if "back" in self.commander_order:
+            self.issue_commander_order(())  # remove order
+            self.active = False
+            self.team_state["unit"].remove(self)
+            self.remove_from_battle()
+
+
+def auto_air_ai(self: AirAutoUnitGroup):
     if "back" in self.commander_order:
         command_target_x = self.commander_order[1]
     elif not self.nearest_enemy or self.nearest_enemy_distance > self.ai_max_attack_range:
@@ -192,58 +219,22 @@ def auto_air_ai(self: AutoUnitGroup):
     else:  # move to nearest enemy in attack range instead
         command_target_x = self.nearest_enemy_pos[0]
 
-    base_pos_x = self.base_pos[0]
-    distance_to_target = abs(base_pos_x - command_target_x)
-    if distance_to_target > self.ai_max_attack_range:
-        if command_target_x > base_pos_x:
-            self.direction = "right"
-        else:
-            self.direction = "left"
-
-        if command_target_x < base_pos_x:  # left direction
-            self.base_pos[0] -= self.run_speed
-            if self.base_pos[0] < 0:
-                self.base_pos[0] = 0
-        else:
-            self.base_pos[0] += self.run_speed
-            if self.base_pos[0] > self.base_stage_end:
-                self.base_pos[0] = self.base_stage_end
+    base_air_ai(self, command_target_x)
 
 
-def auto_interceptor_ai(self: AutoUnitGroup):
-    # air unit keep moving at all time
+def auto_interceptor_ai(self: AirAutoUnitGroup):
     if "back" in self.commander_order:
         command_target_x = self.commander_order[1]
     elif not self.nearest_enemy or self.nearest_enemy_distance > self.ai_max_attack_range:
-        # move to command point if no nearby enemy
-        enemy_commander_character = self.enemy_commander_character
-        if enemy_commander_character and enemy_commander_character.alive:
-            # prioritise attack alive enemy commander first
-            command_target_x = enemy_commander_character.base_pos[0]
-        else:  # if enemy commander not exist then attack enemy respawn point
-            command_target_x = self.commander_order[1]
+        # interceptor ignore enemy commander go to enemy spawn point instead
+        command_target_x = self.commander_order[1]
     else:  # move to nearest enemy in attack range instead
         command_target_x = self.nearest_enemy_pos[0]
 
-    base_pos_x = self.base_pos[0]
-    distance_to_target = abs(base_pos_x - command_target_x)
-    if distance_to_target > self.ai_max_attack_range:
-        if command_target_x > base_pos_x:
-            self.direction = "right"
-        else:
-            self.direction = "left"
-
-        if command_target_x < base_pos_x:  # left direction
-            self.base_pos[0] -= self.run_speed
-            if self.base_pos[0] < 0:
-                self.base_pos[0] = 0
-        else:
-            self.base_pos[0] += self.run_speed
-            if self.base_pos[0] > self.base_stage_end:
-                self.base_pos[0] = self.base_stage_end
+    base_air_ai(self, command_target_x)
                 
 
-def auto_leader_ai(self: AutoUnitGroup):
+def auto_commander_ai(self: AutoUnitGroup):
     if self.commander_order:
         if "move" in self.commander_order:
             command_target_x = self.commander_order[1]
@@ -259,8 +250,8 @@ def auto_leader_ai(self: AutoUnitGroup):
 auto_ai_move_dict = {"default": empty_method, "nice": auto_nice_ai, "curious": auto_curious_ai,
                      "territorial": auto_nice_ai, "melee": auto_melee_ai, "range": auto_range_ai, "mix": auto_mix_ai,
                      "flank": auto_flank_ai, "trap": empty_method,
-                     "commander": auto_leader_ai, "interceptor": auto_interceptor_ai, "fighter": auto_air_ai,
+                     "commander": auto_commander_ai, "interceptor": auto_interceptor_ai, "fighter": auto_air_ai,
                      "bomber": auto_air_ai}
 
-auto_commander_inner_move_dict = {"melee": auto_commander_melee_ai, "range": auto_commander_range_ai,
-                                  "mix": auto_commander_range_ai}
+auto_commander_inner_move_dict = {"melee": auto_commander_melee_ai, "flank": auto_commander_melee_ai,
+                                  "range": auto_commander_range_ai, "mix": auto_commander_range_ai}

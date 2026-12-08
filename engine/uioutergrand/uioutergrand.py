@@ -1087,22 +1087,22 @@ class PlayerGrandInteract(UIOuterGrand):
                                     grand.region_management_ui.change_selected_region(None)
                                     # check for clicking at battle banner
                                     for banner in grand.dots_army_info_banners_by_region[region_id]:
-                                        if (banner.rect.colliderect(self.rect) and banner.battle_state and
-                                                grand.player_faction in
-                                                grand.current_campaign_state["battle"]["faction"][banner.base_pos]):
-                                            # show tactical map when press at battle banner with player faction
-                                            this_battle = grand.current_campaign_state["battle"]["battles"][
-                                                banner.base_pos]
-                                            tactical_map_ui = grand.tactical_map_ui
-                                            if tactical_map_ui.battle != this_battle:
-                                                # reset tactical map ui and redraw right away
-                                                tactical_map_ui.battle = this_battle
-                                                grand.battle_detail_ui.battle = this_battle
-                                                tactical_map_ui.setup()
-                                                tactical_map_ui.update_timer = Game_Second_In_Round
-                                                tactical_map_ui.update(0)
-                                                grand.battle_detail_ui.reset_detail()
-                                            grand.add_to_outer_ui_updater(grand.tactical_map_uis)
+                                        if banner.rect.colliderect(self.rect):
+                                            if banner.battle_state: print(grand.current_campaign_state["battle"]["faction"][banner.base_pos])
+                                            if banner.battle_state and grand.player_faction in grand.current_campaign_state["battle"]["faction"][banner.base_pos]:
+                                                # show tactical map when press at battle banner with player faction
+                                                this_battle = grand.current_campaign_state["battle"]["battles"][banner.base_pos]
+                                                tactical_map_ui = grand.tactical_map_ui
+                                                if tactical_map_ui.battle != this_battle:
+                                                    # reset tactical map ui and redraw right away
+                                                    tactical_map_ui.battle = this_battle
+                                                    grand.battle_detail_ui.battle = this_battle
+                                                    tactical_map_ui.setup()
+                                                    tactical_map_ui.update_timer = Game_Second_In_Round
+                                                    tactical_map_ui.update(0)
+                                                    grand.battle_detail_ui.reset_detail()
+                                                grand.add_to_outer_ui_updater(grand.tactical_map_uis)
+                                            break
 
                         grand.army_list_ui.draw_card_list_to_ui(player_armies, grand.player_selected_army)
                         self.reset()

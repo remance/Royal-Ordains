@@ -46,6 +46,7 @@ from engine.grand.draw_route import draw_route
 from engine.grand.fix_camera import fix_camera
 from engine.grand.give_faction_gift import give_faction_gift
 from engine.grand.grand_process import grand_process
+from engine.grand.issue_army_retreat import issue_army_retreat
 from engine.grand.issue_battle_retreat import issue_battle_retreat
 from engine.grand.make_esc_menu import make_esc_menu
 from engine.grand.offer_faction_ally import offer_faction_ally
@@ -109,7 +110,8 @@ class Grand:
     fix_camera = fix_camera
     give_faction_gift = give_faction_gift
     grand_process = grand_process
-    issue_army_battle_retreat = issue_battle_retreat
+    issue_army_retreat = issue_army_retreat
+    issue_battle_retreat = issue_battle_retreat
     make_esc_menu = make_esc_menu
     offer_faction_ally = offer_faction_ally
     play_sound_effect = play_sound_effect
@@ -128,6 +130,7 @@ class Grand:
 
     def __init__(self, game: Game):
         self.game = game
+        self.pin_text_popup = game.pin_text_popup
         self.battle = self.game.battle
         Grand.grand = self
         Grand.cursor = game.cursor
@@ -153,6 +156,8 @@ class Grand:
 
         self.camera_width = self.screen_width
         self.camera_height = self.screen_height
+        self.cursor_screen_border_width = self.screen_width - 1
+        self.cursor_screen_border_height = self.screen_height - 1
         self.camera_center_x = self.camera_width / 2
         self.camera_center_y = self.camera_height / 2
 
@@ -682,11 +687,6 @@ class Grand:
                     self.alt_press = True
                 elif key_state[pygame.K_LCTRL] or key_state[pygame.K_RCTRL]:
                     self.ctrl_press = True
-            self.cursor_pos = Vector2(self.cursor.pos[0] + self.camera_topleft_pos[0],
-                                      self.cursor.pos[1] + self.camera_topleft_pos[1])
-            self.base_cursor_pos = Vector2(  # mouse pos on the map based on camera position
-                (self.cursor_pos[0] / self.map_shown_to_base_scale_width,
-                 self.cursor_pos[1] / self.map_shown_to_base_scale_height))
 
             for event in pygame.event.get():  # get event that happen
                 if event.type == pygame.MOUSEBUTTONUP:
@@ -799,6 +799,9 @@ class Grand:
         self.ai_process_list = []
         self.tactical_map_ui.battle = None
         self.battle_detail_ui.battle = None
+
+        self.remove_from_outer_ui_updater(self.pinned_text_popup)
+        self.game.remove_from_ui_updater(self.pinned_text_popup)
 
         self.diplomacy_head_talk_queue = []
 

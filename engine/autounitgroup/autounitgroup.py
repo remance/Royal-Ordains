@@ -22,8 +22,9 @@ from engine.autounitgroup.ai_prepare import auto_ai_prepare_dict
 from engine.autounitgroup.cal_damage_and_loss import cal_damage_and_loss
 from engine.autounitgroup.character_die import character_die
 from engine.autounitgroup.group_die import group_die
+from engine.autounitgroup.remove_from_battle import remove_from_battle
 from engine.character.character import BaseCharacter
-from engine.character.enter_stage import enter_stage, battle_character_enter_stage
+from engine.character.enter_stage import enter_stage, battle_character_enter_stage, delayed_enter_stage
 from engine.utils.common import empty_method
 
 
@@ -40,6 +41,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     move_away_from_enemy = auto_move_away_from_enemy
     move_to_target_order = auto_move_to_target_order
     battle_character_enter_stage = battle_character_enter_stage
+    remove_from_battle = remove_from_battle
     get_near_enemy = get_near_enemy
 
     # static variable
@@ -59,6 +61,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                                     for index, unit in enumerate(range(specific_number))]
         else:
             self.group_character = [{"health": self.health, "group_pos": 0, "sub_character": []}]
+
         self.animation_load_index = self.battle.animation_load_index["character_animation_effect"][self.char_id]
 
         self.battle = battle
@@ -168,9 +171,16 @@ class AutoUnitGroup(Sprite, BaseCharacter):
 
 
 class AirAutoUnitGroup(AutoUnitGroup):
+    air_enter_stage = delayed_enter_stage
+    battle_character_enter_stage = empty_method
     health_resource_logic = air_health_resource_logic
+    enter_stage = empty_method
 
     def __init__(self, battle: AutoBattle, game_id: int, character_data: dict,
                  load_current_state: (None, dict) = None, specific_number: int = 0):
         AutoUnitGroup.__init__(self, battle, game_id, character_data, load_current_state=load_current_state,
                                specific_number=specific_number)
+        self.enter_delay = 0
+
+    def __len__(self):
+        return len(self.group_character)

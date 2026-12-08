@@ -90,5 +90,6 @@ def showcase_reach_target(self, how=None):
                 engine.effect.effect.ShowcaseEffect(self.owner_data, stat, from_owner=False)
             else:
                 engine.effect.effect.ShowcaseEffect(self.owner_data, stat, from_owner=False)
+
     self.clean_object()
     return True

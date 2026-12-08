@@ -58,14 +58,14 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
                 for enemy in self.all_team_ground_enemy_collision_grids[team][0][0]:
                     if abs(enemy.base_pos[0] - base_pos_x) < range_check:
                         for _ in stat["Damage Effects"]:
-                            commander.cal_damage_and_loss(enemy, stat, stat["Offence"], stat["Offence"] * 0.5)
+                            commander.cal_damage_and_loss(stat, enemy, stat["Offence"], stat["Offence"] * 0.5)
             else:
                 for enemy in self.all_team_air_enemy_collision_grids[team][0][0]:
                     if abs(enemy.base_pos[0] - base_pos_x) < range_check:
                         for _ in stat["Damage Effects"]:
-                            commander.cal_damage_and_loss(enemy, stat, stat["Offence"], stat["Offence"] * 0.5)
+                            commander.cal_damage_and_loss(stat, enemy, stat["Offence"], stat["Offence"] * 0.5)
             for effect_stat in stat["Damage Effects"]:
-                if "summon" in self.effect_list[effect_stat]["Property"]:
+                if "summon" in self.effect_list[effect_stat[0]]["Property"]:
                     start_x = base_pos_x
                     if start_x < 0:
                         start_x = 0

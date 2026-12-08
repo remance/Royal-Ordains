@@ -38,14 +38,14 @@ def conduct_commander(self: AIBattleCommander):
                         character_in_range = [enemy.base_pos[0] for grid in grid_range for enemy in
                                               self.ground_enemy_collision_grids[-1][grid] if
                                               not enemy.invisible and not enemy.no_target]
-                        if "enemy_commander_pos" in current_info:
+                        if "enemy_commander_pos_x" in current_info:
                             # add more weight for enemy commander position into this list based on their health
                             weight = int((1 - current_info["enemy_commander_health"]) * 20)
-                            character_in_range += [current_info["enemy_commander_pos"]] * weight
+                            character_in_range += [current_info["enemy_commander_pos_x"]] * weight
                 else:  # use the closest enemy for strategy consideration
                     if commander_character.nearest_enemy:
                         if commander_character.nearest_enemy_distance <= strategy_stat["Activate Range"]:
-                            character_in_range = [commander_character.nearest_enemy_pos]
+                            character_in_range = [commander_character.nearest_enemy_pos[0]]
 
             if strategy in self.own_strategy_type["ally"]:
                 if "density" in current_info:
@@ -137,7 +137,7 @@ def conduct_commander(self: AIBattleCommander):
                 for strategy in current_info["available_enemy_strategy"]:
                     strategy_stat = self.strategy_list[strategy]
                     if ((strategy_stat["Damage Effects"] or strategy_stat["Enemy Status"]) and abs(
-                            commander_base_posx - current_info["enemy_commander_pos"]) <=
+                            commander_base_posx - current_info["enemy_commander_pos_x"]) <=
                             strategy_stat["Activate Range"] + strategy_stat["Range"]):
                         safety_first -= uniform(1, 2)
                         break

@@ -5,6 +5,6 @@
 4,"free","test2","leader_adaqua",,,,"castle_human_militia_spear","castle_human_militia_spear","castle_human_militia_bow",,,,,,,,1000,1200
 5,"free","test3","small_rabbit_leader_banner","small_rabbit_leader_banner",,,"small_rabbit_spear","small_rabbit_spear","small_rabbit_sling","small_rabbit_sling",,,,,,,1000,1000
 6,"dollkingdom","test12","leader_doll_prince",,,,"doll_candle_spear","doll_candle_spear","doll_knight_cav",,,,,,,,1000,1000
-7,"masendor","test7","leader_vraesier","castle_human_leader_ranger",,,"castle_human_militia_spear","castle_human_militia_bow",,,,,,,,,2000,2000
+7,"masendor","test7","leader_vraesier","castle_human_leader_ranger",,,"castle_human_militia_spear","castle_human_militia_bow",,,,"castle_cat_air_rocket_bomb","castle_human_air_flying_monk",,,,2000,2000
 8,"masendor","test7","leader_nraesier","castle_human_leader_ranger",,,"castle_human_militia_spear","castle_human_militia_bow",,,,,,,,,2000,2000
-9,"masendor","test7","leader_champion","castle_human_leader_ranger",,,"castle_human_militia_spear","castle_human_militia_bow",,,,,,,,,2000,2000
+9,"masendor","test7","leader_champion","castle_human_leader_ranger",,,"castle_human_militia_spear","castle_human_militia_bow",,,,"castle_human_air_flying_monk","castle_cat_air_rocket_bomb","castle_cat_air_rocket_bomb",,,2000,2000

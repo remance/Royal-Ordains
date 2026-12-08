@@ -11,7 +11,7 @@ from engine.constants import Default_Battle_Ground_Pos, Default_Battle_Float_Pos
 
 
 def setup_team_characters(self: Battle, stage_data: dict):
-    """Setup all characters at the start of battle, not used for character spawn afterward"""
+    """Setup all characters at the start of battle, not used for character spawn during battle"""
     for team, team_state in self.all_team_state.items():
         if "unit" in team_state:
             if team_state["commander_character"]:
@@ -59,7 +59,7 @@ def setup_team_characters(self: Battle, stage_data: dict):
             self.last_char_game_id += 1
             for air_group in team_state["main_army"].army_followers["air"]:
                 if air_group and air_group[1]:
-                    self.create_air_group(air_group[0], team, commander_char)
+                    self.create_air_group(air_group[0], team)
 
     for data in stage_data["character"]:
         if not data["Arrive Condition"]:  # neutral character with arrive condition got added via check_reinforcement

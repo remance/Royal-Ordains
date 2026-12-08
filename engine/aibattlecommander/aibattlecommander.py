@@ -135,9 +135,7 @@ class AIBattleCommander:
                 self.act_time = uniform(self.lower_act_time, self.higher_act_time)
                 self.conduct_commander()
 
-    def kill(self):
-        # does nothing when kill via end battle
-        pass
+    def kill(self): pass  # does nothing when kill via end battle
 
     def clear(self):
         clean_object(self)
