@@ -14,6 +14,8 @@
 "aztec_water_ball",,1500,"TRUE",,"aztec_water_ball_end",,,,"travel_spin"
 "aztec_water_ball_end",,,,,,"blood_splash",1000,,
 "aztec_javelin",,2700,"TRUE","stick",,"javelin",2500,,
+"aztec_wasp_bomb",,,,,"aztec_wasp_bomb_explode","bolt",1000,,
+"aztec_wasp_bomb_explode",,,"TRUE",,,"swarm",1000,,
 "bladed_spinner",,2160,"TRUE","stick",,"bolt",1200,,
 "bleeding",,,,,,,,,
 "bless",,,,,,,,,

@@ -293,7 +293,7 @@ class Battle:
         self.last_grid = None
 
         self.player_team = None
-        self.winner_team = None
+        self.winning_team = None
         self.player_enemy_team = None
         self.player_input = None
         self.battle_scale = []
@@ -487,7 +487,7 @@ class Battle:
         self.campaign = campaign
         self.stage = stage
         self.player_team = player_team
-        self.winner_team = None
+        self.winning_team = None
         self.player_enemy_team = None
         # add common battle ui
         if self.game.show_fps:

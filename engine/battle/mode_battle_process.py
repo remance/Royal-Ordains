@@ -185,12 +185,12 @@ def mode_battle_process(self: Battle):
                 if not self.team_commander[1]:  # prioritise team 2 (defender) winning if both commander die
                     win_team = " 2 "
                 result = "defeat"
-                self.winner_team = int(win_team)
+                self.winning_team = int(win_team)
 
-                self.distribute_end_battle_supply(self.winner_team)
+                self.distribute_end_battle_supply(self.winning_team)
 
                 bad_drama = True
-                if self.winner_team == self.player_team:
+                if self.winning_team == self.player_team:
                     bad_drama = False
                     result = "victory"
                 self.battle_helper_ui.battle_end(result)

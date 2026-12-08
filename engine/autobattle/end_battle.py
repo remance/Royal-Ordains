@@ -27,6 +27,8 @@ def end_battle(self: AutoBattle, winning_team: int):
             ("event_bad", grab_text(("ui", "info_text_defeat_at")) + battle_state["name"][0] + battle_state["name"][1],
             str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]), battle_state["base_pos"]))
 
+    self.distribute_end_battle_supply(winning_team)
+
     base_pos = battle_state["base_pos"]
     current_campaign_state["battle"]["faction"].pop(base_pos)
     current_campaign_state["battle"]["dot"].remove(base_pos)

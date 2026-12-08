@@ -38,7 +38,7 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
         self.moveset_cooldown[move_id] = moveset["Cooldown"]
         animation_effect_list = self.animation_load_index[move_id]["effect"]
     else:  # strategy
-        animation_effect_list = moveset["Damage Effects"]
+        animation_effect_list = [effect[0] for effect in moveset["Damage Effects"]]
     if animation_effect_list:
         dmg_effects = []
         for effect in animation_effect_list:
