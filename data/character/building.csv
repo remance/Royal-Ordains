@@ -1,6 +1,6 @@
 "ID","Settlement Root","Precede","Requirement","Build Time","Cost","Garrison Strategy","Leader Reinforcement","Troop Reinforcement","Air Reinforcement","Leader Recruit","Troop Recruit","Air Recruit","Technology","Supply Income","Gold Income","Happiness","Influence","Income Boost","Culture","Type","Note"
-"barren_barrack_a1_wood_carver","barren_settlement_1_stump",,"barren_settlement_2_small_tower",1,,,,,,,"barren_orc_axe,barren_orc_javelin",,,,,,20,,"barren","barrack",
-"barren_barrack_a2_totem_carver","barren_settlement_1_stump","barren_barrack_a1_wood_carver",,5,,,,,,"barren_orc_leader_totem","barren_orc_axe,barren_orc_javelin",,,,,4,30,,"barren","barrack",
+"barren_barrack_a1_wood_carver","barren_settlement_1_stump",,"barren_settlement_2_small_tower",1,,,,,,,"barren_orc_axe,barren_orc_pole",,,,,,20,,"barren","barrack",
+"barren_barrack_a2_totem_carver","barren_settlement_1_stump","barren_barrack_a1_wood_carver",,5,,,,,,"barren_orc_leader_totem","barren_orc_axe,barren_orc_pole",,,,,4,30,,"barren","barrack",
 "barren_barrack_b1_troll_pit","barren_settlement_1_stump","unique_troll_cave",,2,,,,,,,"barren_troll_boulder,barren_troll_ram",,,,,7,11,,"barren","barrack",
 "barren_barrack_b2_troll_hotel","barren_settlement_1_stump","barren_barrack_b1_troll_pit",,8,,,,,,,"barren_troll_boulder,barren_troll_ram,barren_troll_old",,,,,5,19,,"barren","barrack",
 "barren_barrack_c1_dance_stage","barren_settlement_1_stump",,"barren_settlement_3_tower",3,,,,,,,"barren_orc_wardancer",,,,,8,25,,"barren","barrack",

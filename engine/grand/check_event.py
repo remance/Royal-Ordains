@@ -94,13 +94,17 @@ check_specific_faction_condition = {"region_number": check_faction_region_number
                                     "happiness<": check_faction_happiness_lower}
 
 
-def check_event(self: Grand):  # TODO finish this when add campaign preset event
-    still_possible_events = self.current_campaign_state["possible_events"]
-    current_turn = self.current_campaign_state["turn"]
+def check_event(self: Grand):
+    current_campaign_state = self.current_campaign_state
+    still_possible_events = current_campaign_state["possible_events"]
+    current_turn = current_campaign_state["turn"]
+
     for event in tuple(still_possible_events.keys()):
         event_data = still_possible_events[event]
         event_faction = event_data["Faction"]
-        event_occur = True
+        event_occur = event_data["Faction"]
+        if event_occur == "any":
+            event_occur = [faction for faction in current_campaign_state["faction"]]
         for condition, value in event_data["Condition"].items():
             if condition == "turn":
                 if value != current_turn:
@@ -115,30 +119,14 @@ def check_event(self: Grand):  # TODO finish this when add campaign preset event
                     if not check_specific_faction_condition[condition](self, value, event_faction):
                         event_occur = False
                         break
-                else:
-                    for faction in self.current_campaign_state["faction"]:
+                else:  # event that can happen to any faction that satisfy the condition
+                    for faction in tuple(event_occur):
                         if not check_specific_faction_condition[condition](self, value, faction):
-                            event_occur = False
-                            break
-                        elif event_data["One Time Event"]:  # event pass but only one faction receive unique event
-                            event_occur = faction
-                            break
+                            event_occur.remove(faction)
                     if not event_occur:
                         break
 
         if event_occur:
-            if not self.player_faction or event_faction == self.player_faction or event_occur == self.player_faction:
-                # add event log, popup and decision to ui for player faction
-                if self.player_faction:
-                    pass
-
-            for effect in event_data["effect"]:
-                if event_faction == "any":  # apply to all faction
-                    if event_occur is not True:  # one-time event, apply to event_occur assigned faction
-                        apply_faction = event_occur
-
-                else:
-                    apply_faction = event_faction
-
-            if event_data["One Time Event"]:  # remove unique event
+            if event_data["One Time Event"]:
                 still_possible_events.pop(event)
+            self.apply_event(event, event_data, event_occur)

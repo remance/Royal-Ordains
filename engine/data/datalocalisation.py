@@ -30,7 +30,6 @@ class DataLocalisation:
         self.read_localisation("culture")
         self.read_localisation("diplomacy_event")
         self.read_localisation("status")
-        self.read_localisation("mission")
         self.read_localisation("scene")
         self.read_localisation("strategy")
         self.read_localisation("event")

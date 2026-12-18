@@ -21,7 +21,7 @@ def character_die(self, character, retreat=False):
     if not self.is_summon:
         if retreat:
             # manage to retreat mean return some supply but not give any to enemy
-            team_state[self.team]["supply_reserve"] += self.supply * 0.5
+            team_state[self.team]["supply_reserve"] += self.supply * 0.75
         else:
             team_state[self.team]["loss"] += 1
             team_state[self.team]["supply_reserve"] += self.supply * 0.5

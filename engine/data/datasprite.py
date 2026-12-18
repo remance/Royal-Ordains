@@ -17,6 +17,8 @@ from engine.utils.data_loading import load_image, load_images
 from engine.utils.sprite_caching import load_pickle_with_surfaces, save_pickle_with_surfaces
 from engine.utils.text_making import text_render_with_bg
 
+from engine.uiouterbattle.drama import TextDrama
+
 
 class DataSprite(GameData):
     def __init__(self, character_list, initial_load_data=True):
@@ -114,7 +116,7 @@ class DataSprite(GameData):
             for file, image in building_portraits.items():
                 self.building_portraits[file] = {"building_ui": smoothscale(image, (
                     image.get_width() * self.screen_scale_width, image.get_height() * self.screen_scale_height))}
-                self.building_portraits[file]["small"] = smoothscale(image,
+                self.building_portraits[file]["tiny"] = smoothscale(image,
                                                                    (150 * self.screen_scale_width,
                                                                     150 * self.screen_scale_height))
 
@@ -188,11 +190,14 @@ class DataSprite(GameData):
 
             # self.stage_object_animation_pool = load_pickle_with_surfaces(
             #     join(self.data_dir, "animation", "stage_object.xz"),
-            #     screen_scale=self.screen_scale)
+            #     screen_scale=self.screen_scale, add_mask=False)
 
             self.grand_actor_animation_pool = load_pickle_with_surfaces(
                 join(self.data_dir, "animation", "grand_actor.xz"),
-                screen_scale=self.screen_scale)
+                screen_scale=self.screen_scale, add_mask=False)
+
+            TextDrama.images = load_images(self.data_dir, screen_scale=self.screen_scale,
+                                           subfolder=("ui", "drama_ui"))
 
     def load_region_sprite(self, map_data, grand_ui_images, map_shown_to_base_scale_width,
                            map_shown_to_base_scale_height, campaign: str):
@@ -242,7 +247,7 @@ class DataSprite(GameData):
                 # get animation for each character that is not yet loaded
                 self.grand_diplomacy_animation_pool[file_name] = load_pickle_with_surfaces(
                     join(self.data_dir, "animation", "diplomacy", file_name + ".xz"),
-                    screen_scale=self.screen_scale)
+                    screen_scale=self.screen_scale, add_mask=False)
 
     def load_character_animation(self, character_list):
         # only load those not already loaded

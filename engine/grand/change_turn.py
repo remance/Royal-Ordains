@@ -68,7 +68,7 @@ def change_turn(self: Grand, turn_change: bool = True):
                 faction_state["supply"] += faction_state["supply_income"]
 
                 if faction_state["gold"] < 0:  # last 10 turns each
-                    faction_state["event"].append([{"ID": "bankrupt", "happiness": faction_state["gold"] / 1000}, 10])
+                    faction_state["event"].append([{"ID": "debt", "happiness": faction_state["gold"] / 1000}, 10])
                 if faction_state["supply"] < 0:
                     faction_state["event"].append([{"ID": "famine", "happiness": faction_state["supply"] / 1000}, 10])
 

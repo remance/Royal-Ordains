@@ -54,7 +54,7 @@ def menu_grand_setup(self: Game):
                                                            "coexist_effect": [],
                                                            "event_effect": []},
                                       "recruit": {"leader": [], "troop": [], "air": []},
-                                      "event": []}
+                                      "event": [], "past_event": {}}
 
         for army_id, army in self.map_data.start_army_list.items():
             faction_state[army["Faction"]]["army"].append(army)
@@ -75,8 +75,8 @@ def menu_grand_setup(self: Game):
                           "free_character": [],
                           "battle": {"army": [], "dot": [], "faction": {}, "battles": {}, "manual": None},
                           "pathfinding": {}, "direct_routing": {},
-                          "possible_events": deepcopy(self.map_data.event_list),
-                          "faction": faction_state, "eventlog": [],
+                          "possible_events": deepcopy(self.map_data.campaign_event_list),
+                          "faction": faction_state, "eventlog": [], "decision": [],
                           "cosmic_time": randint(0, 3141), "cosmic_event": {},
                           "turn": 1, "phase": 1, "round": 1, "round_timer": 0}  # current comic loop is 3141.6 turns
 

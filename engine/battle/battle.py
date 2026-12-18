@@ -60,9 +60,9 @@ from engine.uibattle.uibattle import (UIBattle, CharacterSpeechBox, CharacterCom
 from engine.uimenu.uimenu import TextPopup, BrownMenuButton
 from engine.uiouterbattle.drama import TextDrama
 from engine.uiouterbattle.uiouterbattle import (UIOuterBattle, FPSCount, BattleHelper, BattleScale, BattleCursor,
-                                                EventNotification,
                                                 PlayerBattleInteract, Command, TacticalMap, StrategySelect,
                                                 ScreenFade, BattleResult)
+from engine.uioutergrand.uioutergrand import UIOuterGrand
 from engine.updater.updater import ReversedLayeredUpdates
 from engine.utils.common import clean_group_object, cutscene_update
 from engine.utils.data_loading import load_image, load_images
@@ -319,7 +319,9 @@ class Battle:
         self.game_mode = "battle"
         self.esc_menu_mode = "menu"
 
-        self.grand = None
+        self.grand = game.grand
+        self.grand_notification_ui = game.grand.grand_notification_ui
+        self.grand_event_detail = game.grand.grand_event_detail
         self.stage = None
         self.battle_name = ""
 
@@ -352,10 +354,7 @@ class Battle:
         self.strategy_select_ui = StrategySelect(self.battle_scale_ui.rect.midbottom,
                                                  self.sprite_data.strategy_icons, battle_ui_images["strategy_resource"])
 
-        self.grand_event_notification = EventNotification(self.command_ui.rect.bottomleft)
-
-        self.always_command_ui = (self.tactical_map_ui, self.battle_helper_ui, self.battle_scale_ui,
-                                  self.grand_event_notification)
+        self.always_command_ui = (self.tactical_map_ui, self.battle_helper_ui, self.battle_scale_ui)
         self.only_player_command_ui = (self.command_ui, self.strategy_select_ui,
                                        self.player_interact)
 
@@ -368,8 +367,6 @@ class Battle:
         self.out_of_battle_result_button = BrownMenuButton((.15, 0.1), (0, 0.8), key_name="button_end_battle",
                                                            parent=self.battle_result_ui)
 
-        TextDrama.images = load_images(self.data_dir, screen_scale=self.screen_scale,
-                                       subfolder=("ui", "popup_ui", "drama_text"))
         self.drama_text = TextDrama(self)  # message at the top of screen that show up for important event
 
         self.fps_count = FPSCount(self)  # FPS number counter
@@ -484,6 +481,17 @@ class Battle:
             [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
         self.base_stage_end = stage_len * Default_Screen_Width
         self.grand = attach_grand
+        if attach_grand:
+            self.add_to_outer_ui_updater(self.grand.event_notification_toggle_button,
+                                         self.grand.decision_notification_toggle_button,
+                                         self.grand.eventlog_notification_number,
+                                         self.grand.decision_notification_number)
+        else:
+            self.remove_from_outer_ui_updater(self.grand.event_notification_toggle_button,
+                                              self.grand.decision_notification_toggle_button,
+                                              self.grand.eventlog_notification_number,
+                                              self.grand.decision_notification_number)
+
         self.campaign = campaign
         self.stage = stage
         self.player_team = player_team
@@ -764,6 +772,7 @@ class Battle:
     def run_battle(self):
         frame = 0
         clear_event()
+        self.clock.tick(1000)
         while True:  # battle running
             frame += 1
 
@@ -846,10 +855,10 @@ class Battle:
                             if enemy.alive:
                                 enemy.health -= 100
                     elif event.key == K_KP_5:
-                        self.grand_event_notification.add_event(("event_bad", "test"))
+                        self.grand_notification_ui.modify_notification_list(("event_bad", "test", "", ()), "add", "eventlog")
                         self.screen_shake_value = 1000
                     elif event.key == K_KP_6:
-                        self.grand_event_notification.add_event(("event_good", "test"))
+                        self.grand_notification_ui.modify_notification_list(("event_good", "test", "", ()), "add", "eventlog")
                     elif event.key == K_KP_7:
                         self.activate_strategy(2, "Spell_huge_stone", 1000)
                     elif event.key == K_F11:  # clear profiler
@@ -912,7 +921,11 @@ class Battle:
         self.battle_cursor.change_image("normal")
 
         self.command_ui.reset()
-        self.grand_event_notification.reset()
+
+        self.grand_notification_ui.cursor = self.grand.cursor
+        self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
+        self.grand_event_detail.cursor = self.grand.cursor
+        self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
 
         # stop all sounds
         self.music_channel.stop()

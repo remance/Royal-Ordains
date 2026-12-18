@@ -225,6 +225,7 @@ class UIScroll(UIMenu):
         self.max_row_show = self.ui.max_row_show
         self.pos = pos
         self.image = Surface((40 * self.screen_scale_width, self.ui_height))
+        self.image_width = self.image.get_width()
         self.image.fill((255, 255, 255))
         self.base_image = self.image.copy()
         self.button_colour = (100, 100, 100)
@@ -240,10 +241,10 @@ class UIScroll(UIMenu):
         if self.row_size:
             percent_row = self.current_row * 100 / self.row_size
             max_row = (self.current_row + self.max_row_show) * 100 / self.row_size
-        max_row = max_row - percent_row
+
         draw.rect(self.image, self.button_colour,
-                  (0, int(self.ui_height * percent_row / 100), self.image.get_width(),
-                   int(self.ui_height * max_row / 100)))
+                  (0, int(self.ui_height * percent_row / 100), self.image_width,
+                   int(self.ui_height * (max_row - percent_row) / 100)))
 
     def change_image(self, new_row=None, row_size=None):
         """New row is input of scrolling by user to new row, row_size is changing based on adding more item or clear"""
@@ -255,18 +256,37 @@ class UIScroll(UIMenu):
 
     def update(self, dt):
         """Player input update via click or scrolling"""
-        if UIMenu.update(self, dt) and self.event:
-            mouse_value = (self.cursor.pos[1] - self.pos[
-                1]) * 100 / self.ui_height  # find what percentage of mouse_pos at the scroll bar (0 = top, 100 = bottom)
-            if mouse_value > 100:
-                mouse_value = 100
-            if mouse_value < 0:
-                mouse_value = 0
-            new_row = int(self.row_size * mouse_value / 100)
-            if self.row_size > self.max_row_show and new_row > self.row_size - self.max_row_show:
-                new_row = self.row_size - self.max_row_show
-            if self.row_size > self.max_row_show:  # only change scroll position in list longer than max length
-                self.change_image(new_row)
+        if UIMenu.update(self, dt):
+            cursor = self.cursor
+            new_row = None
+            if cursor.scroll_up:
+                new_row = self.current_row
+                if new_row > 0:
+                    new_row -= 1
+                    self.change_image(new_row)
+            elif cursor.scroll_down:
+                new_row = self.current_row
+                if new_row < self.row_size - 1:
+                    new_row += 1
+                    self.change_image(new_row)
+            elif self.event:
+                mouse_value = (cursor.pos[1] - self.pos[
+                    1]) * 100 / self.ui_height  # find what percentage of mouse_pos at the scroll bar (0 = top, 100 = bottom)
+                if mouse_value > 100:
+                    mouse_value = 100
+                if mouse_value < 0:
+                    mouse_value = 0
+                new_row = int(self.row_size * mouse_value / 100)
+                if self.row_size > self.max_row_show and new_row > self.row_size - self.max_row_show:
+                    new_row = self.row_size - self.max_row_show
+
+            if new_row is not None:
+                if self.row_size > self.max_row_show:  # only change scroll position in list longer than max length
+                    self.change_image(new_row)
+
+                    if self.ui.scroll.current_row is not None:
+                        self.ui.current_row = self.current_row
+                        self.ui.draw_card_list_to_ui()
 
 
 class MenuCursor(UIMenu):
@@ -551,6 +571,7 @@ class CharacterSelector(UIMenu):
         self._layer = 11
         UIMenu.__init__(self)
         self.character_portraits = self.game.sprite_data.character_portraits
+        self.culture_coas = self.game.sprite_data.culture_coas
         self.strategy_icons = self.game.sprite_data.strategy_icons
         self.character_list = self.game.character_list
         self.race_list = self.game.race_list
@@ -618,9 +639,9 @@ class CharacterSelector(UIMenu):
         self.scroll_total_row = self.total_row + 1
         self.current_row = 0  # reset showing row
         self.scroll.change_image(self.current_row, self.scroll_total_row)
-        self.add_character()
+        self.draw_card_list_to_ui()
 
-    def add_character(self):
+    def draw_card_list_to_ui(self):
         self.image.fill((200, 200, 200))
         start_index = (self.current_row * 5)
         for index, character in enumerate(self.selector_character_list):
@@ -655,13 +676,20 @@ class CharacterSelector(UIMenu):
                           grab_text(("character", character_id, "Description")), ""] + class_text
 
         if include_recruit_building:
+            if character_data["Culture"]:
+                character_text.append((grab_text(("ui", "info_header_culture")),
+                                       {self.grab_text(("culture", character_data["Culture"], "Name")):
+                                            self.culture_coas[character_data["Culture"]]["mini"]} if
+                                       character_data["Culture"] in self.culture_coas else
+                                       {self.grab_text(("culture", character_data["Culture"], "Name")):
+                                            self.culture_coas["default"]["mini"]}))
             if character_data["Recruit From"]:
                 character_text.append((grab_text(("ui", "info_header_recruit")),
                                        {self.grab_text(("building", character_data["Recruit From"], "Name")):
-                                            self.building_portraits[character_data["Recruit From"]]["small"]} if
+                                            self.building_portraits[character_data["Recruit From"]]["tiny"]} if
                                        character_data["Recruit From"] in self.building_portraits else
                                        {self.grab_text(("building", character_data["Recruit From"], "Name")):
-                                            self.building_portraits["default"]["small"]}))
+                                            self.building_portraits["default"]["tiny"]}))
 
         if culture_state:
             character_culture = character_data["Culture"]
@@ -730,12 +758,12 @@ class CharacterSelector(UIMenu):
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.add_character()
+                    self.draw_card_list_to_ui()
             elif self.cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.add_character()
+                    self.draw_card_list_to_ui()
 
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
@@ -2846,9 +2874,9 @@ class ListUI(UIMenu, Containable):
                                                    scroll_box_size)
         item_height = self.get_item_height(scroll_bar_height, item_size)
 
-        rect = pygame.Rect(*rect)
-        scroll_bar_rect = pygame.Rect(*scroll_bar_rect) if scroll_bar_rect else None
-        scroll_box_rect = pygame.Rect(*scroll_box_rect) if scroll_box_rect else None
+        rect = Rect(*rect)
+        scroll_bar_rect = Rect(*scroll_bar_rect) if scroll_bar_rect else None
+        scroll_box_rect = Rect(*scroll_box_rect) if scroll_box_rect else None
         if scroll_box_rect:
             scroll_box = make_image_by_frame(self.get_scroll_box_frame(), scroll_box_rect[2:])
 
@@ -2878,19 +2906,8 @@ class ListUI(UIMenu, Containable):
                 continue
             blit_text = items[item_index]
 
-            # TODO: big optimize is not to render text that is not visible below
-
-            font = self.game.list_font1
-            if items[item_index] is not None:  # assuming list ui has only 3 levels
-                if ">>" in items[item_index] or "||" in items[item_index]:
-                    font = self.game.list_font2
-                    blit_text = "  " + blit_text
-                elif ">" in items[item_index] or "|" in items[item_index]:
-                    font = self.game.list_font3
-                    blit_text = " " + blit_text
-
             image.blit(
-                draw_text(blit_text, font, text_color, ellipsis_length=size[0] - 55),
+                draw_text(blit_text, self.game.list_font1, text_color, ellipsis_length=size[0] - 55),
                 (20, item_height // 2 + 6 - 9 + i * item_height))
 
         # draw scroll bar

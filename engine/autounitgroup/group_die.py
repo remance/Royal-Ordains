@@ -6,3 +6,8 @@ def group_die(self):
     self.kill()
     clean_object(self)
     self.alive = False
+
+
+def air_group_die(self):
+    self.own_team_state["air_group"].remove(self)
+    group_die(self)

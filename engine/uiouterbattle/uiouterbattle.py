@@ -573,60 +573,6 @@ class BattleScale(UIOuterBattle):
                 self.image.fill((0, 0, 0), (0, 0, width, height))
 
 
-class EventNotification(UIOuterBattle):
-
-    def __init__(self, pos):
-        self._layer = 5
-        UIOuterBattle.__init__(self, player_cursor_interact=False)
-        self.grand_ui_images = self.game.grand_ui_images
-        self.font = self.game.medium_generic_ui_font
-        self.header_font = self.game.large_generic_ui_font
-        self.image = Surface((0 * self.screen_scale_width, 0 * self.screen_scale_height))
-        self.event_item_height = 100 * self.screen_scale_height
-        self.image.fill((0, 200, 50))
-        self.image_width = 800 * self.screen_scale_width
-        self.max_text_width = 700 * self.screen_scale_width
-        self.base_image = self.image.copy()
-        self.active_events = []
-        self.rect = self.image.get_rect(topleft=pos)
-
-    def add_event(self, event):
-        self.active_events.append([event, 4])  # each event got shown for 4 second before removed
-        if len(self.active_events) < 7:  # update image when add new event that will get shown right away
-            self.update_image()
-
-    def update_image(self):
-        self.image = Surface((self.image_width,
-                              len(self.active_events[:6]) * self.event_item_height), SRCALPHA)
-        for index, event in enumerate(self.active_events[:6]):  # show only max 6 items
-            event = event[0]
-            event_icon = self.grand_ui_images[event[0]]
-            self.image.blit(event_icon, event_icon.get_rect(topleft=(0, index * self.event_item_height)))
-
-            event_text = make_long_text(event[1], self.font,
-                                        with_texture=(None, ((30, 30, 30), (255, 255, 255), 2)),
-                                        specific_width=self.max_text_width)
-            self.image.blit(event_text, event_text.get_rect(topleft=(100 * self.screen_scale_width,
-                                                                     index * self.event_item_height)))
-
-            draw.line(self.image, (0, 0, 0), (0, index * self.event_item_height),
-                      (self.image_width, index * self.event_item_height))
-
-    def reset(self):
-        self.active_events = []
-        self.image = Surface((0 * self.screen_scale_width, 0 * self.screen_scale_height))
-
-    def update(self, dt):
-        image_update = False
-        for event in tuple(self.active_events[:6]):
-            event[1] -= dt
-            if event[1] < 0:
-                image_update = True
-                self.active_events.remove(event)
-        if image_update:
-            self.update_image()
-
-
 class BattleHelper(UIOuterBattle):
     def __init__(self, weather_icon_images, helper_ui_image, helper_ui_base_image, helper_images, time_choice_images,
                  time_select_images, wind_arrow_images):
@@ -771,8 +717,6 @@ class TacticalMap(UIOuterBattle):
         self._layer = 10
         UIOuterBattle.__init__(self)
         self.tactic_alert_image = tactic_alert_image
-        self.battle_camera_object_drawer = self.battle.battle_camera_object_drawer
-        self.battle_camera = self.battle.camera
         self.player_team = 1
         self.update_timer = 0
         self.map_scale_width = 1

@@ -145,24 +145,18 @@ def mode_grand_process(self: Grand):
 
         if self.input_ok_button.event_press:
             done = True
+            input_popup = self.input_popup
 
-            if self.input_popup[1] in ("retreat", "retreat_assemble"):
-                # all army in the same battles retreat and lose battle
-                for army in self.player_selected_army:  # TODO finish retreat function here
-                    army.issue_move_command(self.input_popup[2][0], direct=self.input_popup[2][1])
+            if input_popup[1] == "retreat":
+                # all army in the same battles retreat
+                self.issue_battle_retreat(input_popup[2], input_popup[2].player_team)
 
-                self.add_sound_effect_queue(choice(self.sound_effect_pool["army_march"]),
-                                            self.base_camera_center_pos, 9999999999999,
-                                            0)
-                # for army in self.player_selected_army:
-
-                pass
-            elif self.input_popup[1] == "dismiss":
-                character = self.input_popup[2]
+            elif input_popup[1] == "dismiss":
+                character = input_popup[2]
                 self.dismiss_faction_character(self.player_faction, character)
                 self.court_management_ui.reset()
 
-            elif self.input_popup[1] == "quit":
+            elif input_popup[1] == "quit":
                 pygame.time.wait(1000)
                 pg_quit()
                 sys.exit()

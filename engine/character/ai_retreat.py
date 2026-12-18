@@ -17,13 +17,3 @@ def common_ai(self: CombatCharacter, *args):
 
 
 ai_retreat_dict = {"default": common_ai}
-
-
-def auto_common_ai(self: GrandAutoNonCombatCharacter, *args):
-    if not self.no_move:
-        if self.retreat_pos <= 0:
-            self.base_pos[0] -= self.run_speed
-        else:
-            self.base_pos[0] += self.run_speed
-
-auto_ai_retreat_dict = {"default": common_ai}

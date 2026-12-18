@@ -42,7 +42,7 @@ class DataMap(GameData):
         self.dot_route_difficulty = {}
         self.route_pathfinding = {}
         self.start_army_list = {}
-        self.event_list = {}
+        self.campaign_event_list = {}
         self.faction_list = {}
         self.region_by_colour_index = {}
         self.region_settlement_pos_index = {}
@@ -114,17 +114,19 @@ class DataMap(GameData):
         self.route_dot_draw_array = dict(sorted(self.route_dot_draw_array.items()))
         edit_file.close()
 
-        self.event_list = {}
+        self.campaign_event_list = {}
         with open(os.path.join(self.data_dir, "map", "world", campaign, "event.csv"),
                   encoding="utf-8", mode="r") as edit_file:
             rd = tuple(csv.reader(edit_file, quoting=csv.QUOTE_ALL))
             header = rd[0]
+            tuple_column = ("Event Actor", "Choice")
+            tuple_column = [index for index, item in enumerate(header) if item in tuple_column]
             dict_column = ("Condition", "Effect")
             dict_column = [index for index, item in enumerate(header) if item in dict_column]
             for index, row in enumerate(rd[1:]):
                 for n, i in enumerate(row):
-                    row = stat_convert(row, n, i, dict_column=dict_column)
-                self.event_list[row[0]] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
+                    row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
+                self.campaign_event_list[row[0]] = {header[index]: stuff for index, stuff in enumerate(row)}
         edit_file.close()
 
         self.base_world_map = load_image(self.data_dir, "world.png",

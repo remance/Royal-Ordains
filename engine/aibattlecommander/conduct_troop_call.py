@@ -110,6 +110,7 @@ def conduct_troop_call(self: AIBattleCommander):
                 current_info["own_air_group"][True]["fighter"].keys())
 
             air_to_call = set()
+            # print(air_bomber_available_to_call, air_bomber_active, air_interceptor_available_to_call, air_interceptor_active)
             if air_bomber_available_to_call and self.commander_air_prefer >= uniform(0, 50):
                 for air_group in air_bomber_available_to_call:
                     if self.aggressive > uniform(0, 10):
@@ -130,7 +131,7 @@ def conduct_troop_call(self: AIBattleCommander):
                             air_to_call.add(air_group)
                             air_interceptor_available_to_call.remove(air_group)
 
-                if air_bomber_active:
+                if air_bomber_active and current_info["enemy_air_group"][True]["interceptor"]["power"]:
                     # consider retreat bomber
                     send_back = 0.1
                     if not air_interceptor_active:
@@ -161,4 +162,5 @@ def conduct_troop_call(self: AIBattleCommander):
                         air_interceptor_available_to_call.remove(air_group)
 
             if air_to_call:
+                # print("huh", air_to_call)
                 self.call_in_air_group(self.team, air_to_call)

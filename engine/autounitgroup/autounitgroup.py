@@ -21,11 +21,12 @@ from engine.character.health_resource_logic import health_resource_logic, air_he
 from engine.autounitgroup.ai_prepare import auto_ai_prepare_dict
 from engine.autounitgroup.cal_damage_and_loss import cal_damage_and_loss
 from engine.autounitgroup.character_die import character_die
-from engine.autounitgroup.group_die import group_die
+from engine.autounitgroup.group_die import group_die, air_group_die
 from engine.autounitgroup.remove_from_battle import remove_from_battle
 from engine.character.character import BaseCharacter
 from engine.character.enter_stage import enter_stage, battle_character_enter_stage, delayed_enter_stage
 from engine.utils.common import empty_method
+from engine.constants import Battle_Second_In_Round
 
 
 class AutoUnitGroup(Sprite, BaseCharacter):
@@ -57,7 +58,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if not specific_number:
             specific_number = character_data["Arrive Per Call"]
         if not is_summon:
-            self.group_character = [{"health": self.health, "group_pos": index * 20, "sub_character": []}
+            self.group_character = [{"health": self.health, "group_pos": index * 30, "sub_character": []}
                                     for index, unit in enumerate(range(specific_number))]
         else:
             self.group_character = [{"health": self.health, "group_pos": 0, "sub_character": []}]
@@ -72,8 +73,10 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.enemy_team = 2
 
         self.base_pos = Vector2(character_data["base_pos"])
-        self.team_state = self.battle.all_team_state[self.team]
-        self.start_pos = self.team_state["start_pos"]
+        self.own_team_state = self.battle.all_team_state[self.team]
+        self.start_pos = self.own_team_state["start_pos"]
+        self.enemy_start_pos = self.battle.all_team_state[self.enemy_team]["start_pos"]
+
         if not self.start_pos:
             self.retreat_pos = -10000
         else:
@@ -110,6 +113,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         self.movesets = character_data["Move"]
         self.die_moveset = character_data["Die Move"]
         self.ai_range_modifier = 1
+        self.timer = Battle_Second_In_Round
 
         self.ai_min_attack_range = character_data["ai_min_attack_range"] * self.ai_range_modifier
         self.ai_max_attack_range = character_data["ai_max_attack_range"] * self.ai_range_modifier
@@ -148,7 +152,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
 
         self.total_power_score = 0
         max_ai_commander_range = self.ai_max_attack_range
-        for strategy in self.team_state["strategy_cooldown"]:
+        for strategy in self.own_team_state["strategy_cooldown"]:
             strategy_stat = self.battle.strategy_list[strategy]
             if strategy_stat["Activate Range"] > max_ai_commander_range:
                 max_ai_commander_range = strategy_stat["Activate Range"]
@@ -160,8 +164,6 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                 if team != self.team and not self.no_target:
                     if self.character_type == "ground":
                         self.battle.all_team_ground_enemy_collision_grids[team][0][0].append(self)
-                    else:
-                        self.battle.all_team_air_enemy_collision_grids[team][0][0].append(self)
         else:
             self.enter_stage()
 
@@ -175,6 +177,7 @@ class AirAutoUnitGroup(AutoUnitGroup):
     battle_character_enter_stage = empty_method
     health_resource_logic = air_health_resource_logic
     enter_stage = empty_method
+    group_die = air_group_die
 
     def __init__(self, battle: AutoBattle, game_id: int, character_data: dict,
                  load_current_state: (None, dict) = None, specific_number: int = 0):

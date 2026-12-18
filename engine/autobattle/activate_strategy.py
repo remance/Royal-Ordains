@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.autobattle.autobattle import AutoBattle
 
+from math import ceil, floor
 from random import randint, uniform
 
 from engine.constants import Default_Battle_Ground_Pos
@@ -37,8 +38,8 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
         if stat["Summon"]:
             if "chaos_summon" in stat_property:  # chaos summon enemy with neutral team
                 team = 0
-            for spawn_name, spawn_num in stat["Summon"].items():
-                for _ in range(spawn_num):
+            for spawn_name, spawn_number in stat["Summon"].items():
+                for _ in range(spawn_number):
                     start_x = base_pos_x
                     if "random_summon_pos" in stat_property:
                         # put summon to random pos
@@ -50,22 +51,26 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
                     start_pos = (start_x, Default_Battle_Ground_Pos)
 
                     self.add_auto_character(team, self.character_list[spawn_name] |
-                                            {"ID": spawn_name, "Team": team, "POS": start_pos}, is_summon=True,
-                                            specific_number=spawn_num)
+                                            {"ID": spawn_name, "Team": team, "base_pos": start_pos}, is_summon=True,
+                                            specific_number=spawn_number)
 
         if stat["Damage Effects"]:
+            multi_penalty = 1 / len(stat["Damage Effects"])  # to make thing simpler just add penalty for strategy that deal multiple effect
+            low_offence = floor(stat["Offence"] * 0.5 * multi_penalty)
+            offence = ceil(stat["Offence"] * multi_penalty)
             if "air" not in stat["AI Condition"]:
-                for enemy in self.all_team_ground_enemy_collision_grids[team][0][0]:
-                    if abs(enemy.base_pos[0] - base_pos_x) < range_check:
-                        for _ in stat["Damage Effects"]:
-                            commander.cal_damage_and_loss(stat, enemy, stat["Offence"], stat["Offence"] * 0.5)
+                for enemy_unit in self.all_team_ground_enemy_collision_grids[team][0][0]:
+                    if abs(enemy_unit.base_pos[0] - base_pos_x) < range_check:
+                        commander.cal_damage_and_loss(stat, enemy_unit, low_offence, offence)
             else:
-                for enemy in self.all_team_air_enemy_collision_grids[team][0][0]:
-                    if abs(enemy.base_pos[0] - base_pos_x) < range_check:
-                        for _ in stat["Damage Effects"]:
-                            commander.cal_damage_and_loss(stat, enemy, stat["Offence"], stat["Offence"] * 0.5)
+                for enemy_unit in self.all_team_air_enemy_collision_grids[team][0][0]:
+                    if abs(enemy_unit.base_pos[0] - base_pos_x) < range_check:
+                        commander.cal_damage_and_loss(stat, enemy_unit, low_offence, offence)
+
             for effect_stat in stat["Damage Effects"]:
-                if "summon" in self.effect_list[effect_stat[0]]["Property"]:
+                effect_property = self.effect_list[effect_stat[0]]["Property"]
+                if "summon" in effect_property:
+                    spawn_name = effect_property["summon"]
                     start_x = base_pos_x
                     if start_x < 0:
                         start_x = 0
@@ -73,19 +78,19 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
                         start_x = self.base_stage_end
                     start_pos = (start_x, Default_Battle_Ground_Pos)
 
-                    self.add_auto_character(team, self.character_list[self.effect_list[effect_stat]["Property"]["summon"]] |
-                                            {"ID": spawn_name, "Team": team, "POS": start_pos}, is_summon=True,
+                    self.add_auto_character(team, self.character_list[spawn_name] |
+                                            {"ID": spawn_name, "Team": team, "base_pos": start_pos}, is_summon=True,
                                             specific_number=1)
 
         if stat["Enemy Status"]:
-            for enemy in self.all_team_ground_enemy_collision_grids[team][0][0]:
-                if abs(enemy.base_pos[0] - base_pos_x) < range_check:
+            for enemy_unit in self.all_team_ground_enemy_collision_grids[team][0][0]:
+                if abs(enemy_unit.base_pos[0] - base_pos_x) < range_check:
                     for effect in stat["Enemy Status"]:
-                        enemy.apply_status(effect)
-            for enemy in self.all_team_air_enemy_collision_grids[team][0][0]:
-                if abs(enemy.base_pos[0] - base_pos_x) < range_check:
+                        enemy_unit.apply_status(effect)
+            for enemy_unit in self.all_team_air_enemy_collision_grids[team][0][0]:
+                if abs(enemy_unit.base_pos[0] - base_pos_x) < range_check:
                     for effect in stat["Enemy Status"]:
-                        enemy.apply_status(effect)
+                        enemy_unit.apply_status(effect)
 
         if stat["Status"]:
             for ally in [key for key in self.all_team_ally[team] if abs(key.base_pos[0] - base_pos_x) < range_check]:

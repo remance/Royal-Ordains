@@ -22,7 +22,7 @@ def cal_faction_income_recruit(self: Grand, faction_id: str):
     region_campaign_state = current_campaign_state["region"]
 
     list_of_happiness_effect = {"region_income": [], "influence_effect": [], "coexist_effect": [], "event_effect": [],
-                                "famine_effect": [], "bankrupt_effect": []}
+                                "famine_effect": [], "debt_effect": [], "court_effect": []}
     list_of_gold_income_effect = {"start_income": total_gold_income, "region_income": [], "army_upkeep": [],
                                   "event_effect": []}
     list_of_supply_income_effect = {"start_income": total_supply_income, "region_income": [], "event_effect": []}
@@ -30,8 +30,8 @@ def cal_faction_income_recruit(self: Grand, faction_id: str):
     for event in campaign_faction_state["event"]:
         event_data = event[0]
         event_type = "event_effect"
-        if event_data["ID"] == "bankrupt":
-            event_type = "bankrupt_effect"
+        if event_data["ID"] == "debt":
+            event_type = "debt_effect"
         elif event_data["ID"] == "famine":
             event_type = "famine_effect"
         for effect, effect_value in event_data.items():
@@ -45,8 +45,15 @@ def cal_faction_income_recruit(self: Grand, faction_id: str):
                 total_supply_income += effect_value
                 list_of_supply_income_effect[event_type].append((event_data["ID"], effect_value))
 
+    if len(campaign_faction_state["character"]) > len(campaign_faction_state["region"]):
+        # courtier over limit give happiness penalty for 10 each excess character
+        effect_value = (len(campaign_faction_state["character"]) - len(campaign_faction_state["region"])) * 10
+        total_happiness -= effect_value
+        list_of_happiness_effect["court_effect"].append(("court_effect", effect_value))
+
     for event in current_campaign_state["cosmic_event"]:
-        for effect, effect_value in self.cosmic_event_list[event]["Effect"].items():
+        cosmic_event_list = self.cosmic_event_list
+        for effect, effect_value in cosmic_event_list[event]["Effect"].items():
             if effect == "happiness":
                 total_happiness += effect_value
                 list_of_happiness_effect["event_effect"].append((event, effect_value))
@@ -58,7 +65,7 @@ def cal_faction_income_recruit(self: Grand, faction_id: str):
                 list_of_supply_income_effect["event_effect"].append((event, effect_value))
 
     influence_happiness_penalty = 0
-    faction_culture_state = current_campaign_state["faction"][faction_id]["culture"]
+    faction_culture_state = campaign_faction_state["culture"]
     for culture, culture_state in faction_culture_state.items():
         culture_influence = culture_state["influence"]
         culture_integration = culture_state["integration"]

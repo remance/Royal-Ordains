@@ -30,11 +30,14 @@ def create_rebel_army(self: Grand, region_id: str, faction_state: dict, max_spaw
                   "Air 1": None, "Air 2": None, "Air 3": None, "Air 4": None, "Air 5": None,
                   "Supply": 0, "Max Supply": 0}
 
-    if current_campaign_state["free_character"] and uniform(0, 100) < 10:
+    free_character_list = current_campaign_state["free_character"]
+    if free_character_list and uniform(0, 100) < 10:
         # 10% chance to use free hero as commander
-        picked_character = choice(current_campaign_state["free_character"])
+        picked_character = choice(free_character_list)
         if not character_list[picked_character]["No Commander"]:
-            rebel_army["Commander"] = choice(current_campaign_state["free_character"])
+            rebel_army["Commander"] = picked_character
+            free_character_list.remove(picked_character)
+
     if not rebel_army["Commander"]:
         rebel_army["Commander"] = choice(culture_character_list["leader"]["generic"])
 
@@ -62,6 +65,6 @@ def create_rebel_army(self: Grand, region_id: str, faction_state: dict, max_spaw
     self.create_new_army(campaign_faction_state["free"], rebel_army, no_assemble=True, no_enemy_check=False)
 
     if self.player_faction == region_state["control"]:
-        self.event_notification_ui.add_new_event((
-            "event_bad", self.grab_text(("ui", "info_text_rebel_appear")) + self.grab_text(("region", region_id, "Name")),
-            str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]), ()))
+        self.grand_notification_ui.modify_notification_list((
+            "event_rebel", self.grab_text(("ui", "info_text_rebel_appear")) + self.grab_text(("region", region_id, "Name")),
+            self.turn_text, ()), "add", "eventlog")

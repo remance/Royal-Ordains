@@ -2,11 +2,13 @@ from pygame import Vector2
 
 
 def enter_stage(self):
+    self.active = True
     self.pick_animation()
 
 
 def battle_character_enter_stage(self):
     """run once when scene start or character just get created"""
+    self.active = True
     self.status_update()
     # Add character to list
     self.ally_list.add(self)
@@ -24,7 +26,6 @@ def delayed_enter_stage(self, dt):
     self.enter_delay -= dt
 
     if self.enter_delay <= 0:
-        print(self.char_id, self.game_id)
         self.enter_delay = 0
         self.active = True
         if self.character_type == "air":

@@ -1,14 +1,16 @@
 from copy import deepcopy
 from math import ceil, floor
 from uuid import uuid4
+from typing import Literal
+from types import MethodType
 
-from pygame import Vector2, Surface, SRCALPHA, draw
+from pygame import Vector2, Surface, SRCALPHA, draw, Rect
 from pygame.transform import flip
 
 from engine.army.army import Army
 from engine.constants import Culture_Policy_Integration, Phase_In_Turn
 from engine.uimenu.uimenu import PresetArmySetupUI, CharacterSelector, SliderMenu
-from engine.uiouterbattle.uiouterbattle import TacticalMap
+from engine.uiouterbattle.uiouterbattle import UIOuterBattle, TacticalMap
 from engine.uioutergrand.uioutergrand import (GrandListUI, UIOuterGrand, ToggleButton, FactionCultureList)
 from engine.utils.text_making import (add_plus_to_number, text_render_with_bg, convert_modifier_number_to_percent_text,
                                       make_long_text, minimise_number_text)
@@ -263,7 +265,7 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
 
         for faction in faction_list:
             self.create_faction_card(faction, campaign_faction_state[faction])
-        self.draw_card_list_to_ui(faction_list)
+        self.draw_card_list_to_ui()
 
     def create_faction_card(self, faction, faction_state):
         """Create card image for new faction"""
@@ -334,16 +336,12 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(
-                        [item for item in campaign_faction_state if item not in
-                         ("free", player_faction)])
+                    self.draw_card_list_to_ui()
             elif cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(
-                        [item for item in campaign_faction_state if item not in
-                         ("free", player_faction)])
+                    self.draw_card_list_to_ui()
             else:
                 inside_mouse_pos = Vector2(
                     (cursor.pos[0] - self.rect.topleft[0]),
@@ -382,9 +380,7 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
                                                 # remove ally offer
                                                 offer = False
                                             self.grand.offer_faction_ally(player_faction, faction, offer)
-                                        self.draw_card_list_to_ui \
-                                            ([item for item in campaign_faction_state if item not in
-                                              ("free", player_faction)])
+                                        self.draw_card_list_to_ui()
                                     else:
                                         text_popup = self.text_popup
                                         grab_text = self.grab_text
@@ -511,8 +507,7 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
         for army in player_reserve_army_list:
             self.create_army_card(army)
 
-        self.draw_card_list_to_ui([army.game_id if army != "new" else army for army in player_reserve_army_list],
-                                  (self.showing_army_game_id,))
+        self.draw_card_list_to_ui((self.showing_army_game_id,))
 
     def create_army_card(self, army):
         """Create card image for new faction"""
@@ -561,14 +556,12 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(["new"] + [army.game_id for army in player_reserve_army_list],
-                                              (self.showing_army_game_id,))
+                    self.draw_card_list_to_ui((self.showing_army_game_id,))
             elif cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(["new"] + [army.game_id for army in player_reserve_army_list],
-                                              (self.showing_army_game_id,))
+                    self.draw_card_list_to_ui((self.showing_army_game_id,))
             else:
                 text_popup = self.text_popup
                 grab_text = self.grab_text
@@ -685,8 +678,7 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
                                                  width_text_wrapper=self.max_description_box_width)
                                 self.add_to_outer_ui_updater(text_popup)
 
-                        self.draw_card_list_to_ui(["new"] + [army.game_id for army in player_reserve_army_list],
-                                                  (self.showing_army_game_id,))
+                        self.draw_card_list_to_ui((self.showing_army_game_id,))
                         return
         elif (cursor.event and not any(item in grand.outer_ui_updater and item.rect.collidepoint(cursor.pos) for
                                        item in grand.army_deploy_uis) and
@@ -869,7 +861,7 @@ class PresetArmyGrandCharacterSelector(CharacterSelector, UIOuterGrand):
         self.scroll_total_row = self.total_row + 1
         self.current_row = 0  # reset showing row
         self.scroll.change_image(self.current_row, self.scroll_total_row)
-        self.add_character()
+        self.draw_card_list_to_ui()
 
     def update(self, dt):
         grand = self.grand
@@ -879,12 +871,12 @@ class PresetArmyGrandCharacterSelector(CharacterSelector, UIOuterGrand):
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.add_character()
+                    self.draw_card_list_to_ui()
             elif cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.add_character()
+                    self.draw_card_list_to_ui()
 
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
@@ -991,7 +983,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
 
         for culture, culture_state in faction_culture_state.items():
             self.create_culture_card(culture, culture_state)
-        self.draw_card_list_to_ui(faction_culture_state)
+        self.draw_card_list_to_ui()
 
     def create_culture_card(self, culture, culture_state):
         """Create card image for culture"""
@@ -1018,12 +1010,12 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(grand.current_campaign_state["faction"][grand.player_faction]["culture"])
+                    self.draw_card_list_to_ui()
             elif cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(grand.current_campaign_state["faction"][grand.player_faction]["culture"])
+                    self.draw_card_list_to_ui()
             else:
                 inside_mouse_pos = Vector2(
                     (cursor.pos[0] - self.rect.topleft[0]),
@@ -1056,9 +1048,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                                                     player_state_culture[culture]["policy"] = button_key
                                                     grand.faction_culture_list_ui.culture_change()
                                                     self.create_culture_card(culture, player_state_culture[culture])
-                                                    self.draw_card_list_to_ui(
-                                                        grand.current_campaign_state["faction"][grand.player_faction][
-                                                            "culture"])
+                                                    self.draw_card_list_to_ui()
                                         elif self.event_middle_mouse_press:
                                             grand.pin_text_popup()
                                         else:
@@ -1483,15 +1473,19 @@ class RegionManagement(UIOuterGrand):
         if precede_building:
             building_info_text += [(grab_text(("ui", "info_header_precede")),
                                     {self.grab_text(("building", precede_building, "Name")):
-                                         self.building_portraits[precede_building]["small"]} if
+                                         self.building_portraits[precede_building]["tiny"]} if
                                     precede_building in self.building_portraits else
                                     {self.grab_text(("building", precede_building, "Name")):
-                                         self.building_portraits["default"]["small"]})]
+                                         self.building_portraits["default"]["tiny"]})]
 
         if building_stat["Requirement"]:
-            building_info_text.append([grab_text(("ui", "info_header_requirement"))] + [
-                {grab_text(("building", require_building, "Name")): self.building_portraits[require_building]["small"] if require_building in self.building_portraits else
-                 self.building_portraits["default"]["small"] for require_building in building_stat["Requirement"]}])
+            require_text = [grab_text(("ui", "info_header_requirement"))]
+            for require_building in building_stat["Requirement"]:
+                require_text.append({grab_text(("building", require_building, "Name")):
+                                         self.building_portraits[require_building]["tiny"] if
+                                         require_building in self.building_portraits else
+                                         self.building_portraits["default"]["tiny"]})
+            building_info_text.append(require_text)
 
         for other_stat in ("Gold Income", "Supply Income", "Happiness"):
             if building_stat[other_stat]:
@@ -1653,11 +1647,6 @@ class RegionManagementToggleButton(ToggleButton):
         grand.remove_from_outer_ui_updater(grand.army_deploy_uis)
         grand.add_to_outer_ui_updater(grand.region_management_uis)
 
-    def update(self, dt):
-        ToggleButton.update(self, dt)
-        if self.event_press and self.selected:
-            self.activate_toggle()
-
 
 class ArmyDeployToggleButton(ToggleButton):
     def __init__(self, images, text, pos):
@@ -1678,11 +1667,6 @@ class ArmyDeployToggleButton(ToggleButton):
 
         grand.remove_from_outer_ui_updater((grand.region_management_ui, grand.building_management_ui))
         grand.add_to_outer_ui_updater(grand.army_deploy_uis)
-
-    def update(self, dt):
-        ToggleButton.update(self, dt)
-        if self.event_press and self.selected:
-            self.activate_toggle()
 
 
 class BuildingManagement(UIOuterGrand):
@@ -1996,11 +1980,16 @@ class BattleDetail(UIOuterGrand):
         UIOuterGrand.__init__(self, player_cursor_interact=True)
         self.header_font = self.game.preset_name_font
         self.font = self.game.large_generic_ui_font
-        self.image = Surface((self.grand.tactical_map_ui.image.get_width(), 300 * self.screen_scale_height))
-        self.image.fill(self.background_colour)
+        self.base_image = Surface((self.grand.tactical_map_ui.image.get_width(), 300 * self.screen_scale_height))
+        self.base_image.fill(self.background_colour)
         self.battle = None
-        self.rect = self.image.get_rect(midtop=pos)
+        self.rect = self.base_image.get_rect(midtop=pos)
         self.battle_detail = ()
+        self.button_rects = {"manual": self.grand_ui_images["battle_manual"].get_rect(bottomright=(self.base_image.get_width() * 0.45, self.base_image.get_height())),
+                             "retreat": self.grand_ui_images["battle_retreat"].get_rect(bottomleft=(self.base_image.get_width() * 0.55, self.base_image.get_height()))}
+        self.base_image.blit(self.grand_ui_images["battle_manual"], self.button_rects["manual"])
+        self.base_image.blit(self.grand_ui_images["battle_retreat"], self.button_rects["retreat"])
+        self.image = self.base_image.copy()
 
     def reset_detail(self):
         grand = self.grand
@@ -2018,63 +2007,346 @@ class BattleDetail(UIOuterGrand):
                           minimise_number_text(team_2_state["loss"])))
         if self.battle_detail != battle_detail:
             self.battle_detail = battle_detail
-            self.image.fill(self.background_colour)
+            self.image = self.base_image.copy()
+
+            image = self.image
+            image_width = image.get_width()
+            image_height = image.get_height()
+            grand_ui_images = self.grand_ui_images
+            font = self.font
+
             team_1_commander_icon = self.character_portraits[team_1_state["main_army"].commander_id]["mini"]["right"]
-            team_1_commander_rect = team_1_commander_icon.get_rect(midright=(self.image.get_width() * 0.4, self.image.get_height() / 2))
-            self.image.blit(team_1_commander_icon, team_1_commander_rect)
+            team_1_commander_rect = team_1_commander_icon.get_rect(midright=(image_width * 0.4, image_height / 2))
+            image.blit(team_1_commander_icon, team_1_commander_rect)
 
             team_2_commander_icon = self.character_portraits[team_2_state["main_army"].commander_id]["mini"]["left"]
-            team_2_commander_rect = team_2_commander_icon.get_rect(midleft=(self.image.get_width() * 0.6, self.image.get_height() / 2))
-            self.image.blit(team_2_commander_icon, team_2_commander_rect)
+            team_2_commander_rect = team_2_commander_icon.get_rect(midleft=(image_width * 0.6, image_height / 2))
+            image.blit(team_2_commander_icon, team_2_commander_rect)
 
-            reinforce_plus_text = text_render_with_bg(str(battle_detail[0][0]) + "+", self.font)
+            reinforce_plus_text = text_render_with_bg(str(battle_detail[0][0]) + "+", font)
             reinforce_plus_text_rect = reinforce_plus_text.get_rect(midright=team_1_commander_rect.midleft)
-            self.image.blit(reinforce_plus_text, reinforce_plus_text_rect)
+            image.blit(reinforce_plus_text, reinforce_plus_text_rect)
 
-            reinforce_plus_text = text_render_with_bg("+" + str(battle_detail[1][0]), self.font)
+            reinforce_plus_text = text_render_with_bg("+" + str(battle_detail[1][0]), font)
             reinforce_plus_text_rect = reinforce_plus_text.get_rect(midleft=team_2_commander_rect.midright)
-            self.image.blit(reinforce_plus_text, reinforce_plus_text_rect)
+            image.blit(reinforce_plus_text, reinforce_plus_text_rect)
 
-            number_text = make_long_text((self.grand_ui_images["number_death"], battle_detail[0][4],
-                                          self.grand_ui_images["number"], battle_detail[0][3]), self.font)
-            number_text_rect = number_text.get_rect(midleft=(self.image.get_width() * 0.05, self.image.get_height() * 0.3))
-            self.image.blit(number_text, number_text_rect)
+            number_text = make_long_text((grand_ui_images["number_death"], battle_detail[0][4],
+                                          grand_ui_images["number"], battle_detail[0][3]), font)
+            number_text_rect = number_text.get_rect(midleft=(image_width * 0.05, image_height * 0.3))
+            image.blit(number_text, number_text_rect)
 
-            number_text = make_long_text((battle_detail[1][3], self.grand_ui_images["number"],
-                                          battle_detail[1][4], self.grand_ui_images["number_death"]), self.font)
-            number_text_rect = number_text.get_rect(midright=(self.image.get_width() * 0.95, self.image.get_height() * 0.3))
-            self.image.blit(number_text, number_text_rect)
+            number_text = make_long_text((battle_detail[1][3], grand_ui_images["number"],
+                                          battle_detail[1][4], grand_ui_images["number_death"]), font)
+            number_text_rect = number_text.get_rect(midright=(image_width * 0.95, image_height * 0.3))
+            image.blit(number_text, number_text_rect)
 
-            supply_text = make_long_text((self.grand_ui_images["supply_reserve"], battle_detail[0][2],
-                                          self.grand_ui_images["supply"], battle_detail[0][1]), self.font)
-            supply_text_rect = supply_text.get_rect(midleft=(self.image.get_width() * 0.05, self.image.get_height() * 0.7))
-            self.image.blit(supply_text, supply_text_rect)
+            supply_text = make_long_text((grand_ui_images["supply_reserve"], battle_detail[0][2],
+                                          grand_ui_images["supply"], battle_detail[0][1]), font)
+            supply_text_rect = supply_text.get_rect(midleft=(image_width * 0.05, image_height * 0.7))
+            image.blit(supply_text, supply_text_rect)
 
-            supply_text = make_long_text((battle_detail[1][1], self.grand_ui_images["supply"],
-                                          battle_detail[1][2], self.grand_ui_images["supply_reserve"]), self.font)
-            supply_text_rect = supply_text.get_rect(midright=(self.image.get_width() * 0.95, self.image.get_height() * 0.7))
-            self.image.blit(supply_text, supply_text_rect)
+            supply_text = make_long_text((battle_detail[1][1], grand_ui_images["supply"],
+                                          battle_detail[1][2], grand_ui_images["supply_reserve"]), font)
+            supply_text_rect = supply_text.get_rect(midright=(image_width * 0.95, image_height * 0.7))
+            image.blit(supply_text, supply_text_rect)
 
             battle_name = battle_state["name"]
             battle_header_name_text = text_render_with_bg(battle_name[0], self.header_font)
-            battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(self.image.get_width() / 2, 0))
-            self.image.blit(battle_header_name_text, battle_header_name_text_rect)
+            battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(image_width / 2, 0))
+            image.blit(battle_header_name_text, battle_header_name_text_rect)
 
             battle_name_text = text_render_with_bg(battle_name[1], self.header_font)
-            self.image.blit(battle_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
+            image.blit(battle_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
 
     def update(self, dt):
         grand = self.grand
+        cursor = self.cursor
+        battle = self.battle
         if UIOuterGrand.update(self, dt):
-            pass
+            if self.event_press:
+                inside_mouse_pos = Vector2(
+                    (cursor.pos[0] - self.rect.topleft[0]),
+                    (cursor.pos[1] - self.rect.topleft[1]))
+                for key, rect in self.button_rects.items():
+                    if rect.collidepoint(inside_mouse_pos):
+                        if key == "manual":
+                            player_team = battle.player_team
+                            if battle.team_commander[player_team] and battle.team_commander[player_team].alive:
+                                pass
+                        elif key == "retreat":
+                            player_team = battle.player_team
+                            if battle.team_commander[player_team] and battle.team_commander[player_team].alive:
+                                grand.activate_input_popup(("confirm_input", "retreat", battle),
+                                                           self.grab_text(
+                                                               ("ui", "warn_input_retreat")),
+                                                           grand.confirm_popup_uis)
+                        break
         elif self.cursor.event and not grand.time_setting_ui.mouse_over and not grand.tactical_map_ui.mouse_over:
             self.remove_from_outer_ui_updater(grand.tactical_map_uis)
 
 
-            # player army in battle, this will cause battle lost and armies retreat from battle,
-            # ask for confirmation first
-            # grand.activate_input_popup(("confirm_input", "retreat",
-            #                             (region_id, grand.shift_press)),
-            #                            self.grab_text(
-            #                                ("ui", "warn_input_retreat")),
-            #                            self.grand.confirm_popup_uis)
+class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
+    def __init__(self, pos):
+        self._layer = 3
+        UIOuterBattle.__init__(self, player_cursor_interact=True)
+        UIOuterGrand.__init__(self, player_cursor_interact=True)
+
+        self.ui_update_func = MethodType(UIOuterGrand.update, self)
+        self.image = Surface((1000 * self.screen_scale_width, 1100 * self.screen_scale_height))
+        self.rect = self.image.get_rect(topleft=pos)
+
+        GrandListUI.__init__(self)
+
+        self.font = self.game.large_generic_ui_font
+
+        self.card_height = 120 * self.screen_scale_height
+        self.card_height_center = self.card_height / 2
+        self.base_image = self.image.copy()
+        self.before_hover_image = self.image
+        self.card_rects = tuple([Rect(0, index * self.card_height,
+                                1000 * self.screen_scale_width, self.card_height) for
+                           index in range(int(self.image.get_height() / self.card_height))])
+        self.max_item = len(self.card_rects)
+
+        self.card_list = {}
+        self.current_hover_index = None
+        self.current_tab: Literal[None, "eventlog", "decision"] = None
+
+    def change_tab(self, new_tab: Literal["eventlog", "decision"]):
+        if self.current_tab != new_tab:
+            self.current_hover_index = None
+            self.current_tab = new_tab
+            self.current_row = 0
+            event_list = self.grand.current_campaign_state[self.current_tab]
+            if event_list:
+                self.current_row = 0
+            self.create_cards_surface()
+            self.draw_card_list_to_ui()
+
+    def draw_card(self, event):
+        card_image = Surface((1000 * self.screen_scale_width, self.card_height))
+        hover_card_image = card_image.copy()
+        card_image.fill((200, 100, 200))
+        hover_card_image.fill((200, 200, 200))
+        event_icon = self.grand_ui_images[event[0]]
+        for card in (card_image, hover_card_image):
+            card.blit(event_icon, event_icon.get_rect(midleft=(0, self.card_height_center)))
+
+            event_text = make_long_text((self.grand_ui_images["turn"], event[2], event[1]),
+                                        self.font, with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)),
+                                        specific_width=700 * self.screen_scale_width)
+            card.blit(event_text, event_text.get_rect(topleft=(100 * self.screen_scale_width, 0)))
+        return card_image, hover_card_image
+
+    def draw_card_list_to_ui(self, *args):
+        """Include create_cards_surface function Reset entire card list, draw card for showing event only"""
+        grand = self.grand
+        all_events = grand.current_campaign_state[self.current_tab]
+        to_show_events = all_events[self.current_row:self.current_row + self.max_item]
+
+        self.card_list = {}
+
+        self.total_row = len(all_events) - len(self.card_rects)
+        if self.total_row < 0:
+            self.total_row = 0
+        self.scroll_total_row = self.total_row + 1
+        if self.current_row > self.total_row:
+            self.current_row = self.total_row
+
+        self.scroll.change_image(self.current_row, self.scroll_total_row)
+
+        self.image = self.base_image.copy()
+
+        new_card_list = {}
+        for index, event in enumerate(to_show_events):
+            check_event = tuple(event)
+            if check_event not in self.card_list:  # create new card
+                new_card_list[check_event] = self.draw_card(event)
+            else:
+                new_card_list[check_event] = self.card_list[event]
+
+            self.image.blit(new_card_list[event][0],
+                            new_card_list[event][0].get_rect(topleft=(0, index * self.card_height)))
+
+        self.card_list = new_card_list
+        self.before_hover_image = self.image.copy()
+
+    def modify_notification_list(self, event, how: Literal["add", "remove"], specific_tab: Literal["eventlog", "decision"]):
+        grand = self.grand
+        player_log = grand.current_campaign_state[specific_tab]
+        self.current_hover_index = None
+        if how == "add":
+            player_log.append(event)
+        else:
+            event_index = player_log.index(event)
+            if event_index == self.current_row:
+                self.current_row -= 1
+                if self.current_row < 0:
+                    self.current_row = 0
+            player_log.remove(event)
+
+        if specific_tab == "eventlog":
+            grand.eventlog_notification_number.change_text_number(len(player_log))
+            if how == "add":
+                grand.eventlog_notification_number.alert_beep = 3
+        elif specific_tab == "decision":
+            grand.decision_notification_number.change_text_number(len(player_log))
+            if how == "add":
+                grand.decision_notification_number.alert_beep = 3
+
+        if self in self.grand.outer_ui_updater:
+            self.draw_card_list_to_ui()
+
+    def update(self, dt):
+        cursor_pos = self.cursor.pos
+        rect = self.rect
+        if self.card_list and self.ui_update_func(dt):
+            inside_mouse_pos = Vector2((cursor_pos[0] - rect.topleft[0]), (cursor_pos[1] - rect.topleft[1]))
+            grand = self.grand
+            current_tab = self.current_tab
+            if self.cursor.scroll_up:
+                if self.current_row > 0:
+                    self.current_row -= 1
+                    self.draw_card_list_to_ui()
+            elif self.cursor.scroll_down:
+                last_row = len(grand.current_campaign_state[current_tab]) - self.max_item
+                if last_row < 0:
+                    last_row = 0
+                if self.current_row < last_row:
+                    self.current_row += 1
+                    self.draw_card_list_to_ui()
+            for index, card_rect in enumerate(self.card_rects):
+                if card_rect.collidepoint(inside_mouse_pos):
+                    showing_events = grand.current_campaign_state[current_tab][
+                                     self.current_row:self.current_row + self.max_item]
+                    if index < len(showing_events):
+                        if self.event_press:
+                            if current_tab == "eventlog":
+                                # remove event
+                                self.modify_notification_list(showing_events[index], "remove", current_tab)
+                            elif current_tab == "decision":
+                                grand.grand_event_detail.popup(showing_events[index])
+                        elif self.event_alt_press:  # go to event
+                            event = showing_events[index]
+                            if event[3]:
+                                grand.camera_topleft_pos = Vector2(
+                                    (event[3][0] * grand.map_shown_to_base_scale_width) - self.half_screen_width,
+                                    (event[3][1] * grand.map_shown_to_base_scale_height) - self.half_screen_height)
+                                grand.fix_camera()
+                        else:
+                            if self.current_hover_index != index:
+                                self.image = self.before_hover_image.copy()
+                                event = showing_events[index]
+                                self.image.blit(self.card_list[event][1],
+                                                self.card_list[event][0].get_rect(
+                                                    topleft=(0, index * self.card_height)))
+                                self.current_hover_index = index
+                    break
+
+
+class GrandEventDetail(UIOuterBattle, UIOuterGrand):
+    def __init__(self):
+        self._layer = 5
+        UIOuterBattle.__init__(self, player_cursor_interact=True)
+        UIOuterGrand.__init__(self, player_cursor_interact=True)
+        self.grand_actor_animation_pool = self.grand.grand_actor_animation_pool
+        self.ui_update_func = MethodType(UIOuterGrand.update, self)
+
+        self.decision_image = Surface((1800 * self.screen_scale_width, 1500 * self.screen_scale_height))
+        self.event_image = self.decision_image.copy()
+        self.decision_image.fill((255, 255, 255))
+
+        image_width, image_height = self.decision_image.get_size()
+        self.event_actor_image_offset_x = image_width / 2
+        self.event_actor_image_offset_y = image_height / 2
+
+        self.event_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.2, image_height * 0.8)),
+                                   "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.8, image_height * 0.8))}
+
+        self.decision_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.2, image_height * 0.8)),
+                                      "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.5, image_height * 0.8)),
+                                      "no": self.grand_ui_images["no"].get_rect(center=(image_width * 0.8, image_height * 0.8))}
+
+        for button, rect in self.event_button_rects.items():
+            self.event_image.blit(self.grand_ui_images[button], rect)
+
+        for button, rect in self.decision_button_rects.items():
+            self.decision_image.blit(self.grand_ui_images[button], rect)
+        self.popup_type = "event"
+        self.image = self.decision_image
+        self.rect = self.image.get_rect(center=self.screen_center)
+        self.event_frame_rect = None
+        self.showing_event = None
+
+        self.button_funcs = {"yes": self.yes_button_func, "no": self.no_button_func, "hide": self.hide_button_func}
+
+    def popup(self, event_data):
+        self.showing_event = event_data
+
+        event_stat = self.grand.campaign_event_list[event_data[4]]
+        if event_stat["Choice"]:
+            self.image = self.decision_image.copy()
+            self.popup_type = "choice"
+        else:
+            self.image = self.event_image.copy()
+            self.popup_type = "event"
+
+        if event_stat["Event Actor"]:
+            for actor_data in event_stat["Event Actor"]:
+                print(self.grand_actor_animation_pool)
+                actor_surface = self.grand_actor_animation_pool[actor_data[0]][actor_data[1]][0][actor_data[4]]["sprite"]
+                self.image.blit(actor_surface, actor_surface.get_rect(center=(
+                    actor_data[2] + self.event_actor_image_offset_x,
+                    actor_data[3] + self.event_actor_image_offset_y)))
+
+        self.battle.add_to_outer_ui_updater(self)
+        self.grand.add_to_outer_ui_updater(self)
+
+    def yes_button_func(self):
+        self.hide_button_func()
+        # self.grand.current_campaign_state["decision"][]
+
+    def no_button_func(self):
+        self.hide_button_func()
+        # self.grand.current_campaign_state["decision"][]
+
+    def hide_button_func(self):
+        self.battle.remove_from_outer_ui_updater(self)
+        self.grand.remove_from_outer_ui_updater(self)
+
+    def update(self, dt):
+        if self.ui_update_func(dt):
+            cursor = self.cursor
+            inside_mouse_pos = Vector2(
+                (cursor.pos[0] - self.rect.topleft[0]),
+                (cursor.pos[1] - self.rect.topleft[1]))
+            if self.popup_type == "event":
+                button_rects = self.event_button_rects
+            else:
+                button_rects = self.decision_button_rects
+            for button, rect in button_rects.items():
+                if rect.collidepoint(inside_mouse_pos):
+                    if self.event_press:
+                        self.button_funcs[button]()
+                    else:
+                        self.text_popup.popup(cursor.rect, self.grab_text(("ui", "info_text_" + button)))
+                        self.battle.add_to_outer_ui_updater(self.text_popup)
+                        self.grand.add_to_outer_ui_updater(self.text_popup)
+                    break
+
+
+class TechManagement(UIOuterGrand):
+    def __init__(self):
+        self._layer = 5
+        UIOuterGrand.__init__(self)
+
+        self.image = Surface((3044 * self.screen_scale_width, 432 * self.screen_scale_height), SRCALPHA)
+        self.rect = self.image.get_rect(center=self.screen_center)
+
+    def update(self, dt):
+        if UIOuterGrand.update(self, dt):
+            inside_mouse_pos = Vector2(
+                (self.cursor.pos[0] - self.rect.topleft[0]),
+                (self.cursor.pos[1] - self.rect.topleft[1]))
+

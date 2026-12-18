@@ -6,5 +6,7 @@ if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
 
-def issue_battle_retreat(self: Grand, battle):
-    pass
+def issue_battle_retreat(self: Grand, battle, team):
+    for unit in battle.all_team_ally[team]:
+        unit.broken = True
+

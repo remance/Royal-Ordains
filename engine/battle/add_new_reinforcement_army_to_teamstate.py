@@ -11,7 +11,7 @@ def add_new_reinforcement_army_to_teamstate(self: Battle, team_state: dict, army
     commander_id = army.commander_id
     character_list = self.character_list
     team_state["supply_reserve"] += army.supply
-    team_state["total_supply"] += army.supply
+    team_state["total_supply"] += army.max_supply
     team_state["leader_call_list"].append([commander_id, 1, character_list[commander_id][
         "Supply"]])  # add reinforcement commander as leader
     team_state["leader_call_list"] += [

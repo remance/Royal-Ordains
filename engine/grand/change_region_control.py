@@ -13,15 +13,13 @@ def change_region_control(self: Grand, region_id, new_faction_id):
 
     base_pos = self.region_list[region_id]["Settlement POS"]
     if new_faction_id == self.player_faction:
-        self.event_notification_ui.add_new_event((
+        self.grand_notification_ui.modify_notification_list((
             "event_good", self.grab_text(("ui", "info_text_gain_region")) + self.grab_text(("region", region_id, "Name")),
-            str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]),
-            base_pos))
+            self.turn_text, base_pos), "add", "eventlog")
     elif this_region_state["control"] == self.player_faction:
-        self.event_notification_ui.add_new_event((
+        self.grand_notification_ui.modify_notification_list((
             "event_bad", self.grab_text(("ui", "info_text_lose_region")) + self.grab_text(("region", region_id, "Name")),
-            str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]),
-            base_pos))
+            self.turn_text, base_pos), "add", "eventlog")
 
     new_faction_owner_campaign_state = current_campaign_state["faction"][new_faction_id]
     # remove region control from old faction

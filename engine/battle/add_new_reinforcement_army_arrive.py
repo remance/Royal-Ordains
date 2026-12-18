@@ -31,13 +31,15 @@ def add_new_army_arrive(self: Battle):
                 self.add_new_reinforcement_army_to_teamstate(team_state, army)
 
                 if team == player_team:
-                    self.grand_event_notification.add_event(("event_good", grab_text(("ui", "info_text_your")) +
-                                                             grab_text(("character", commander_id, "Name")) +
-                                                             grab_text(("ui", "info_text_army_arrive"))))
+                    self.grand_notification_ui.modify_notification_list(("event_good", grab_text(("ui", "info_text_your")) +
+                                                                         grab_text(("character", commander_id, "Name")) +
+                                                                         grab_text(("ui", "info_text_army_arrive")), "", ()),
+                                                                 "add", "eventlog")
                 else:
-                    self.grand_event_notification.add_event(("event_bad", grab_text(("ui", "info_text_enemy’s")) +
-                                                             grab_text(("character", commander_id, "Name")) +
-                                                             grab_text(("ui", "info_text_army_arrive"))))
+                    self.grand_notification_ui.modify_notification_list(("event_bad", grab_text(("ui", "info_text_enemy’s")) +
+                                                                         grab_text(("character", commander_id, "Name")) +
+                                                                         grab_text(("ui", "info_text_army_arrive")), "", ()),
+                                                                 "add", "eventlog")
             self.awaiting_armies.pop(team)
         # change strategy list for ai commander in case new army add new strategies
         if strategy_change:

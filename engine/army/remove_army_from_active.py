@@ -7,10 +7,11 @@ def remove_army_from_active(self, destroyed=False):
     faction_state = current_campaign_state["faction"][faction]
     if destroyed:
         if self.belong_to_player_faction:
-            grand.event_notification_ui.add_new_event((
-                "event_bad", self.grab_text(("character", self.commander_id, "Name")) +
-                self.grab_text(("ui", "army_destroyed")) + self.grab_text(("region", self.current_region, "Name")),
-                str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]), ()))
+            grab_text = self.grand.grab_text
+            grand.grand_notification_ui.modify_notification_list((
+                "event_army_destroyed", grab_text(("character", self.commander_id, "Name")) +
+                grab_text(("ui", "info_text_army_destroyed")) + grab_text(("region", self.current_region, "Name")),
+                grand.turn_text, ()), "add", "eventlog")
 
     elif not destroyed and self.current_region:  # return supply to reserve
         faction_state["supply"] += self.supply

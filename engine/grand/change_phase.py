@@ -16,19 +16,22 @@ def change_phase(self: Grand, phase_change: bool = True):
     current_campaign_state = self.current_campaign_state
     region_campaign_state = current_campaign_state["region"]
 
+    self.turn_text = str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"])
     if phase_change:
         current_campaign_state["cosmic_time"] += time_per_phase
         if current_campaign_state["cosmic_time"] != 3141.6:  # reset cosmos time
-            self.cosmic_ui.phase_change()
+            self.cosmic_ui.change_phase()
         else:
             current_campaign_state["cosmic_time"] = 0
             self.cosmic_ui.reset(0)
         current_campaign_state["cosmic_event"] = {key: value - 1 for key, value in
                                                   current_campaign_state["cosmic_event"].items() if value > 1}
+
     # process respective faction ai assigned to the phase
 
     if phase_change:
         # update all garrison army first
+        self.check_event()
         for army in self.dots_army_garrison.values():
             army.change_phase()
 
@@ -58,8 +61,6 @@ def change_phase(self: Grand, phase_change: bool = True):
                             if not building_state[1]:
                                 building_state[1] = True
                             else:
-                                turn_text = str(current_campaign_state["turn"]) + "." + str(
-                                    current_campaign_state["phase"])
                                 building_text = (self.grab_text(("region", region, "Name")) + "/ " +
                                                  self.grab_text(("building", building, "Name")))
                                 if building_state[1] == "pillage":
@@ -67,27 +68,30 @@ def change_phase(self: Grand, phase_change: bool = True):
                                     # receive half building cost gold
                                     faction_state["gold"] += ceil(self.building_list[building]["Cost"] / 2)
                                     if faction == self.player_faction:
-                                        self.event_notification_ui.add_new_event((
+                                        self.grand_notification_ui.modify_notification_list((
                                             "event_pillage", building_text +
                                             self.grab_text(("ui", "info_text_pillage_done")),
-                                            turn_text, self.region_list[region]["Settlement POS"]))
+                                            self.turn_text,
+                                            self.region_list[region]["Settlement POS"]), "add", "eventlog")
                                 elif building_state[1] == "raze":
                                     # downgrade after finish razing
                                     building_state[0] = self.building_list[building]["Precede"]
                                     building_state[1] = True
                                     if faction == self.player_faction:
-                                        self.event_notification_ui.add_new_event((
+                                        self.grand_notification_ui.modify_notification_list((
                                             "event_raze", building_text +
                                             self.grab_text(("ui", "info_text_raze_done")),
-                                            turn_text, self.region_list[region]["Settlement POS"]))
+                                            self.turn_text,
+                                            self.region_list[region]["Settlement POS"]), "add", "eventlog")
                                     # if self.building_list[building]["Technology"]:
 
                                 else:  # finish construction
                                     if faction == self.player_faction:
-                                        self.event_notification_ui.add_new_event((
+                                        self.grand_notification_ui.modify_notification_list((
                                             "event_build", building_text +
                                             self.grab_text(("ui", "info_text_construction_done")),
-                                            turn_text, self.region_list[region]["Settlement POS"]))
+                                            self.turn_text,
+                                            self.region_list[region]["Settlement POS"]), "add", "eventlog")
 
             require_active_change_check = True
             while require_active_change_check:

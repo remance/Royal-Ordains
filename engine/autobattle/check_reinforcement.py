@@ -47,7 +47,7 @@ def check_reinforcement(self: AutoBattle):
                         if condition == "air":
                             if reinforcement and len(team_state["air_group"]) < 5:
                                 # No more than 5 controllable air groups can be available in battle
-                                self.create_air_group(reinforcement[0], team)
+                                self.create_auto_air_group(reinforcement[0], team)
                                 reinforcement.pop(0)
 
                     else:  # dead/not exist commander remove reinforcement

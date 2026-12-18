@@ -24,8 +24,3 @@ def menu_custom_preset(self: Game):
                                       self.before_save_preset_army_setup)
         self.save_data.player_custom_army_preset_save = self.before_save_preset_army_setup
         self.before_save_preset_army_setup = deepcopy(self.save_data.player_custom_army_preset_save)
-
-    elif self.character_selector.scroll.event:
-        if self.character_selector.scroll.current_row is not None:
-            self.character_selector.current_row = self.character_selector.scroll.current_row
-            self.character_selector.add_character()

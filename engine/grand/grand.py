@@ -28,6 +28,8 @@ from engine.game.change_pause_update import change_pause_update
 from engine.grand.activate_input_popup import activate_input_popup
 from engine.grand.add_diplomacy_history_event import add_diplomacy_history_event
 from engine.grand.add_diplomacy_talk_queue import add_diplomacy_talk_queue
+from engine.grand.apply_cosmic_event import apply_cosmic_event
+from engine.grand.apply_event import apply_event
 from engine.grand.cal_faction_culture import cal_faction_culture
 from engine.grand.cal_faction_income_recruit import cal_faction_income_recruit
 from engine.grand.cal_region_income_recruit import cal_region_income_recruit
@@ -37,6 +39,7 @@ from engine.grand.change_phase import change_phase
 from engine.grand.change_round import change_round
 from engine.grand.change_region_control import change_region_control
 from engine.grand.change_turn import change_turn
+from engine.grand.check_event import check_event
 from engine.grand.check_region_building_available_upgrade import check_region_building_available_upgrade
 from engine.grand.create_campaign_route_pathfinding import create_campaign_route_pathfinding
 from engine.grand.create_new_army import create_new_army
@@ -68,19 +71,23 @@ from engine.uiouterbattle.uiouterbattle import FPSCount
 from engine.uioutergrand.cosmos import CosmosUI, MiniCosmosUI
 from engine.uioutergrand.uioutergrand import (PlayerGrandInteract, FactionTopBar, DiplomacyHeadSpeechbox, DiplomacyHead,
                                               ArmyList, ArmyListSortOption, MapSettingOption,
-                                              TimeSettingOption, EventDetailPopup, FactionCultureList,
-                                              MenuBar, EventNotification, GrandTextDrama)
+                                              TimeSettingOption, FactionCultureList,
+                                              MenuBar, EventLogNotificationToggleButton,
+                                              DecisionNotificationToggleButton,
+                                              GrandTextDrama, NotificationNumber, UIOuterGrand)
 from engine.uioutergrand.uioutergrandcollapsible import (ArmyDeployManagement, PresetArmyReserveSetup,
                                                          CourtManagement, CultureManagement, DeploySupplySliderMenu,
                                                          DiplomacyManagement, PresetArmyGrandCharacterSelector,
                                                          RegionManagement, BuildingManagement, PresetArmyReserveList,
                                                          RegionManagementToggleButton, ArmyDeployToggleButton,
-                                                         GrandTacticalMap, BattleDetail, ArmySetup, ArmyManagement)
+                                                         GrandTacticalMap, BattleDetail, ArmySetup, ArmyManagement,
+                                                         GrandNotification, GrandEventDetail)
 from engine.updater.updater import ReversedLayeredUpdates
 from engine.utils.common import clean_group_object
 
 
 class Grand:
+    battle = None
     grand = None
     cursor = None
 
@@ -88,6 +95,8 @@ class Grand:
     add_diplomacy_history_event = add_diplomacy_history_event
     add_diplomacy_talk_queue = add_diplomacy_talk_queue
     add_sound_effect_queue = add_sound_effect_queue
+    apply_cosmic_event = apply_cosmic_event
+    apply_event = apply_event
     back_to_grand_state = back_to_grand_state
     cal_faction_culture = cal_faction_culture
     cal_faction_income_recruit = cal_faction_income_recruit
@@ -100,6 +109,7 @@ class Grand:
     change_round = change_round
     change_region_control = change_region_control
     change_turn = change_turn
+    check_event = check_event
     check_region_building_available_upgrade = check_region_building_available_upgrade
     create_campaign_route_pathfinding = create_campaign_route_pathfinding
     create_new_army = create_new_army
@@ -131,7 +141,6 @@ class Grand:
     def __init__(self, game: Game):
         self.game = game
         self.pin_text_popup = game.pin_text_popup
-        self.battle = self.game.battle
         Grand.grand = self
         Grand.cursor = game.cursor
 
@@ -240,6 +249,7 @@ class Grand:
         self.character_animation_data = self.sprite_data.character_animation_data
         self.character_portraits = self.sprite_data.character_portraits
         self.culture_coas = self.sprite_data.culture_coas
+        self.grand_actor_animation_pool = self.sprite_data.grand_actor_animation_pool
         self.effect_animation_pool = self.sprite_data.effect_animation_pool
         self.strategy_icons = self.sprite_data.strategy_icons
         self.language = self.game.language
@@ -248,8 +258,9 @@ class Grand:
         self.save_data = game.save_data
 
         self.game_speed = 0
-        self.before_pause_game_speed = 0
+        self.before_pause_game_speed = 1
         self.show_route = True
+        self.turn_text = "0.0"
 
         self.screen = self.game.screen
 
@@ -303,6 +314,7 @@ class Grand:
         self.campaign = None
         self.player_faction = None
         self.player_input = None
+        self.campaign_event_list = {}
         self.current_campaign_state = {"cosmic_event": ()}
         self.settlement_dots = {}
         self.dots_army_occupation = {}
@@ -318,7 +330,6 @@ class Grand:
 
         # Create grand ui
         self.dots_army_info_banners = {}
-        self.dots_army_info_banners_by_region = {}
         self.dots_settlement_info_banners = {}
         self.dots_settlement_name_banners = {}
         self.travel_dot_images = {1: {}, 2: {}, 3: {}, 4: {}}  # get added during campaign prepare
@@ -329,7 +340,6 @@ class Grand:
                                       self.screen_height - (432 * self.screen_scale_height)),
                                      (796, 432), "grand", layer=4)
         self.map_setting_option_ui = MapSettingOption()
-        self.event_detail_popup = EventDetailPopup()
 
         self.drama_text = GrandTextDrama(self)  # message at the top of screen that show up for important event
         self.player_interact = PlayerGrandInteract()
@@ -428,7 +438,24 @@ class Grand:
 
         self.tactical_map_uis = (self.tactical_map_ui, self.battle_detail_ui)
 
-        self.event_notification_ui = EventNotification()
+        self.decision_notification_toggle_button = DecisionNotificationToggleButton(
+            {"selected": self.grand_ui_images["decision_log_button_selected"],
+             "unselected": self.grand_ui_images["decision_log_button_unselected"]},
+            self.grab_text(("ui", "button_decision")),
+            (0, self.screen_height * 0.3))
+        self.event_notification_toggle_button = EventLogNotificationToggleButton(
+            {"selected": self.grand_ui_images["event_log_button_selected"],
+             "unselected": self.grand_ui_images["event_log_button_unselected"]},
+            self.grab_text(("ui", "button_eventlog")),
+            self.decision_notification_toggle_button.rect.bottomleft)
+        self.decision_notification_number = NotificationNumber((self.decision_notification_toggle_button.rect.midtop))
+        self.eventlog_notification_number = NotificationNumber(self.event_notification_toggle_button.rect.midtop)
+
+        self.grand_notification_ui = GrandNotification(self.decision_notification_toggle_button.rect.topright)
+        self.grand_notification_ui.cursor = self.cursor
+
+        self.grand_event_detail = GrandEventDetail()
+        self.grand_event_detail.cursor = self.cursor
 
         self.fps_count = FPSCount(self)  # FPS number counter
 
@@ -443,7 +470,9 @@ class Grand:
 
         self.only_player_has_faction_uis = (self.faction_top_bar_ui, self.faction_culture_list_ui,
                                             self.army_list_sort_option_ui, self.army_list_ui,
-                                            self.army_list_ui.scroll, self.event_notification_ui)
+                                            self.army_list_ui.scroll, self.event_notification_toggle_button,
+                                            self.decision_notification_toggle_button, self.eventlog_notification_number,
+                                            self.decision_notification_number)
 
         self.player_collapsable_uis = (list(self.army_deploy_uis) + list(self.culture_management_uis) +
                                        list(self.diplomacy_management_uis) + list(self.army_reserve_setup_uis) +
@@ -498,6 +527,7 @@ class Grand:
         self.shown_world_map_width = int(grand_config["MAP"]["map_width"]) * self.screen_scale_width
         self.shown_world_map_height = int(grand_config["MAP"]["map_height"]) * self.screen_scale_height
 
+        self.campaign_event_list = self.map_data.campaign_event_list
         self.base_world_map = self.map_data.base_world_map
         self.faction_list = self.map_data.faction_list
         self.region_by_colour_index = self.map_data.region_by_colour_index
@@ -538,9 +568,7 @@ class Grand:
                 if dot not in self.dots_army_info_banners:
                     self.dots_army_info_banners[dot] = DotInfoBannerArmy(
                         dot, (dot_pos_x, dot_pos_y + army_dot_pos_y_offset))
-                    if region_id not in self.dots_army_info_banners_by_region:
-                        self.dots_army_info_banners_by_region[region_id] = []
-                    self.dots_army_info_banners_by_region[region_id].append(self.dots_army_info_banners[dot])
+
         # setup armies, replace dict with object
         for faction, faction_state in self.current_campaign_state["faction"].items():
             for index, army in enumerate(tuple(faction_state["army"])):
@@ -551,6 +579,10 @@ class Grand:
             self.create_campaign_route_pathfinding()
 
         # setup ui
+        self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
+        self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
+        self.grand_notification_ui.cursor = self.cursor
+        self.grand_event_detail.cursor = self.cursor
         if self.player_faction:
             self.faction_culture_list_ui.culture_change()
             self.diplomacy_management_ui.reset()
@@ -592,8 +624,12 @@ class Grand:
                                                                               "Culture"],
                                                                           garrison_commander,
                                                                           {"leader": garrison_state["leader"][1:],
-                                                            "troop": garrison_state["troop"], "air": garrison_state["air"]},
+                                                                           "troop": garrison_state["troop"],
+                                                                           "air": garrison_state["air"]},
                                                                           garrison_state["strategy"])
+
+        self.eventlog_notification_number.change_text_number(len(self.current_campaign_state["eventlog"]))
+        self.decision_notification_number.change_text_number(len(self.current_campaign_state["decision"]))
 
         # setup camera position
         self.mini_map.camera_pos = None
@@ -624,7 +660,7 @@ class Grand:
         self.change_phase(phase_change=False)
         self.sort_player_army_list()
 
-        self.event_notification_ui.update_image()
+        # self.grand_notification_ui.update_image()
         self.fix_camera()
 
         self.input_popup = None  # no popup asking for user text input state
@@ -654,6 +690,7 @@ class Grand:
 
     def run_grand(self):
         frame = 0
+        self.clock.tick(1000)
         while True:  # grand running
             self.screen.fill((120, 120, 200))  # draw sea
             self.remove_from_outer_ui_updater(self.text_popup)
@@ -703,18 +740,19 @@ class Grand:
 
                     # FOR DEVELOPMENT comment out later
                     if event.key == K_F1:
-                        # self.drama_text.queue.append((True, "Hello and welcome to showcase video", "dollhi"))
+                        # self.drama_ui.queue.append((True, "Hello and welcome to showcase video", "dollhi"))
                         self.add_diplomacy_talk_queue("leader_doll_king", "accept_gift")
                     elif event.key == K_F2:
-                        self.drama_text.queue.append(
-                            (True, "Showcase: Grand strategy campaign development and cosmos system", None))
-                        self.add_diplomacy_talk_queue("leader_doll_king", "offer_gift")
+                        self.grand_notification_ui.modify_notification_list(("event_bad", "test",
+                                                                             self.turn_text, ()),
+                                                                     "add", "eventlog")
                     elif event.key == K_F3:
                         self.add_diplomacy_talk_queue("leader_doll_king", "gain_region")
                     elif event.key == K_F4:
                         self.add_diplomacy_talk_queue("leader_doll_king", "lose")
                     elif event.key == K_F5:
                         self.add_diplomacy_talk_queue("leader_doll_king", "war_you")
+                        self.grand_event_detail.popup("")
                     # elif event.key == K_F6:
                     # self.screen_shake_value = 11111
                     # elif event.key == K_F7:

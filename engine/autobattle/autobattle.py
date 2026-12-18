@@ -11,7 +11,7 @@ from engine.battle.add_active_leader import add_active_leader
 from engine.battle.add_new_reinforcement_army_to_teamstate import add_new_reinforcement_army_to_teamstate
 from engine.battle.battle import team_list
 from engine.battle.call_reinforcement_to_battle import call_reinforcement_to_battle
-from engine.autobattle.create_air_group import create_air_group
+from engine.autobattle.create_auto_air_group import create_auto_air_group
 from engine.battle.distribute_end_battle_supply import distribute_end_battle_supply
 from engine.constants import (Battle_Second_In_Round, Battle_Supply_Transfer_Rate, Team_Start_x_Distance,
                               Default_Screen_Width, Default_Battle_Ground_Pos)
@@ -28,7 +28,7 @@ class AutoBattle:
     call_in_air_group = call_in_air_group
     call_reinforcement_to_battle = call_reinforcement_to_battle
     check_reinforcement = check_reinforcement
-    create_air_group = create_air_group
+    create_auto_air_group = create_auto_air_group
     distribute_end_battle_supply = distribute_end_battle_supply
     end_battle = end_battle
 
@@ -157,7 +157,7 @@ class AutoBattle:
         all_active_unit.sort(key=lambda x: x.speed, reverse=True)
         for unit in all_active_unit:
             # update status first
-            if unit.alive:
+            if unit.alive and unit.active:
                 unit.status_update(specific_dt=Battle_Second_In_Round)
                 # move or take action
                 unit.ai_logic()

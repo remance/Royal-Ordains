@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 
-from random import choice, uniform
+from random import uniform
 
 from engine.utils.common import empty_method
 
@@ -179,30 +179,33 @@ def auto_commander_range_ai(self: AutoUnitGroup):
 
 def base_air_ai(self: AirAutoUnitGroup, command_target_x):
     # air unit keep moving at all time
-    battle = self.battle
-    base_pos = self.base_pos
-    base_pos_x = base_pos[0]
-    distance_to_target = abs(base_pos_x - command_target_x)
-    if distance_to_target > self.ai_max_attack_range:
-        if command_target_x > base_pos_x:
-            self.direction = "right"
-        else:
-            self.direction = "left"
-        if command_target_x < base_pos_x:  # left direction
-            base_pos[0] -= self.run_speed
-            if base_pos[0] < 0:
-                base_pos[0] = 0
-        else:
-            base_pos[0] += self.run_speed
-            if base_pos[0] > self.base_stage_end:
-                base_pos[0] = self.base_stage_end
+    if self.active:
+        base_pos = self.base_pos
+        base_pos_x = base_pos[0]
+        distance_to_target = abs(base_pos_x - command_target_x)
+        if distance_to_target > self.ai_max_attack_range:
+            if command_target_x > base_pos_x:
+                self.direction = "right"
+            else:
+                self.direction = "left"
+            if command_target_x < base_pos_x:  # left direction
+                base_pos[0] -= self.run_speed
+                if base_pos[0] < 0:
+                    base_pos[0] = 0
+            else:
+                base_pos[0] += self.run_speed
+                if base_pos[0] > self.base_stage_end:
+                    base_pos[0] = self.base_stage_end
 
-    if 0 > base_pos[0] or base_pos[0] >= self.base_stage_end:
-        if "back" in self.commander_order:
+        if 0 > base_pos[0] or base_pos[0] >= self.base_stage_end and "back" in self.commander_order:
+            # reach end of stage
+            battle = self.battle
             self.issue_commander_order(())  # remove order
             self.active = False
-            self.team_state["unit"].remove(self)
-            self.remove_from_battle()
+            self.own_team_state["unit"].remove(self)
+            for team in battle.all_team_enemy:
+                if team != self.team:
+                    battle.all_team_air_enemy_collision_grids[team][0][0].remove(self)
 
 
 def auto_air_ai(self: AirAutoUnitGroup):

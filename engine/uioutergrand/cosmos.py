@@ -219,23 +219,7 @@ class CosmosUI(UIOuterGrand):
 
         self.image = image
 
-    def apply_cosmic_event(self, events):  # TODO add its effect for battle
-        grand = self.grand
-        current_campaign_state = grand.current_campaign_state
-        # remove cosmic events that no longer active
-
-        current_cosmic_events = current_campaign_state["cosmic_event"]
-        for event in events:
-            event_data = self.cosmic_event_list[event]
-            if event not in current_cosmic_events:  # play event notification for new cosmic event
-                if grand.player_faction and event_data["Notification"]:
-                    grand.event_notification_ui.add_new_event((
-                        "event_cosmos", self.grab_text(("ui", "cosmos_" + event)),
-                        str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]), ()))
-
-            current_campaign_state["cosmic_event"][event] = Phase_In_Turn * event_data["Duration"]
-
-    def phase_change(self):
+    def change_phase(self):
         self.must_update_image = True
         for planet in self.no_earth_planets.values():
             planet.update(self.one_phase_dt)
@@ -281,7 +265,7 @@ class CosmosUI(UIOuterGrand):
         if self.comet.base_pos.distance_to(self.terra.base_pos) <= 400:
             current_events.append("great_comet")
 
-        self.apply_cosmic_event(current_events)
+        self.grand.apply_cosmic_event(current_events)
 
 
 class CosmicEntity(UIOuterGrand):

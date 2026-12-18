@@ -11,9 +11,10 @@ from random import randint
 
 def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
     current_campaign_state = self.current_campaign_state
-    campaign_battle_dot = current_campaign_state["battle"]["dot"]
-    campaign_battle_army = current_campaign_state["battle"]["army"]
-    campaign_battle_faction = current_campaign_state["battle"]["faction"]
+    campaign_battle_state = current_campaign_state["battle"]
+    campaign_battle_dot = campaign_battle_state["dot"]
+    campaign_battle_army = campaign_battle_state["army"]
+    campaign_battle_faction = campaign_battle_state["faction"]
 
     campaign_battle_dot.append(base_pos)
 
@@ -21,6 +22,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
     team_2_army = armies[2][0]  # defender
 
     team_sub_armies = {1: [], 2: []}
+    player_team = None
     for team, army_list in armies.items():
         for index, army in enumerate(army_list):
             if index:
@@ -32,6 +34,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                 army.activity = {"battle": True}
 
             if army.belong_to_player_faction and not army.is_garrison:
+                player_team = team
                 self.army_list_ui.reset_card(army)
 
     current_region = team_1_army.current_region
@@ -95,4 +98,5 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                     "base_pos": base_pos}
 
     self.battle.setup_battle_start(self.campaign, stage, battle_state["team"], battle_state=battle_state)
-    current_campaign_state["battle"]["battles"][base_pos] = AutoBattle(battle_state)
+    campaign_battle_state["battles"][base_pos] = AutoBattle(battle_state)
+    campaign_battle_state["battles"][base_pos].player_team = player_team

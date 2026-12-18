@@ -111,6 +111,7 @@ class AIBattleCommander:
         self.enemy_reinforcement = ()
         self.start_pos = 0
         if self.own_team_state:
+            # print(self.own_team_state["air_group"])
             self.air_group = self.own_team_state["air_group"]
             self.own_strategy = tuple(self.own_team_state["strategy_cooldown"].keys())
             self.reinforcement = self.own_team_state["later_reinforcement"]
@@ -120,7 +121,7 @@ class AIBattleCommander:
             self.change_strategy()
 
     def update(self, dt):
-        if self.commander_character.alive:
+        if self.commander_character.alive and not self.commander_character.broken:
             self.think_timer += dt
             if self.think_timer >= self.think_time:
                 self.think_timer -= self.think_time

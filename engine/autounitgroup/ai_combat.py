@@ -31,7 +31,7 @@ def auto_common_ai(self: AutoUnitGroup):
         else:
             enemy_unit = self.furthest_enemy
 
-        self.cal_damage_and_loss(self.current_moveset, enemy_unit, self.offence, self.low_offence)
+        self.cal_damage_and_loss(self.current_moveset, enemy_unit, self.low_offence, self.offence)
 
         if status:  # apply status to nearby allies
             for ally_group, distance in self.near_ally:

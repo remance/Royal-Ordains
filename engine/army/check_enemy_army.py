@@ -56,6 +56,7 @@ def check_enemy_army(self):
             if self.belong_to_player_faction and self.faction not in battle_faction:
                 # replace battle faction as player when player faction join for banner colouring
                 battle_faction[team - 1] = self.faction
+                battle.player_team = team
 
             battle.add_new_reinforcement_army_arrive(self, team_state)
             if self.belong_to_player_faction:

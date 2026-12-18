@@ -9,7 +9,7 @@ from random import uniform, random
 from engine.effect.cal_damage import cal_damage
 
 
-def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnitGroup, offence, low_offence):
+def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnitGroup, low_offence, offence):
     effect_list = self.effect_list
     self.power = moveset["Power"]
     self.element = moveset["Element"]
@@ -47,7 +47,6 @@ def cal_damage_and_loss(self: AutoUnitGroup, moveset: dict, enemy_unit: AutoUnit
             after_reach_effect = effect_list[effect]["After Reach Effect"]
             if after_reach_effect and effect_list[after_reach_effect]["Damage"]:
                 dmg_effects.append(after_reach_effect)
-    # if effect_enemy_status:
 
     front_hit = False
     if self.base_pos[0] >= enemy_unit.base_pos[0]:

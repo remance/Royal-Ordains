@@ -33,12 +33,28 @@ def distribute_end_battle_supply(self, winner_team):
 
     all_team_state[winner_team]["supply_resource"] += gain_supply
 
+    destroyed_armies = []  # losing armies with less than 10% of supply after battle is finished is considered destroyed
     # redistribute remaining supply to all army
     for team in all_team_state:
-        army = [all_team_state[team]["main_army"]] + all_team_state[team]["reinforcement_army"]
-        army = [this_army for this_army in army if this_army and this_army.commander_id]
-        if army:
-            equal_distribute_supply = all_team_state[team]["supply_resource"] + all_team_state[team][
-                "supply_reserve"] / len(army)
-            for this_army in army:
+        armies = [all_team_state[team]["main_army"]] + all_team_state[team]["reinforcement_army"]
+        armies = [this_army for this_army in armies if this_army and this_army.commander_id and
+                  not this_army.is_garrison]
+        if armies:
+            # distribute remaining supply using weighted average, max_supply is the weight
+            distribute_supply = all_team_state[team]["supply_resource"] + all_team_state[team]["supply_reserve"]
+            for this_army in tuple(armies):
+                total_weight = sum([army.max_supply for army in armies])
+
+                equal_distribute_supply = 0
+                if total_weight:
+                    equal_distribute_supply = distribute_supply * (this_army.max_supply / total_weight)
+                    if equal_distribute_supply > this_army.max_supply:
+                        equal_distribute_supply = this_army.max_supply
+
                 this_army.supply = equal_distribute_supply
+                distribute_supply -= equal_distribute_supply
+                if team == loser_team and (not this_army.max_supply or this_army.supply / this_army.max_supply < 0.1):
+                    destroyed_armies.append(this_army)
+                armies.remove(this_army)
+
+    return destroyed_armies

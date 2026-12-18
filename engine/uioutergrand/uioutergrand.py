@@ -7,6 +7,7 @@ from engine.constants import Base_Animation_Frame_Play_Time, Game_Second_In_Roun
 from engine.uibattle.uibattle import CharacterSpeechBox
 from engine.uimenu.uimenu import UIMenu, UIScroll
 from engine.uiouterbattle.drama import TextDrama
+from engine.uiouterbattle.uiouterbattle import UIOuterBattle
 from engine.utils.text_making import (add_plus_to_number, add_comma_number, text_render_with_bg,
                                       make_long_text)
 
@@ -33,8 +34,7 @@ class OuterGrandUIScroll(UIScroll):
         UIScroll.__init__(self, ui, pos)
 
     def update(self, dt):
-        UIScroll.update(self, dt)
-        if self.event_press:
+        if UIScroll.update(self, dt) and self.event_press:
             if self.current_row is not None:
                 self.ui.current_row = self.current_row
                 self.ui.draw_card_list_to_ui()
@@ -63,12 +63,12 @@ class GrandListUI:
         self.create_cards_surface()
         self.scroll.change_image(self.current_row, self.scroll_total_row)
 
-    def draw_card_list_to_ui(self, item_list, selected_list=()):
+    def draw_card_list_to_ui(self, selected_list=()):
         """Recreate ui and draw showing cards to ui image"""
         self.image = self.base_image.copy()
         show_index = 0
         len_rects_check = len(self.card_rects) - 1
-        for index, item in enumerate(item_list):
+        for index, item in enumerate(self.card_list):
             if index >= self.current_row:
                 if item not in selected_list:
                     self.image.blit(self.card_list[item][0], self.card_rects[show_index])
@@ -110,10 +110,15 @@ class ToggleButton(Button):
             self.selected = True
             self.image = self.images["selected"]
 
+    def activate_toggle(self):
+        pass
+
     def update(self, dt):
         if UIOuterGrand.update(self, dt) and self.event_press:
             if not self.selected:
                 self.change_selection()
+                if self.selected:
+                    self.activate_toggle()
 
 
 class DiplomacyHeadSpeechbox(CharacterSpeechBox, UIOuterGrand):
@@ -215,8 +220,7 @@ class FactionTopBar(UIOuterGrand):
         faction_resource = current_campaign_state["faction"][grand.player_faction]
         resource = ((int(faction_resource["gold"]), int(faction_resource["gold_income"])),
                     (int(faction_resource["supply"]), int(faction_resource["supply_income"])),
-                    int(faction_resource["happiness"]),
-                    str(current_campaign_state["turn"]) + "." + str(current_campaign_state["phase"]))
+                    int(faction_resource["happiness"]), grand.turn_text)
 
         if self.player_faction_resource != resource:
             self.blit_text_rect = {}
@@ -586,110 +590,99 @@ class ArmyListSortOption(UIOuterGrand):
                     break
 
 
-class EventNotification(UIOuterGrand):
-
-    def __init__(self):
-        self._layer = 5
-        UIOuterGrand.__init__(self)
-
-        self.event_item_height = 120 * self.screen_scale_height
-        self.event_item_height_center = self.event_item_height / 2
-        self.font = self.game.large_generic_ui_font
-        self.image = Surface((1000 * self.screen_scale_width, 1100 * self.screen_scale_height), SRCALPHA)
-        self.max_item = int(self.image.get_height() / self.event_item_height)
-        self.base_image = self.image.copy()
-        self.before_hover_image = self.image
-        self.event_card_rects = [Rect(0, index * self.event_item_height,
-                                      1000 * self.screen_scale_width, self.event_item_height) for
-                                 index in range(self.max_item)]
-        self.event_cards = {}
-        self.current_hover_index = None
-        self.rect = self.image.get_rect(midleft=(0, self.half_screen_height))
-
-    def update_image(self):
-        self.current_hover_index = None
-        self.image = self.base_image.copy()
-        to_show_events = self.grand.current_campaign_state["eventlog"][-self.max_item:]  # show only last max items
-
-        for index, event in enumerate(to_show_events):
-            if event not in self.event_cards:  # create new card
-                card_image = Surface((1000 * self.screen_scale_width, self.event_item_height), SRCALPHA)
-                hover_card_image = card_image.copy()
-                hover_card_image.fill((200, 200, 200))
-                event_icon = self.grand_ui_images[event[0]]
-                for card in (card_image, hover_card_image):
-                    card.blit(event_icon, event_icon.get_rect(midleft=(0, self.event_item_height_center)))
-
-                    event_text = make_long_text((self.grand_ui_images["turn"], ":" + event[2], event[1]),
-                                                self.font, with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)),
-                                                specific_width=700 * self.screen_scale_width)
-                    card.blit(event_text, event_text.get_rect(topleft=(100 * self.screen_scale_width, 0)))
-                self.event_cards[event] = (card_image, hover_card_image)
-            self.image.blit(self.event_cards[event][0],
-                            self.event_cards[event][0].get_rect(topleft=(0, index * self.event_item_height)))
-        self.before_hover_image = self.image.copy()
-
-    def hover_over_card(self, index):
-        if self.current_hover_index != index:
-            self.image = self.before_hover_image.copy()
-            showing_events = self.grand.current_campaign_state["eventlog"][-self.max_item:]
-            if index < len(showing_events):
-                event = self.grand.current_campaign_state["eventlog"][-self.max_item:][index]
-                self.image.blit(self.event_cards[event][1],
-                                self.event_cards[event][0].get_rect(topleft=(0, index * self.event_item_height)))
-            self.current_hover_index = index
-
-    def add_new_event(self, event):
-        self.grand.current_campaign_state["eventlog"].append(event)
-        if len(self.grand.current_campaign_state["eventlog"]) > 100:
-            self.grand.current_campaign_state["eventlog"] = self.grand.current_campaign_state["eventlog"][1:]
-        self.update_image()
-
-    def remove_event(self, event):
-        self.grand.current_campaign_state["eventlog"].remove(event)
-        self.event_cards.pop(event)
-        self.update_image()
+class EventLogNotificationToggleButton(ToggleButton):
+    def __init__(self, images, text, pos):
+        ToggleButton.__init__(self, images, text, pos, layer=12)
+        self.rect = self.image.get_rect(topleft=pos)
 
     def update(self, dt):
-        cursor = self.cursor
-        cursor_pos = cursor.pos
-        if self.event_cards and UIOuterGrand.update(self, dt):
-            inside_mouse_pos = Vector2(
-                (cursor_pos[0] - self.rect.topleft[0]),
-                (cursor_pos[1] - self.rect.topleft[1]))
-            for index, rect in enumerate(self.event_card_rects):
-                if rect.collidepoint(inside_mouse_pos):
-                    if self.event_press:  # go to event
-                        showing_events = self.grand.current_campaign_state["eventlog"][-self.max_item:]
-                        if index < len(showing_events):
-                            event = showing_events[index]
-                            if event[3]:
-                                self.grand.camera_topleft_pos = Vector2(
-                                    (event[3][0] * self.grand.map_shown_to_base_scale_width) - self.half_screen_width,
-                                    (event[3][1] * self.grand.map_shown_to_base_scale_height) - self.half_screen_height)
-                                self.grand.fix_camera()
-                    elif self.event_alt_press:  # remove event
-                        showing_events = self.grand.current_campaign_state["eventlog"][-self.max_item:]
-                        if index < len(showing_events):
-                            self.remove_event(showing_events[index])
-                    else:
-                        self.hover_over_card(index)
-                    break
+        if UIOuterGrand.update(self, dt) and self.event_press:
+            self.change_selection()
+            if self.selected:  # click to show
+                self.activate_toggle()
+            else:  # click to hide
+                grand = self.grand
+                grand_notification_ui = grand.grand_notification_ui
+                grand.remove_from_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
+                self.game.battle.remove_from_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
+
+    def activate_toggle(self):
+        grand = self.grand
+        grand_notification_ui = grand.grand_notification_ui
+
+        decision_notification_toggle_button = grand.decision_notification_toggle_button
+        if decision_notification_toggle_button.selected:
+            decision_notification_toggle_button.change_selection()
+        grand_notification_ui.change_tab("eventlog")
+        grand.add_to_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
+        self.game.battle.add_to_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
 
 
-class TechManagement(UIOuterGrand):
-    def __init__(self):
-        self._layer = 5
+class DecisionNotificationToggleButton(ToggleButton):
+    update = EventLogNotificationToggleButton.update
+
+    def __init__(self, images, text, pos):
+        ToggleButton.__init__(self, images, text, pos, layer=12)
+        self.rect = self.image.get_rect(bottomleft=pos)
+
+    def activate_toggle(self):
+        grand = self.grand
+        grand_notification_ui = grand.grand_notification_ui
+
+        event_notification_toggle_button = grand.event_notification_toggle_button
+        if event_notification_toggle_button.selected:
+            event_notification_toggle_button.change_selection()
+        grand_notification_ui.change_tab("decision")
+        grand.add_to_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
+        self.game.battle.add_to_outer_ui_updater(grand_notification_ui, grand_notification_ui.scroll)
+
+
+class NotificationNumber(UIOuterBattle, UIOuterGrand):
+    cache_image = {}
+
+    def __init__(self, pos):
+        self._layer = 6
+        UIOuterBattle.__init__(self)
         UIOuterGrand.__init__(self)
 
-        self.image = Surface((3044 * self.screen_scale_width, 432 * self.screen_scale_height), SRCALPHA)
-        self.rect = self.image.get_rect(center=self.screen_center)
+        self.base_idle_image = self.grand_ui_images["number_log"]
+        self.base_alert_image = self.grand_ui_images["number_log_alert"]
+        self.font = self.game.medium_generic_ui_font
+        self.text_x_pos = self.base_idle_image.get_width() / 2
+        self.text_y_pos = self.base_idle_image.get_height() / 2
+        self.image = self.base_idle_image
+        self.rect = self.image.get_rect(midtop=pos)
+
+        self.alert_timer = 0
+        self.alert_beep = 0
+
+    def change_text_number(self, number):
+        if number > 99:
+            number = "99+"
+        else:
+            number = str(number)
+        if number not in self.cache_image:
+            number_surface = text_render_with_bg(number, self.font)
+            base_idle_image = self.base_idle_image.copy()
+            base_alert_image = self.base_alert_image.copy()
+            base_idle_image.blit(number_surface, number_surface.get_rect(center=(self.text_x_pos, self.text_y_pos)))
+            base_alert_image.blit(number_surface, number_surface.get_rect(center=(self.text_x_pos, self.text_y_pos)))
+            self.cache_image[number] = (base_idle_image, base_alert_image)
+
+        self.base_idle_image = self.cache_image[number][0]
+        self.base_alert_image = self.cache_image[number][1]
+        self.image = self.base_idle_image
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
-            inside_mouse_pos = Vector2(
-                (self.cursor.pos[0] - self.rect.topleft[0]),
-                (self.cursor.pos[1] - self.rect.topleft[1]))
+        if self.alert_beep:
+            self.alert_timer -= dt
+            self.image = self.base_alert_image
+            if self.alert_timer < 0.5:
+                self.image = self.base_idle_image
+                if self.alert_timer <= 0:
+                    self.alert_beep -= 1
+                    if self.alert_beep:  # still has more beeping to do, reset timer
+                        self.alert_timer = 1
 
 
 class MapSettingOption(UIOuterGrand):
@@ -720,26 +713,6 @@ class RegionInfoBar(UIOuterGrand):
 
     def update(self, dt):
         pass
-
-
-class EventDetailPopup(UIOuterGrand):
-    def __init__(self):
-        self._layer = 6
-        UIOuterGrand.__init__(self)
-
-        self.image = Surface((800 * self.screen_scale_width, 1000 * self.screen_scale_height))
-        self.image.fill((255, 255, 255))
-        self.base_image = self.image.copy()
-        self.rect = self.image.get_rect(center=self.screen_center)
-
-    def popup(self, event_data):
-        pass
-
-    def update(self, dt):
-        if UIOuterGrand.update(self, dt):
-            inside_mouse_pos = Vector2(
-                (self.cursor.pos[0] - self.rect.topleft[0]),
-                (self.cursor.pos[1] - self.rect.topleft[1]))
 
 
 class ArmyList(GrandListUI, UIOuterGrand):
@@ -775,8 +748,8 @@ class ArmyList(GrandListUI, UIOuterGrand):
         self.card_icon_rects["portrait"] = self.character_portraits["default"]["tiny"]["right"].get_rect(
             topleft=(self.card_icon_rects["assemble"].topright[0], -10 * self.screen_scale_height))
 
-        self.card_rects = [self.empty_card_image.get_rect(
-            topleft=(0, self.empty_card_image.get_height() * index)) for index in range(8)]
+        self.card_rects = tuple([self.empty_card_image.get_rect(
+            topleft=(0, self.empty_card_image.get_height() * index)) for index in range(8)])
 
     def add_assemble_resupply_button_to_card(self, army, which):
         rect = self.card_icon_rects[which]
@@ -879,8 +852,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
         if self.grand.current_campaign_state["faction"][self.grand.player_faction]["army"].index(
                 army) >= self.current_row:
             # redraw list if card is being shown in ui
-            self.draw_card_list_to_ui(self.grand.current_campaign_state["faction"][self.grand.player_faction]["army"],
-                                      self.grand.player_selected_army)
+            self.draw_card_list_to_ui(self.grand.player_selected_army)
 
     def create_cards_surface(self):
         """Reset entire card list, draw card for each army"""
@@ -894,28 +866,25 @@ class ArmyList(GrandListUI, UIOuterGrand):
             self.card_list[army] = self.draw_army_card(army)
             self.add_assemble_resupply_button_to_card(army, "assemble")
             self.add_assemble_resupply_button_to_card(army, "resupply")
-        self.draw_card_list_to_ui(current_army_list, self.grand.player_selected_army)
+        self.draw_card_list_to_ui(self.grand.player_selected_army)
 
     def update(self, dt):
         if UIOuterGrand.update(self, dt):
+            cursor = self.cursor
             inside_mouse_pos = Vector2(
-                (self.cursor.pos[0] - self.rect.topleft[0]),
-                (self.cursor.pos[1] - self.rect.topleft[1]))
+                (cursor.pos[0] - self.rect.topleft[0]),
+                (cursor.pos[1] - self.rect.topleft[1]))
             grand = self.grand
-            if self.cursor.scroll_up:
+            if cursor.scroll_up:
                 if self.current_row > 0:
                     self.current_row -= 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(
-                        grand.current_campaign_state["faction"][grand.player_faction]["army"],
-                        grand.player_selected_army)
-            elif self.cursor.scroll_down:
+                    self.draw_card_list_to_ui(grand.player_selected_army)
+            elif cursor.scroll_down:
                 if self.current_row < self.total_row:
                     self.current_row += 1
                     self.scroll.change_image(self.current_row, self.scroll_total_row)
-                    self.draw_card_list_to_ui(
-                        grand.current_campaign_state["faction"][grand.player_faction]["army"],
-                        grand.player_selected_army)
+                    self.draw_card_list_to_ui(grand.player_selected_army)
             else:
                 for index, rect in enumerate(self.card_rects):
                     if rect.collidepoint(inside_mouse_pos) and self.current_row + index < len(self.card_list):
@@ -946,10 +915,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                             else:
                                                 army.enable_resupply = True
                                         self.add_assemble_resupply_button_to_card(army, which)
-                                        self.draw_card_list_to_ui(
-                                            grand.current_campaign_state["faction"][grand.player_faction]["army"],
-                                            grand.player_selected_army)
-
+                                        self.draw_card_list_to_ui(grand.player_selected_army)
                                 else:
                                     if which == "portrait":
                                         if army.game_id in self.grand.current_campaign_state["battle"]["army"]:
@@ -963,7 +929,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                             value = army.enable_resupply
                                         text = (self.grab_text(("ui", "info_header_" + which)) +
                                                 self.grab_text(("ui", "info_text_" + str(value))))
-                                    self.text_popup.popup(self.cursor.rect, text)
+                                    self.text_popup.popup(cursor.rect, text)
                                     self.add_to_outer_ui_updater(self.text_popup)
                                 return
 
@@ -976,9 +942,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                     grand.player_selected_army.remove(army)
                             else:
                                 grand.player_selected_army = [army]
-                            self.draw_card_list_to_ui(
-                                grand.current_campaign_state["faction"][grand.player_faction]["army"],
-                                grand.player_selected_army)
+                            self.draw_card_list_to_ui(grand.player_selected_army)
                         elif self.event_alt_press:
                             grand.camera_topleft_pos = Vector2(
                                 (army.base_pos[
@@ -989,7 +953,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
                         else:
                             text = (self.grab_text(("ui", "info_header_commander")) + self.grab_text(
                                 ("character", army.commander_id, "Name")),)
-                            self.text_popup.popup(self.cursor.rect, text,
+                            self.text_popup.popup(cursor.rect, text,
                                                   width_text_wrapper=self.max_description_box_width)
                             self.add_to_outer_ui_updater(self.text_popup)
                         break
@@ -1076,22 +1040,24 @@ class PlayerGrandInteract(UIOuterGrand):
                                 if (grand.settlement_object_list[region_id].rect.colliderect(self.rect) and
                                         region_id in grand.current_campaign_state["faction"][player_faction]["region"]):
                                     # click on player owned settlement
+                                    region_management_tab_button = grand.region_management_tab_button
                                     grand.remove_from_outer_ui_updater(grand.player_collapsable_uis)
                                     grand.army_deploy_tab_button.selected = True
                                     grand.army_deploy_tab_button.change_selection()
-                                    grand.region_management_tab_button.selected = False
-                                    grand.region_management_tab_button.change_selection()
-                                    grand.region_management_tab_button.activate_toggle()
+                                    region_management_tab_button.selected = False
+                                    region_management_tab_button.change_selection()
+                                    region_management_tab_button.activate_toggle()
                                     grand.region_management_ui.change_selected_region(region_id)
                                 else:  # select at no settlement, remove region management ui
                                     grand.region_management_ui.change_selected_region(None)
                                     # check for clicking at battle banner
-                                    for banner in grand.dots_army_info_banners_by_region[region_id]:
+                                    for battle_pos in grand.current_campaign_state["battle"]["dot"]:
+                                        banner = grand.dots_army_info_banners[battle_pos]
                                         if banner.rect.colliderect(self.rect):
-                                            if banner.battle_state: print(grand.current_campaign_state["battle"]["faction"][banner.base_pos])
-                                            if banner.battle_state and grand.player_faction in grand.current_campaign_state["battle"]["faction"][banner.base_pos]:
+                                            if (banner.battle_state and grand.player_faction in
+                                                    grand.current_campaign_state["battle"]["faction"][banner.base_pos]):
                                                 # show tactical map when press at battle banner with player faction
-                                                this_battle = grand.current_campaign_state["battle"]["battles"][banner.base_pos]
+                                                this_battle = grand.current_campaign_state["battle"]["battles"][battle_pos]
                                                 tactical_map_ui = grand.tactical_map_ui
                                                 if tactical_map_ui.battle != this_battle:
                                                     # reset tactical map ui and redraw right away
@@ -1104,7 +1070,7 @@ class PlayerGrandInteract(UIOuterGrand):
                                                 grand.add_to_outer_ui_updater(grand.tactical_map_uis)
                                             break
 
-                        grand.army_list_ui.draw_card_list_to_ui(player_armies, grand.player_selected_army)
+                        grand.army_list_ui.draw_card_list_to_ui(grand.player_selected_army)
                         self.reset()
 
                 elif self.event_alt_press:  # right click order selected leader to do something
@@ -1137,14 +1103,15 @@ class PlayerGrandInteract(UIOuterGrand):
                     left = min(x1, x2)
                     top = min(y1, y2)
                     if self.current_pos != self.selection_start_pos:
+                        grand_camera_image = self.grand_camera.image
                         width = abs(x1 - x2)
                         height = abs(y1 - y2)
                         selection_rect = Rect(left, top, width, height)
                         self.rect = Rect(left + grand.camera_topleft_pos[0],
                                          top + grand.camera_topleft_pos[1], width,
                                          height)  # rect for collision unit selection check
-                        draw.rect(self.grand_camera.image, (0, 0, 0), selection_rect, self.inner_line_size)
-                        draw.rect(self.grand_camera.image, (255, 255, 255), selection_rect, self.line_size)
+                        draw.rect(grand_camera_image, (0, 0, 0), selection_rect, self.inner_line_size)
+                        draw.rect(grand_camera_image, (255, 255, 255), selection_rect, self.line_size)
                     else:
                         self.rect = Rect(left + grand.camera_topleft_pos[0],
                                          top + grand.camera_topleft_pos[1], 1,

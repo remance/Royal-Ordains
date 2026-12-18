@@ -395,7 +395,6 @@ class Game:
         UIMenu.updater = self.ui_updater
 
         # Create main menu interface
-
         # Create game cursor, make sure it is the first object in ui to be created, so it is always update first
         Game.cursor = MenuCursor(load_images(self.data_dir, subfolder=("ui", "cursor_menu")))  # no need to scale cursor
         UIMenu.cursor = self.cursor
@@ -640,10 +639,12 @@ class Game:
         self.all_input_popup_uis = (self.input_ok_button, self.input_cancel_button, self.input_close_button,
                                     self.input_ui, self.input_box, self.static_input_box)
 
-        self.battle = Battle(self)
+        # initiate grand campaign and manual battle object
         self.grand = Grand(self)
+        self.battle = Battle(self)
 
         Game.battle = self.battle
+        Grand.battle = self.battle
         NonCombatCharacter.battle = self.battle
         Effect.battle = self.battle
         StageObject.battle = self.battle

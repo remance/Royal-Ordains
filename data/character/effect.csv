@@ -123,6 +123,7 @@
 "neutral_small_barricade",,4000,"TRUE","move",,"stone_big",1000,,"summon:neutral_small_barricade,summon_spawn_ground:bottom,reach_effect_spawn_ground:bottom"
 "nraesier_knife",,5000,"TRUE","stick",,"pierce_small",1500,,
 "oil_ball",,1000,"TRUE",,"oil_explosion","goo",2000,,"travel_spin"
+"oil_explosion",,,"TRUE",,,"splash",1000,,
 "pipe",,1000,"TRUE","bounce",,"toy",1200,,"travel_spin"
 "poison_ball",,1000,,,"poison_explosion","goo",1500,,"travel_spin"
 "poison_beam",,4000,"TRUE",,"poison_beam_disperse","javelin",500,,
