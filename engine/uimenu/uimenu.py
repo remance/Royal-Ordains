@@ -210,6 +210,8 @@ class UIMenu(Sprite):
 
 
 class UIScroll(UIMenu):
+    background_colour = (200, 255, 255)
+
     def __init__(self, ui, pos):
         """
         Scroll for any applicable ui
@@ -226,7 +228,7 @@ class UIScroll(UIMenu):
         self.pos = pos
         self.image = Surface((40 * self.screen_scale_width, self.ui_height))
         self.image_width = self.image.get_width()
-        self.image.fill((255, 255, 255))
+        self.image.fill(self.background_colour)
         self.base_image = self.image.copy()
         self.button_colour = (100, 100, 100)
         draw.rect(self.image, self.button_colour, (0, 0, self.image.get_width(), self.ui_height))
@@ -237,7 +239,7 @@ class UIScroll(UIMenu):
     def create_new_image(self):
         percent_row = 0
         max_row = 100
-        self.image = self.base_image.copy()
+        self.image.fill(self.background_colour)
         if self.row_size:
             percent_row = self.current_row * 100 / self.row_size
             max_row = (self.current_row + self.max_row_show) * 100 / self.row_size
@@ -1891,6 +1893,8 @@ class ListBox(UIMenu):
         image_height = int(30 * self.screen_scale_height)
         self.max_row_show = int(self.image.get_height() / image_height)  # max number of map on list can be shown
 
+    def draw_card_list_to_ui(self, *args):
+        pass
 
 class NameList(UIMenu):
     def __init__(self, box, pos, name, text_size=26, layer=15):

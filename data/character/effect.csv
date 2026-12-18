@@ -16,6 +16,7 @@
 "aztec_javelin",,2700,"TRUE","stick",,"javelin",2500,,
 "aztec_wasp_bomb",,,,,"aztec_wasp_bomb_explode","bolt",1000,,
 "aztec_wasp_bomb_explode",,,"TRUE",,,"swarm",1000,,
+"aztec_club",,,"TRUE","bounce",,"stone",1500,,
 "bladed_spinner",,2160,"TRUE","stick",,"bolt",1200,,
 "bleeding",,,,,,,,,
 "bless",,,,,,,,,
@@ -105,7 +106,7 @@
 "lightning_blast_red",,,"TRUE",,,"magic_explosion",3000,,
 "lightning_red",,5500,"TRUE",,,,,,
 "lightning_strike",,,"TRUE",,,"lightning",6000,500,
-"magic_ball",,600,"TRUE",," ","magic_bolt",1500,,"travel_spin"
+"magic_ball",,600,"TRUE",,,"magic_bolt",1500,,"travel_spin"
 "magic_bolt",,4000,"TRUE",,"magic_bolt_end","magic_bolt",2000,,
 "magic_bolt_end",,,,,,,,,
 "magic_bomb",,1000,,,"magic_explosion","magic_bomb",2000,,"reach_effect_spawn_ground:bottom,travel_spin"

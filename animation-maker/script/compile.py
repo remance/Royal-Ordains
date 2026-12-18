@@ -16,23 +16,24 @@ speech_type_background_colour = {"accept": (120, 120, 200), "war": (200, 120, 12
                                  "lose": (80, 80, 80), "offer": (120, 200, 120),
                                  "gain": (200, 200, 120)}
 
+from script.pool import load_body_sprite_data, load_effect_sprite_data
 
-def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_pool, effect_animation_pool,
-                 character_list,
+def compile_data(animation_dir, game_data_dir, maker_data_dir, animation_pool, body_sprite_pool, effect_animation_pool,
+                 character_list, exist_effect_sprite,
                  effect_list, strategy_list, compile_specific=None):
     part_sprite_adjust = {}
     effect_sprite_adjust = {}
 
     grand_event_sprite_pool = {}
     try:
-        grand_event_sprite_pool = load_pickle_with_surfaces(join(data_dir, "animation", "grand_actor.xz"),
+        grand_event_sprite_pool = load_pickle_with_surfaces(join(game_data_dir, "animation", "grand_actor.xz"),
                                                             (1, 1), add_mask=False)
     except Exception:
         pass
 
     animation_load_index = {"effect": {}, "character_load_index": {}, "character_animation_effect": {}}
     try:
-        with lzma.open(join(data_dir, "animation", "animation_load_index.xz"), "rb") as read_file:
+        with lzma.open(join(game_data_dir, "animation", "animation_load_index.xz"), "rb") as read_file:
             animation_load_index = pickle.load(read_file)
         read_file.close()
     except Exception:
@@ -107,6 +108,7 @@ def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_po
                                     if "effect" in part_name:
                                         part_name = part[0]
                                         part_type = "effect"
+                                        load_effect_sprite_data(maker_data_dir, part_name, part[1], effect_animation_pool)
                                         part_sprite = effect_animation_pool[part_name][part[1]][0]
                                     else:
                                         if "special" in part_name:
@@ -120,7 +122,10 @@ def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_po
                                                 if part_name[:2] == "l_" or part_name[:2] == "r_":
                                                     part_name = part_name[2:]
                                         part_type = part[0]
-                                        part_sprite = default_body_sprite_pool[part_type][part_name][part[1]]
+
+                                        load_body_sprite_data(maker_data_dir, animation_dir, part_type,
+                                                              part_name, part[1], body_sprite_pool)
+                                        part_sprite = body_sprite_pool[part_type][part_name][part[1]]
 
                                     if part_type not in part_sprite_adjust:
                                         part_sprite_adjust[part_type] = {}
@@ -267,14 +272,14 @@ def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_po
                     # remove EVENT and DIPLOMACY from battle animation pool save
                     character_animation_pool.pop(animation_name)
 
-            save_pickle_with_surfaces(join(data_dir, "animation", character + ".xz"),
+            save_pickle_with_surfaces(join(game_data_dir, "animation", character + ".xz"),
                                       character_animation_pool)
             if grand_diplomacy_sprite_pool:  # only saved for character with diplomacy animation
-                save_pickle_with_surfaces(join(data_dir, "animation", "diplomacy", character + ".xz"),
+                save_pickle_with_surfaces(join(game_data_dir, "animation", "diplomacy", character + ".xz"),
                                           grand_diplomacy_sprite_pool)
             # animation_load_index[character] = character_hash
 
-    save_pickle_with_surfaces(join(data_dir, "animation", "grand_actor.xz"), grand_event_sprite_pool)
+    save_pickle_with_surfaces(join(game_data_dir, "animation", "grand_actor.xz"), grand_event_sprite_pool)
 
     for character in character_list:
         # create list of effect that must be loaded along with character
@@ -326,22 +331,20 @@ def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_po
 
     print("effect")
     # create effect sprite animation pool
-    for effect_name, data in effect_animation_pool.items():
-        effect_animation_pool_save = {}
+    for effect_name in effect_sprite_adjust:
+        # for effect_name, data in effect_animation_pool.items():
+        effect_animation_pool_save = {effect_name: {}}
         effect_raw_data_hash = md5()
-        if effect_name not in effect_animation_pool_save:
-            effect_animation_pool_save[effect_name] = {}
-        if effect_name in effect_sprite_adjust:
-            effect_raw_data_hash.update(str(effect_sprite_adjust[effect_name]).encode())
-
-        for effect_part, frame_list in data.items():
-            for surface in frame_list:
+        effect_raw_data_hash.update(str(effect_sprite_adjust[effect_name]).encode())
+        for effect_part in exist_effect_sprite[effect_name]:
+            load_effect_sprite_data(maker_data_dir, effect_name, effect_part, effect_animation_pool)
+            for surface in effect_animation_pool[effect_name][effect_part]:
                 effect_raw_data_hash.update(image_avg_hashing(surface))
         effect_raw_data_hash = effect_raw_data_hash.hexdigest()
         if effect_name not in animation_load_index["effect"] or effect_raw_data_hash != animation_load_index["effect"][
             effect_name]:
             max_width_size = 0
-            for effect_part, frame_list in data.items():
+            for effect_part, frame_list in effect_animation_pool[effect_name].items():
                 if effect_part not in effect_animation_pool_save[effect_name]:
                     effect_animation_pool_save[effect_name][effect_part] = {0: {1: {1: {}}}}
                     for frame_index, surface in enumerate(frame_list):
@@ -375,11 +378,11 @@ def compile_data(animation_dir, data_dir, animation_pool, default_body_sprite_po
                                         "sprite": {0: CompilableSurface(image)},
                                         "offset": crop_offset}
             recursive_remove_mask(effect_animation_pool_save)
-            save_pickle_with_surfaces(join(data_dir, "animation", "effect", effect_name + ".xz"),
+            save_pickle_with_surfaces(join(game_data_dir, "animation", "effect", effect_name + ".xz"),
                                       effect_animation_pool_save)
             animation_load_index["effect"][effect_name] = {"hash": effect_raw_data_hash, "max_width_size": max_width_size}
 
-    with lzma.open(join(data_dir, "animation", "animation_load_index.xz"), "wb") as handle:
+    with lzma.open(join(game_data_dir, "animation", "animation_load_index.xz"), "wb") as handle:
         pickle.dump(animation_load_index, handle)
     handle.close()
     print("done")

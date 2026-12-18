@@ -5,7 +5,7 @@ import re
 import sys
 import time
 from math import atan2, degrees, radians
-from os import sep
+from os import sep, listdir
 from os.path import join, split, normpath, abspath
 from pathlib import Path
 
@@ -23,7 +23,7 @@ from engine.game.game import Game
 from engine.uiouterbattle.uiouterbattle import UIOuterBattle
 from engine.uimenu.uimenu import UIMenu, UIScroll, MenuCursor, NameList, MenuButton, TextPopup, InputUI, InputBox, ListBox
 from engine.updater.updater import ReversedLayeredUpdates
-from engine.utils.data_loading import csv_read, load_image, load_images, load_base_button, recursive_image_load
+from engine.utils.data_loading import csv_read, load_image, load_images, load_base_button
 from engine.utils.rotation import rotation_xy
 from engine.utils.sprite_altering import sprite_rotate, apply_sprite_effect, apply_sprite_colour
 
@@ -32,7 +32,12 @@ current_dir = join(main_dir, "animation-maker")  # animation maker folder
 current_data_dir = join(main_dir, "animation-maker", "data")  # animation maker folder
 sys.path.insert(1, current_dir)
 
-from script import listpopup, pool, showroom, compile  # keep here as it need to get sys path insert
+from script import showroom, compile  # keep here as it need to get sys path insert
+
+from script.listpopup import setup_list, list_scroll, popup_list_open
+
+from script.pool import (read_anim_data, anim_to_pool, anim_save_pool, anim_del_pool, prepare_sprite_pool,
+                         load_body_sprite_data, load_effect_sprite_data)
 
 
 class FakeGame:
@@ -51,110 +56,6 @@ class FakeBattle:
         self.battle_camera_ui_drawer = None
         self.battle_effect_updater = None
 
-
-setup_list = listpopup.setup_list
-list_scroll = listpopup.list_scroll
-popup_list_open = listpopup.popup_list_open
-read_anim_data = pool.read_anim_data
-anim_to_pool = pool.anim_to_pool
-anim_save_pool = pool.anim_save_pool
-anim_del_pool = pool.anim_del_pool
-
-screen_size = (1500, 900)
-screen_scale = (1, 1)
-
-inf = float("inf")
-
-pygame.init()
-pen = pygame.display.set_mode(screen_size)
-pygame.display.set_caption("Animation Maker")  # set the self name on program border/tab
-pygame.mouse.set_visible(False)  # set mouse as invisible, use cursor object instead
-
-data_dir = join(main_dir, "data")
-animation_dir = join(current_dir, "data", "animation")
-language = "en"
-
-default_sprite_size = (700, 500)
-
-ui_drawer = LayeredUpdates()
-ui_updater = ReversedLayeredUpdates()
-fake_group = LayeredUpdates()  # just fake group to add for container and not get auto update
-
-Game.main_dir = main_dir
-Game.data_dir = data_dir
-Game.screen_size = screen_size
-Game.screen_scale = screen_scale
-Game.language = language
-Game.ui_font = csv_read(data_dir, "ui_font.csv", ("ui",), header_key=True)
-Game.font_dir = join(data_dir, "font")
-Game.ui_updater = ui_updater
-sound_effect_pool = DataSound().sound_effect_pool
-Game.game = FakeGame(sound_effect_pool)
-Battle.battle = FakeBattle()
-stat_data = DataStat()
-
-localisation = DataLocalisation()
-Game.localisation = localisation
-for item in Game.ui_font:  # add ttf file extension for font data reading.
-    Game.ui_font[item] = join(Game.font_dir, Game.ui_font[item]["Font"] + ".ttf")
-
-UIMenu.add_to_ui_updater = Game.game.add_to_ui_updater
-UIMenu.button_sound_channel = Game.game.button_sound_channel
-UIMenu.data_dir = data_dir
-UIMenu.cache_font_text = Game.game.cache_font_text
-UIMenu.game = Game.game
-UIMenu.localisation = localisation
-UIMenu.remove_from_ui_updater = Game.game.remove_from_ui_updater
-UIMenu.screen_height = screen_size[1]
-UIMenu.screen_scale_height = 1
-UIMenu.screen_scale_width = 1
-UIMenu.screen_size = screen_size
-UIMenu.screen_width = screen_size[1]
-UIMenu.sound_effect_pool = Game.game.sound_effect_pool
-UIMenu.ui_font = Game.ui_font
-
-cursor_images = load_images(data_dir, subfolder=("ui", "cursor_menu"))  # no need to scale cursor
-cursor = MenuCursor(cursor_images)
-
-Game.cursor = cursor
-UIMenu.cursor = cursor
-Battle.battle_cursor = cursor
-UIOuterBattle.cursor = cursor
-
-max_person = 4
-max_frame = 30
-p_list = tuple(["p" + str(p) for p in range(1, max_person + 1)])
-part_column_header = ["head", "neck", "body", "r_arm_up", "r_arm_low", "r_hand", "l_arm_up",
-                      "l_arm_low", "l_hand", "r_leg_up", "r_leg_low", "r_foot", "l_leg_up", "l_leg_low", "l_foot",
-                      "main_weapon", "sub_weapon", "special_1", "special_2", "special_3", "special_4", "special_5",
-                      "special_6", "special_7", "special_8", "special_9", "special_10"]
-anim_column_header = ["Name"]
-for p in range(1, max_person + 1):
-    p_name = "p" + str(p) + "_"
-    anim_column_header += [p_name + item for item in part_column_header]
-anim_column_header += ["effect_1", "effect_2", "effect_3", "effect_4", "effect_5", "effect_6", "effect_7",
-                       "effect_8",
-                       "frame_property", "animation_property", "sound_effect"]  # For csv saving and accessing
-frame_property_list = ["sprite_deal_damage", "reset_already_hit", "hold", "play_time_mod_", "effect_blur_",
-                       "effect_fade_", "effect_contrast_", "effect_brightness_", "effect_grey",
-                       "effect_colour_", "exclude_p1", "exclude_p2", "exclude_p3",
-                       "exclude_p4"]  # starting property list
-
-anim_property_list = ["interuptrevert", "norestart"] + frame_property_list
-
-"""Property explanation:
-sprite_deal_damage: Indicate frame deal damage, will also require moveset data for check in game 
-hold: Frame or entire animation will be played until release from holding
-reset_already_hit: Indicate reset already hit enemy list check on this frame in game
-play_time_mod_: Value of play time modification, higher mean longer play time
-effect_blur_: Put blur effect on entire frame based on the input value
-effect_contrast_: Put colour contrast effect on entire frame based on the input value
-effect_brightness_: Change brightness of entire frame based on the input value
-effect_fade_: Put fade effect on entire frame based on the input value
-effect_grey: Put greyscale effect on entire frame
-effect_colour_: Colourise entire frame based on the input value
-exclude_p*: Exclude body parts of p* from export and compile
-"""
 
 
 def add_to_ui_updater(*args):
@@ -209,69 +110,6 @@ def change_animation_character(new_character: str):
     change_animation(tuple(current_pool[animation_character].keys())[0])
 
 
-def read_animation_data(change_character=True):
-    global animation_pool_data, part_name_header, body_sprite_pool, effect_sprite_pool
-    animation_pool_data, part_name_header = read_anim_data(animation_dir, anim_column_header)
-    body_sprite_pool = {}
-    for char in char_list:
-        if char != "":
-            try:
-                [split(
-                    os.sep.join(normpath(x).split(os.sep)[normpath(x).split(os.sep).index("sprite"):]))
-                    for
-                    x in Path(join(animation_dir, "sprite", "character", char)).iterdir() if
-                    x.is_dir()]  # check if char folder exist
-
-                body_sprite_pool[char] = {}
-                part_folder = Path(join(animation_dir, "sprite", "character", char))
-                sub1_directories = [split(
-                    os.sep.join(
-                        normpath(x).split(os.sep)[normpath(x).split(os.sep).index(char):]))
-                    for x in part_folder.iterdir() if x.is_dir()]
-
-                for folder1 in sub1_directories:
-                    body_sprite_pool[char][folder1[-1]] = {}
-                    sub_part_folder = Path(
-                        join(animation_dir, "sprite", "character", char, folder1[-1]))
-                    recursive_image_load(body_sprite_pool[char][folder1[-1]], screen_scale, sub_part_folder)
-
-            except FileNotFoundError as b:
-                print("file not found", b)
-
-    effect_sprite_pool = {}
-    part_folder = Path(join(animation_dir, "sprite", "effect"))
-    subdirectories = [split(
-        sep.join(normpath(x).split(sep)[normpath(x).split(sep).index("animation"):])) for x
-        in part_folder.iterdir() if x.is_dir()]
-    for folder in subdirectories:
-        folder_data_name = folder[-1]
-        if folder_data_name not in effect_sprite_pool:
-            effect_sprite_pool[folder_data_name] = {}
-            images = load_images(part_folder, subfolder=(folder[-1],))
-            true_name_list = []
-            for key, value in images.items():
-                if key.split("_")[-1].isdigit():
-                    true_name = " ".join([string for string in key.split("_")[:-1]]) + "#"
-                else:
-                    true_name = key
-                if true_name not in true_name_list:
-                    true_name_list.append(true_name)
-
-            for true_name in sorted(set(true_name_list)):  # create effect animation list
-                final_name = true_name
-                if "#" in true_name:  # has animation to play
-                    final_name = true_name[:-1]
-                    sprite_animation_list = [value for key, value in images.items() if final_name ==
-                                             " ".join([string for string in key.split("_")[:-1]])]
-                else:  # single frame animation
-                    sprite_animation_list = [value for key, value in images.items() if
-                                             final_name == key]
-
-                effect_sprite_pool[folder_data_name][final_name] = sprite_animation_list
-    if change_character:
-        change_animation_character("leader_vraesier")
-
-
 def change_animation(new_name):
     global animation_name, current_frame, current_anim_row, current_frame_row, anim_property_select, frame_property_select
     anim_prop_list_box.namelist = anim_property_list + ["Custom"]  # reset property list
@@ -324,33 +162,6 @@ def recal_camera_pos(model):
                            (default_sprite_size[1] * model.size * 0.9) + (showroom_camera_pos[1] * model.size))
     showroom.showroom_base_point = ((showroom_size[0] / 2) + showroom_camera_pos[0],
                                     (showroom_size[1] * 0.9) + showroom_camera_pos[1])
-
-
-animation_character = "leader_vraesier"
-
-char_list = []
-for x in Path(join(current_dir, "data", "animation", "sprite", "character")).iterdir():  # grab char with sprite
-    if normpath(x).split(os.sep)[-1] != "weapon":  # exclude weapon as char
-        char_list.append(normpath(x).split(os.sep)[-1])
-
-animation_pool_data = {}
-part_name_header = {}
-body_sprite_pool = {}
-effect_sprite_pool = {}
-
-read_animation_data(change_character=False)
-
-try:
-    animation_name = tuple(animation_pool_data[animation_character].keys())[0]
-except:
-    animation_name = None
-
-with open(join(data_dir, "character", "character.csv"),
-          encoding="utf-8", mode="r") as edit_file:
-    rd = tuple(csv.reader(edit_file, quoting=csv.QUOTE_ALL))
-    for row_index, row in enumerate(rd[1:]):
-        if row[0] not in char_list:
-            char_list.append(row[0])
 
 
 class Filmstrip(Sprite):
@@ -941,6 +752,8 @@ class Model:
         for stuff in bodypart_list:  # create stat and sprite image
             if bodypart_list[stuff] and bodypart_list[stuff][1]:
                 if "effect_" in stuff:
+                    load_effect_sprite_data(current_data_dir, bodypart_list[stuff][0], str(bodypart_list[stuff][1]),
+                                            effect_sprite_pool)
                     self.sprite_image[stuff] = effect_sprite_pool[bodypart_list[stuff][0]][
                         str(bodypart_list[stuff][1])][0].copy()
                 else:
@@ -956,6 +769,8 @@ class Model:
                         new_part_name = part_name
                     if "r_" in part_name[0:2] or "l_" in part_name[0:2]:
                         new_part_name = part_name[2:]  # remove part side
+                    load_body_sprite_data(current_data_dir, animation_dir, bodypart_list[stuff][0], new_part_name,
+                                          str(bodypart_list[stuff][1]), body_sprite_pool)
                     self.sprite_image[stuff] = body_sprite_pool[bodypart_list[stuff][0]][new_part_name][
                         str(bodypart_list[stuff][1])].copy()
 
@@ -1497,6 +1312,128 @@ class Animation:
 
         surface.blit(self.frames[int(self.show_frame)], position)
 
+
+screen_size = (1500, 900)
+screen_scale = (1, 1)
+
+inf = float("inf")
+
+pygame.init()
+pen = pygame.display.set_mode(screen_size)
+pygame.display.set_caption("Animation Maker")  # set the self name on program border/tab
+pygame.mouse.set_visible(False)  # set mouse as invisible, use cursor object instead
+
+data_dir = join(main_dir, "data")
+animation_dir = join(current_dir, "data", "animation")
+language = "en"
+
+default_sprite_size = (700, 500)
+
+ui_drawer = LayeredUpdates()
+ui_updater = ReversedLayeredUpdates()
+fake_group = LayeredUpdates()  # just fake group to add for container and not get auto update
+Game.main_dir = main_dir
+Game.data_dir = data_dir
+Game.screen_size = screen_size
+Game.screen_scale = screen_scale
+Game.language = language
+Game.ui_font = csv_read(data_dir, "ui_font.csv", ("ui",), header_key=True)
+Game.font_dir = join(data_dir, "font")
+Game.ui_updater = ui_updater
+
+sound_effect_pool = DataSound().sound_effect_pool
+Game.game = FakeGame(sound_effect_pool)
+Battle.battle = FakeBattle()
+stat_data = DataStat()
+
+localisation = DataLocalisation()
+Game.localisation = localisation
+for item in Game.ui_font:  # add ttf file extension for font data reading.
+    Game.ui_font[item] = join(Game.font_dir, Game.ui_font[item]["Font"] + ".ttf")
+
+UIMenu.add_to_ui_updater = Game.game.add_to_ui_updater
+UIMenu.button_sound_channel = Game.game.button_sound_channel
+UIMenu.data_dir = data_dir
+UIMenu.cache_font_text = Game.game.cache_font_text
+UIMenu.game = Game.game
+UIMenu.localisation = localisation
+UIMenu.remove_from_ui_updater = Game.game.remove_from_ui_updater
+UIMenu.screen_height = screen_size[1]
+UIMenu.screen_scale_height = 1
+UIMenu.screen_scale_width = 1
+UIMenu.screen_size = screen_size
+UIMenu.screen_width = screen_size[1]
+UIMenu.sound_effect_pool = Game.game.sound_effect_pool
+UIMenu.ui_font = Game.ui_font
+
+cursor_images = load_images(data_dir, subfolder=("ui", "cursor_menu"))  # no need to scale cursor
+cursor = MenuCursor(cursor_images)
+
+Game.cursor = cursor
+UIMenu.cursor = cursor
+Battle.battle_cursor = cursor
+UIOuterBattle.cursor = cursor
+
+max_person = 4
+max_frame = 30
+p_list = tuple(["p" + str(p) for p in range(1, max_person + 1)])
+part_column_header = ["head", "neck", "body", "r_arm_up", "r_arm_low", "r_hand", "l_arm_up",
+                      "l_arm_low", "l_hand", "r_leg_up", "r_leg_low", "r_foot", "l_leg_up", "l_leg_low", "l_foot",
+                      "main_weapon", "sub_weapon", "special_1", "special_2", "special_3", "special_4", "special_5",
+                      "special_6", "special_7", "special_8", "special_9", "special_10"]
+anim_column_header = ["Name"]
+for p in range(1, max_person + 1):
+    p_name = "p" + str(p) + "_"
+    anim_column_header += [p_name + item for item in part_column_header]
+anim_column_header += ["effect_1", "effect_2", "effect_3", "effect_4", "effect_5", "effect_6", "effect_7",
+                       "effect_8",
+                       "frame_property", "animation_property", "sound_effect"]  # For csv saving and accessing
+frame_property_list = ["sprite_deal_damage", "reset_already_hit", "hold", "play_time_mod_", "effect_blur_",
+                       "effect_fade_", "effect_contrast_", "effect_brightness_", "effect_grey",
+                       "effect_colour_", "exclude_p1", "exclude_p2", "exclude_p3",
+                       "exclude_p4"]  # starting property list
+
+anim_property_list = ["interuptrevert", "norestart"] + frame_property_list
+
+"""Property explanation:
+sprite_deal_damage: Indicate frame deal damage, will also require moveset data for check in game 
+hold: Frame or entire animation will be played until release from holding
+reset_already_hit: Indicate reset already hit enemy list check on this frame in game
+play_time_mod_: Value of play time modification, higher mean longer play time
+effect_blur_: Put blur effect on entire frame based on the input value
+effect_contrast_: Put colour contrast effect on entire frame based on the input value
+effect_brightness_: Change brightness of entire frame based on the input value
+effect_fade_: Put fade effect on entire frame based on the input value
+effect_grey: Put greyscale effect on entire frame
+effect_colour_: Colourise entire frame based on the input value
+exclude_p*: Exclude body parts of p* from export and compile
+"""
+
+
+animation_character = "leader_vraesier"
+
+char_list = []
+for x in Path(join(current_dir, "data", "animation", "sprite", "character")).iterdir():  # grab char with sprite
+    if normpath(x).split(os.sep)[-1] != "weapon":  # exclude weapon as char
+        char_list.append(normpath(x).split(os.sep)[-1])
+
+body_sprite_pool = {}
+effect_sprite_pool = {}
+animation_pool_data, part_name_header = read_anim_data(animation_dir, anim_column_header)
+
+exist_body_sprite, exist_effect_sprite = prepare_sprite_pool(animation_dir, char_list)
+
+try:
+    animation_name = tuple(animation_pool_data[animation_character].keys())[0]
+except:
+    animation_name = None
+
+with open(join(data_dir, "character", "character.csv"),
+          encoding="utf-8", mode="r") as edit_file:
+    rd = tuple(csv.reader(edit_file, quoting=csv.QUOTE_ALL))
+    for row_index, row in enumerate(rd[1:]):
+        if row[0] not in char_list:
+            char_list.append(row[0])
 
 # start animation maker
 clock = pygame.time.Clock()
@@ -2573,20 +2510,20 @@ while True:
                                 model.part_selected[-1]]
                             try:
                                 if "special" in current_part:
-                                    part_list = list(
-                                        body_sprite_pool[character_part_button.text]["special"].keys())
+                                    part_list = tuple(
+                                        exist_body_sprite[character_part_button.text]["special"].keys())
                                 elif "effect" in current_part:
-                                    part_list = list(
-                                        effect_sprite_pool[character_part_button.text].keys())
+                                    part_list = tuple(
+                                        exist_effect_sprite[character_part_button.text])
                                 elif "weapon" in current_part:
-                                    part_list = list(
-                                        body_sprite_pool[character_part_button.text]["weapon"].keys())
+                                    part_list = tuple(
+                                        exist_body_sprite[character_part_button.text]["weapon"].keys())
                                 elif any(ext in current_part for ext in p_list):
                                     selected_part = current_part[3:]
                                     if selected_part[0:2] == "r_" or selected_part[0:2] == "l_":
                                         selected_part = selected_part[2:]
-                                    part_list = list(
-                                        body_sprite_pool[character_part_button.text][selected_part].keys())
+                                    part_list = tuple(
+                                        exist_body_sprite[character_part_button.text][selected_part].keys())
 
                             except KeyError:  # part not exist
                                 print("not exist", current_part)
@@ -2619,9 +2556,9 @@ while True:
                         if model.part_selected:
                             current_part = tuple(model.mask_part_list.keys())[model.part_selected[-1]]
                             if "effect" in current_part:
-                                part_list = list(effect_sprite_pool)
+                                part_list = tuple(exist_effect_sprite)
                             else:
-                                part_list = list(body_sprite_pool.keys())
+                                part_list = tuple(exist_body_sprite.keys())
                             popup_list_open(popup_list_box, popup_namegroup, ui_updater, ui_drawer, "character_select",
                                             character_part_button.rect.topleft, part_list, "bottom", screen_scale)
 
@@ -2849,13 +2786,14 @@ while True:
                 anim_save_pool(current_dir, current_pool[animation_character], animation_character, anim_column_header)
 
             elif text_input_popup[1] == "compile_animation":
-                compile.compile_data(animation_dir, data_dir, animation_pool_data, body_sprite_pool, effect_sprite_pool,
-                                     stat_data.character_list, stat_data.effect_list, stat_data.strategy_list,
-                                     compile_specific=animation_character)
+                compile.compile_data(animation_dir, data_dir, current_data_dir, animation_pool_data, body_sprite_pool, effect_sprite_pool,
+                                     stat_data.character_list, exist_effect_sprite, stat_data.effect_list,
+                                     stat_data.strategy_list, compile_specific=animation_character)
 
             elif text_input_popup[1] == "compile_all_animation":
-                compile.compile_data(animation_dir, data_dir, animation_pool_data, body_sprite_pool, effect_sprite_pool,
-                                     stat_data.character_list, stat_data.effect_list, stat_data.strategy_list)
+                compile.compile_data(animation_dir, data_dir, current_data_dir, animation_pool_data, body_sprite_pool, effect_sprite_pool,
+                                     stat_data.character_list, exist_effect_sprite, stat_data.effect_list,
+                                     stat_data.strategy_list)
 
             elif text_input_popup[1] == "save_first":
                 anim_save_pool(current_dir, current_pool[animation_character], animation_character, anim_column_header)

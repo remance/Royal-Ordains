@@ -1,6 +1,7 @@
 import csv
-import os
 import re
+from os import listdir, sep
+from os.path import join as path_join, split as path_split, normpath
 from pathlib import Path
 
 from PIL import Image
@@ -29,8 +30,8 @@ def load_image(directory, file, screen_scale=(1, 1), subfolder=(), no_alpha=Fals
     if isinstance(new_subfolder, list) or isinstance(new_subfolder, tuple):
         new_subfolder = ""
         for folder in subfolder:
-            new_subfolder = os.path.join(new_subfolder, folder)
-    this_file = os.path.join(directory, new_subfolder, file)
+            new_subfolder = path_join(new_subfolder, folder)
+    this_file = path_join(directory, new_subfolder, file)
     if not no_alpha:
         surface = image.load(this_file).convert_alpha()
     else:
@@ -60,10 +61,10 @@ def load_images(directory, screen_scale=(1, 1), subfolder=(), no_alpha=False,
     images = {}
     dir_path = directory
     for folder in subfolder:
-        dir_path = os.path.join(dir_path, folder)
+        dir_path = path_join(dir_path, folder)
 
     try:
-        load_order_file = [f for f in os.listdir(dir_path) if
+        load_order_file = [f for f in listdir(dir_path) if
                            any(f.endswith(item) for item in accept_image_types)]  # read all image file
         try:  # sort file name if all in number only
             load_order_file.sort(
@@ -85,22 +86,22 @@ def load_images(directory, screen_scale=(1, 1), subfolder=(), no_alpha=False,
         return images
 
 
-def recursive_image_load(save_dict, screen_scale, part_folder, part_sprite_adjust=None):
+def recursive_image_load(save_dict, screen_scale, sub_folder, part_sprite_adjust=None):
     next_level = save_dict
-    sub_directories = [os.path.split(os.sep.join(os.path.normpath(x).split(os.sep)[-1:]))[-1] for x
-                       in part_folder.iterdir() if x.is_dir()]
+    sub_directories = [path_split(sep.join(normpath(x).split(sep)[-1:]))[-1] for x
+                       in sub_folder.iterdir() if x.is_dir()]
     if sub_directories:
         for folder in sub_directories:
             next_level[folder] = {}
-            part_subfolder = Path(os.path.join(part_folder, folder))
+            part_subfolder = Path(path_join(sub_folder, folder))
             recursive_image_load(next_level[folder], screen_scale, part_subfolder,
                                  part_sprite_adjust=part_sprite_adjust)
 
     else:
-        imgs = load_images(part_folder, screen_scale=screen_scale)
+        imgs = load_images(sub_folder, screen_scale=screen_scale)
         if part_sprite_adjust:
-            part_type = os.path.normpath(part_folder).split(os.sep)[-4]
-            part_name = os.path.normpath(part_folder).split(os.sep)[-3]
+            part_type = normpath(sub_folder).split(sep)[-4]
+            part_name = normpath(sub_folder).split(sep)[-3]
 
             for key, value in imgs.items():
                 if part_type in part_sprite_adjust:
@@ -159,9 +160,9 @@ def csv_read(main_dir, file, subfolder=(), output_type="dict", header_key=False,
 
     folder_dir = ""
     for folder in subfolder:
-        folder_dir = os.path.join(folder_dir, folder)
-    folder_dir = os.path.join(folder_dir, file)
-    folder_dir = os.path.join(main_dir, folder_dir)
+        folder_dir = path_join(folder_dir, folder)
+    folder_dir = path_join(folder_dir, file)
+    folder_dir = path_join(main_dir, folder_dir)
     try:
         with open(folder_dir, encoding="utf-8", mode="r") as edit_file:
             rd = csv.reader(edit_file, quoting=csv.QUOTE_ALL)
@@ -210,7 +211,7 @@ def load_sound(main_dir, file):
     :param file: File name
     :return: Pygame Sound
     """
-    file = os.path.join(main_dir, "data", "sound", file)
+    file = path_join(main_dir, "data", "sound", file)
     sound = Sound(file)
     return sound
 

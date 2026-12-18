@@ -213,7 +213,7 @@
 "marsh_barrack_b1_swamp_pod","marsh_settlement_1_shrine","free_build","marsh_settlement_3_grand_temple",,,,,,,,"marsh_lizard_warrior,marsh_lizard_javelin",,,,,,1,,"marsh","barrack",
 "marsh_barrack_b2_lizard_pool","marsh_settlement_1_shrine","marsh_barrack_b1_swamp_pod","marsh_settlement_3_grand_temple",,,,,,,"marsh_lizard_leader_greatspear","marsh_lizard_warrior,marsh_lizard_javelin,marsh_lizard_wasp_pot",,,,,,1,,"marsh","barrack",
 "marsh_barrack_c1_tar_pitch","marsh_settlement_1_shrine","free_build","marsh_settlement_3_grand_temple",,,,,,,,,,,,,,1,,"marsh","barrack",
-"marsh_faith_a1_moon_altar","marsh_settlement_1_shrine","free_build","marsh_settlement_2_temple",,,,,,,"marsh_goblin_leader_scorpion","marsh_goblin_wolf_cav",,,,,,10,,"marsh","faith",
+"marsh_faith_a1_moon_altar","marsh_settlement_1_shrine","free_build","marsh_settlement_2_temple",,,,,,,,"marsh_goblin_wolf_cav",,,,,,10,,"marsh","faith",
 "marsh_faith_b1_blood_altar","marsh_settlement_1_shrine","free_build","marsh_settlement_3_grand_temple",,,,,,,"marsh_goblin_leader_fire_brewer",,,,,,,10,,"marsh","faith",
 "marsh_faith_c1_sun_altar","marsh_settlement_1_shrine","free_build","marsh_settlement_4_fancy_temple",,,,,,,"marsh_hobgoblin_leader_blacksword","marsh_goblin_witchdoctor",,,,,,10,,"marsh","faith",
 "marsh_food_1_floating_farm","marsh_settlement_1_shrine","free_build","marsh_settlement_1_shrine",,,,,,,,,,,,,,1,,"marsh","food",
