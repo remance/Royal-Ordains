@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -58,12 +59,34 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if not specific_number:
             specific_number = character_data["Arrive Per Call"]
         if not is_summon:
-            self.group_character = [{"health": self.health, "group_pos": index * 30, "sub_character": []}
+            self.group_character = [{"health": self.health, "group_pos": index * 30}
                                     for index, unit in enumerate(range(specific_number))]
         else:
-            self.group_character = [{"health": self.health, "group_pos": 0, "sub_character": []}]
+            self.group_character = [{"health": self.health, "group_pos": 0}]
 
         self.animation_load_index = self.battle.animation_load_index["character_animation_effect"][self.char_id]
+
+        self.sub_animation_load_index = {}
+        self.sub_moveset = {}
+        self.sub_moveset_cooldown = {}
+        if character_data["Sub Characters"]:
+            for sub_character in character_data["Sub Characters"]:
+                sub_character_id = sub_character[0]
+                sub_character_data = self.character_list[sub_character_id]
+                self.sub_animation_load_index[sub_character_id] = self.battle.animation_load_index[
+                    "character_animation_effect"][sub_character_id]
+                sub_character_data_moveset = sub_character_data["Move"]
+                for index, move in enumerate(sub_character_data_moveset):
+                    self.sub_moveset[move + str(index)] = sub_character_data_moveset[move]
+
+                # add subchar stat to main character with 20% modifier
+                self.offence += sub_character_data["Offence"]
+                self.defence += sub_character_data["Defence"]
+                self.base_resource += 20  # (100 * 0.2)
+                self.base_resource_regen += 0.2
+
+            self.health = self.base_health
+            self.resource = self.base_resource
 
         self.battle = battle
 
@@ -112,13 +135,13 @@ class AutoUnitGroup(Sprite, BaseCharacter):
 
         self.movesets = character_data["Move"]
         self.die_moveset = character_data["Die Move"]
-        self.ai_range_modifier = 1
+
         self.timer = Battle_Second_In_Round
 
-        self.ai_min_attack_range = character_data["ai_min_attack_range"] * self.ai_range_modifier
-        self.ai_max_attack_range = character_data["ai_max_attack_range"] * self.ai_range_modifier
-        self.max_enemy_range_check = character_data["max_enemy_range_check"] * self.ai_range_modifier
-        self.ai_skirmish_range = character_data["ai_skirmish_range"] * self.ai_range_modifier
+        self.ai_min_attack_range = character_data["ai_min_attack_range"]
+        self.ai_max_attack_range = character_data["ai_max_attack_range"]
+        self.max_enemy_range_check = character_data["max_enemy_range_check"]
+        self.ai_skirmish_range = character_data["ai_skirmish_range"]
         self.min_resource_move = character_data["min_resource_move"]
         self.ai_min_effect_range = character_data["ai_min_effect_range"]
         self.ai_enemy_max_effect_range = character_data["ai_enemy_max_effect_range"]
@@ -134,17 +157,18 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if self.ai_behaviour in auto_ai_retreat_dict:
             self.ai_retreat = MethodType(auto_ai_retreat_dict[self.ai_behaviour], self)
 
-        if self.movesets:
-            if self.is_commander:
-                self.ai_combat = MethodType(auto_ai_combat_dict["leader"], self)
-            elif self.ai_behaviour in auto_ai_combat_dict:
-                self.ai_combat = MethodType(auto_ai_combat_dict[self.ai_behaviour], self)
+        self.ai_combat = MethodType(auto_ai_combat_dict["default"], self)
+        if self.is_commander:
+            self.ai_combat = MethodType(auto_ai_combat_dict["leader"], self)
+        elif self.ai_behaviour in auto_ai_combat_dict:
+            self.ai_combat = MethodType(auto_ai_combat_dict[self.ai_behaviour], self)
 
         if load_current_state:  # assign value from loaded state to variable
             self.health = load_current_state["health"]
             self.resource = load_current_state["resource"]
             self.status_duration = load_current_state["status_duration"]
             self.moveset_cooldown = load_current_state["moveset_cooldown"]
+            self.sub_moveset_cooldown = load_current_state["sub_moveset_cooldown"]
             self.commander_order = load_current_state["commander_order"]
             self.base_pos = Vector2(load_current_state["base_pos"])
             self.active = load_current_state["active"]

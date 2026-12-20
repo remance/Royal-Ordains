@@ -9,3 +9,7 @@ def change_round(self):
     if self.tactical_map_ui in self.outer_ui_updater:
         self.tactical_map_ui.update_timer = Game_Second_In_Round
         self.tactical_map_ui.update(0)
+
+    if self.reserve_army_setup_ui in self.outer_ui_updater:
+        self.grand_character_selector_ui
+        self.reserve_army_setup_ui.reset()

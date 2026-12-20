@@ -128,6 +128,7 @@
 "info_header_max_supply_call_capacity","Max Supply Capacity: "
 "info_header_max_supply_capacity","Max Supply (Call Capacity): "
 "info_header_name","Name: "
+"info_header_offence_defence","Offence/Defence: "
 "info_header_offence","Offence: "
 "info_header_penetrate","Penetrate: "
 "info_header_per_call","Number per Call: "
@@ -410,3 +411,4 @@
 "info_text_yes","Accept"
 "info_text_no","Reject"
 "info_text_hide","Decide Later"
+"info_text_cannot_assemble","No applicable region to assemble from."

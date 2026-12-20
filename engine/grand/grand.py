@@ -30,6 +30,7 @@ from engine.grand.add_diplomacy_history_event import add_diplomacy_history_event
 from engine.grand.add_diplomacy_talk_queue import add_diplomacy_talk_queue
 from engine.grand.apply_cosmic_event import apply_cosmic_event
 from engine.grand.apply_event import apply_event
+from engine.grand.apply_event_choice import apply_event_choice
 from engine.grand.cal_faction_culture import cal_faction_culture
 from engine.grand.cal_faction_income_recruit import cal_faction_income_recruit
 from engine.grand.cal_region_income_recruit import cal_region_income_recruit
@@ -97,6 +98,7 @@ class Grand:
     add_sound_effect_queue = add_sound_effect_queue
     apply_cosmic_event = apply_cosmic_event
     apply_event = apply_event
+    apply_event_choice = apply_event_choice
     back_to_grand_state = back_to_grand_state
     cal_faction_culture = cal_faction_culture
     cal_faction_income_recruit = cal_faction_income_recruit
@@ -249,6 +251,7 @@ class Grand:
         self.character_animation_data = self.sprite_data.character_animation_data
         self.character_portraits = self.sprite_data.character_portraits
         self.culture_coas = self.sprite_data.culture_coas
+        self.event_ui_images = self.sprite_data.event_ui_images
         self.grand_actor_animation_pool = self.sprite_data.grand_actor_animation_pool
         self.effect_animation_pool = self.sprite_data.effect_animation_pool
         self.strategy_icons = self.sprite_data.strategy_icons
@@ -478,8 +481,7 @@ class Grand:
                                        list(self.diplomacy_management_uis) + list(self.army_reserve_setup_uis) +
                                        list(self.court_management_uis) + list(self.region_management_uis) +
                                        list(self.army_management_uis) + list(self.tactical_map_uis) +
-                                       # list(self.tech) +
-                                       [self.cosmic_ui,])
+                                       [self.cosmic_ui, self.grand_event_detail])
 
         self.always_uis = (self.player_interact, self.mini_map, self.map_setting_option_ui,
                            self.mini_cosmic_ui, self.time_setting_ui, self.menu_bar_ui, self.cursor)
@@ -591,6 +593,8 @@ class Grand:
         self.mini_map.change_grand_faction(self.current_campaign_state["region"])
         self.cosmic_ui.reset(self.current_campaign_state["cosmic_time"])
         self.mini_cosmic_ui.reset()
+
+        self.grand_notification_ui.setup()
 
         self.region_object_list = {}
         self.wonder_object_list = {}
@@ -752,7 +756,6 @@ class Grand:
                         self.add_diplomacy_talk_queue("leader_doll_king", "lose")
                     elif event.key == K_F5:
                         self.add_diplomacy_talk_queue("leader_doll_king", "war_you")
-                        self.grand_event_detail.popup("")
                     # elif event.key == K_F6:
                     # self.screen_shake_value = 11111
                     # elif event.key == K_F7:

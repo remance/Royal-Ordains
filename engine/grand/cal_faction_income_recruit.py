@@ -34,7 +34,8 @@ def cal_faction_income_recruit(self: Grand, faction_id: str):
             event_type = "debt_effect"
         elif event_data["ID"] == "famine":
             event_type = "famine_effect"
-        for effect, effect_value in event_data.items():
+
+        for effect, effect_value in event_data["Effect"].items():
             if effect == "happiness":
                 total_happiness += effect_value
                 list_of_happiness_effect[event_type].append((event_data["ID"], effect_value))

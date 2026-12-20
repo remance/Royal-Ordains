@@ -565,16 +565,16 @@ class CombatCharacter(NonCombatCharacter):
 
         self.movesets = deepcopy(character_data["Move"])
         self.die_moveset = character_data["Die Move"]
-        self.ai_range_modifier = 1
+        ai_range_modifier = 1
         if not self.is_leader:
-            self.ai_range_modifier = uniform(0.75, 1)
+            ai_range_modifier = uniform(0.75, 1)
             for moveset in self.movesets.values():
-                moveset["AI Range"] *= self.ai_range_modifier
+                moveset["AI Range"] *= ai_range_modifier
 
-        self.ai_min_attack_range = character_data["ai_min_attack_range"] * self.ai_range_modifier
-        self.ai_max_attack_range = character_data["ai_max_attack_range"] * self.ai_range_modifier
-        self.max_enemy_range_check = character_data["max_enemy_range_check"] * self.ai_range_modifier
-        self.ai_skirmish_range = character_data["ai_skirmish_range"] * self.ai_range_modifier
+        self.ai_min_attack_range = character_data["ai_min_attack_range"] * ai_range_modifier
+        self.ai_max_attack_range = character_data["ai_max_attack_range"] * ai_range_modifier
+        self.max_enemy_range_check = character_data["max_enemy_range_check"] * ai_range_modifier
+        self.ai_skirmish_range = character_data["ai_skirmish_range"] * ai_range_modifier
         self.min_resource_move = character_data["min_resource_move"]
         self.ai_min_effect_range = character_data["ai_min_effect_range"]
         self.ai_enemy_max_effect_range = character_data["ai_enemy_max_effect_range"]

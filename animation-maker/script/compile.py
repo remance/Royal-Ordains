@@ -18,6 +18,7 @@ speech_type_background_colour = {"accept": (120, 120, 200), "war": (200, 120, 12
 
 from script.pool import load_body_sprite_data, load_effect_sprite_data
 
+
 def compile_data(animation_dir, game_data_dir, maker_data_dir, animation_pool, body_sprite_pool, effect_animation_pool,
                  character_list, exist_effect_sprite,
                  effect_list, strategy_list, compile_specific=None):

@@ -291,10 +291,10 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
         card_image = self.card_list[ai_faction][0]
         grand = self.grand
         player_faction = grand.player_faction
-        player_faction_campaign_state = grand.current_campaign_state["faction"][player_faction]
-        ai_faction_campaign_state = grand.current_campaign_state["faction"][ai_faction]
-        player_faction_diplomacy_state = player_faction_campaign_state["diplomacy"]
-        ai_faction_diplomacy_state = ai_faction_campaign_state["diplomacy"]
+        player_faction_state = grand.current_campaign_state["faction"][player_faction]
+        ai_faction_state = grand.current_campaign_state["faction"][ai_faction]
+        player_faction_diplomacy_state = player_faction_state["diplomacy"]
+        ai_faction_diplomacy_state = ai_faction_state["diplomacy"]
 
         new_diplomacy_value = ai_faction_diplomacy_state[player_faction]["value"]
         if new_diplomacy_value > 0:
@@ -312,13 +312,13 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
                 # show ai hand offer alliance to player
                 # use faction main culture
                 diplomacy_status_image.blit(self.grand_ui_images["diplomacy_offer_" +
-                                                                 tuple(ai_faction_campaign_state["culture"].keys())[0]],
+                                                                 tuple(ai_faction_state["culture"].keys())[0]],
                                             self.diplomacy_ai_hand_rect)
 
             if player_faction_diplomacy_state[ai_faction]["offer"]:
                 # show player hand offer alliance to this ai
                 diplomacy_status_image.blit(flip(self.grand_ui_images["diplomacy_offer_" +
-                                                                      tuple(player_faction_campaign_state[
+                                                                      tuple(player_faction_state[
                                                                                 "culture"].keys())
                                                                       [0]], True, False),
                                             self.diplomacy_player_hand_rect)
@@ -1168,32 +1168,40 @@ class ArmyDeployManagement(UIOuterGrand):
                                 max(army.can_assemble.values())) + " " + self.grab_text(
                                 ("ui", "info_text_phases")) + ")", self.header_font)
                         image.blit(text_surface, text_surface.get_rect(topleft=region_name_rect.topright))
-
-                        follower_index = 1
-                        for header in army.army_followers:
-                            for follower in army.army_followers[header]:
-                                if follower and follower[0]:
-                                    image.blit(self.character_portraits[follower[0]]["tiny"]["right"],
-                                               self.portrait_button_rects[follower_index])
-                                    follower_index += 1
-
-                        list_index = 1
-                        for follower, assemble_time in army.can_assemble.items():
-                            self.portrait_button_showing[list_index] = (
-                            army.army_followers[follower[0]][follower[1]][0],
-                            follower[2])
-                            number_text = make_long_text((self.grab_text(str(int(assemble_time / Phase_In_Turn))),
-                                                          self.grand_ui_images["turn"]), self.header_font,
-                                                         with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)))
-                            image.blit(number_text, number_text.get_rect(
-                                midtop=self.portrait_button_rects[list_index].center))
-                            list_index += 1
                     else:
                         text_surface = text_render_with_bg(" (" +
                                                            self.grab_text(("ui",
                                                                            "info_header_assemble_complete_time")) + "0 " + self.grab_text(
                             ("ui", "info_text_phases")) + ")", self.header_font)
                         image.blit(text_surface, text_surface.get_rect(topleft=region_name_rect.topright))
+
+                    follower_index = 1
+                    for header in army.army_followers:
+                        for index, follower in enumerate(army.army_followers[header]):
+                            if follower and follower[0]:
+                                image.blit(self.character_portraits[follower[0]]["tiny"]["right"],
+                                           self.portrait_button_rects[follower_index])
+
+                                found_assemble = False
+                                for assemble_follower, assemble_time in army.can_assemble.items():
+                                    # get assemble number for follower than can be assembled
+                                    if assemble_follower[0] == header and assemble_follower[1] == index:
+                                        self.portrait_button_showing[follower_index] = (
+                                            follower[0], self.grab_text(("region", assemble_follower[2], "Name")))
+                                        found_assemble = True
+                                        number_text = make_long_text((self.grab_text(str(int(assemble_time / Phase_In_Turn))),
+                                                                      self.grand_ui_images["turn"]), self.header_font,
+                                                                     with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)))
+                                        image.blit(number_text, number_text.get_rect(
+                                            midtop=self.portrait_button_rects[follower_index].center))
+                                        break
+                                if not found_assemble:
+                                    self.portrait_button_showing[follower_index] = (
+                                        follower[0], self.grab_text(("ui", "info_text_cannot_assemble")))
+                                    image.blit(self.character_portraits["uncallable"]["tiny"]["right"],
+                                               self.portrait_button_rects[follower_index])
+
+                                follower_index += 1
                     break
 
             image.blit(self.grand_ui_images["deploy_button"], self.button_rects["deploy"])
@@ -1226,6 +1234,7 @@ class ArmyDeployManagement(UIOuterGrand):
                                         self.reset(None)
                                         grand.reserve_army_title.change_text("")
                                         reserve_list_ui.create_cards_surface()
+                                        grand.region_management_ui.change_selected_region(None)
                                     return
                     elif self.event_middle_mouse_press:
                         if type(button_key) is int:
@@ -1244,7 +1253,7 @@ class ArmyDeployManagement(UIOuterGrand):
                                 text_popup.popup(cursor.rect,
                                                  (grab_text(("character", character_deploy_info[0], "Name")),
                                                   grab_text(("ui", "info_header_recruit_from")) +
-                                                  grab_text(("region", character_deploy_info[1], "Name"))),
+                                                  character_deploy_info[1]),
                                                  width_text_wrapper=self.max_description_box_width)
                                 self.add_to_outer_ui_updater(text_popup)
                     return
@@ -1856,7 +1865,7 @@ class ArmySetup(PresetArmySetupUI, UIOuterGrand):
                                             if follower[0] == character_type and follower[1] == index:
                                                 character_text += [self.grab_text(
                                                     ("ui", "info_header_assemble_complete_time")) +
-                                                 str(assemble_time) + self.grab_text(("ui", "info_text_phases")), ""]
+                                                 str(assemble_time) + " " + self.grab_text(("ui", "info_text_phases")), ""]
                                                 break
 
                                     character_data = self.character_list[character[0]]
@@ -2113,6 +2122,10 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
         self.current_hover_index = None
         self.current_tab: Literal[None, "eventlog", "decision"] = None
 
+    def setup(self):
+        self.current_tab = None
+        self.change_tab("eventlog")
+
     def change_tab(self, new_tab: Literal["eventlog", "decision"]):
         if self.current_tab != new_tab:
             self.current_hover_index = None
@@ -2120,7 +2133,7 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
             self.current_row = 0
             event_list = self.grand.current_campaign_state[self.current_tab]
             if event_list:
-                self.current_row = 0
+                self.current_row = len(event_list) - len(self.card_rects)
             self.create_cards_surface()
             self.draw_card_list_to_ui()
 
@@ -2250,30 +2263,35 @@ class GrandEventDetail(UIOuterBattle, UIOuterGrand):
         self._layer = 5
         UIOuterBattle.__init__(self, player_cursor_interact=True)
         UIOuterGrand.__init__(self, player_cursor_interact=True)
+        self.header_font = self.game.drama_font
+        self.font = self.game.large_generic_ui_font
+        self.event_ui_images = self.grand.event_ui_images
         self.grand_actor_animation_pool = self.grand.grand_actor_animation_pool
         self.ui_update_func = MethodType(UIOuterGrand.update, self)
 
-        self.decision_image = Surface((1800 * self.screen_scale_width, 1500 * self.screen_scale_height))
+        self.decision_image = Surface((2000 * self.screen_scale_width, 1800 * self.screen_scale_height))
         self.event_image = self.decision_image.copy()
         self.decision_image.fill((255, 255, 255))
+        self.event_image.fill((255, 180, 255))
 
         image_width, image_height = self.decision_image.get_size()
-        self.event_actor_image_offset_x = image_width / 2
-        self.event_actor_image_offset_y = image_height / 2
+        self.image_center_x = image_width / 2
+        self.image_center_y = image_height / 2
+        self.event_image_center_y_pos = image_height * 0.6
 
-        self.event_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.2, image_height * 0.8)),
-                                   "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.8, image_height * 0.8))}
+        self.nodecision_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.5, image_height * 0.9)),
+                                        "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.9, image_height * 0.1))}
 
-        self.decision_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.2, image_height * 0.8)),
-                                      "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.5, image_height * 0.8)),
-                                      "no": self.grand_ui_images["no"].get_rect(center=(image_width * 0.8, image_height * 0.8))}
+        self.decision_button_rects = {"yes": self.grand_ui_images["yes"].get_rect(center=(image_width * 0.3, image_height * 0.9)),
+                                      "no": self.grand_ui_images["no"].get_rect(center=(image_width * 0.7, image_height * 0.9)),
+                                      "hide": self.grand_ui_images["hide"].get_rect(center=(image_width * 0.9, image_height * 0.1))}
 
-        for button, rect in self.event_button_rects.items():
+        for button, rect in self.nodecision_button_rects.items():
             self.event_image.blit(self.grand_ui_images[button], rect)
 
         for button, rect in self.decision_button_rects.items():
             self.decision_image.blit(self.grand_ui_images[button], rect)
-        self.popup_type = "event"
+        self.popup_type = "nodecision"
         self.image = self.decision_image
         self.rect = self.image.get_rect(center=self.screen_center)
         self.event_frame_rect = None
@@ -2282,34 +2300,60 @@ class GrandEventDetail(UIOuterBattle, UIOuterGrand):
         self.button_funcs = {"yes": self.yes_button_func, "no": self.no_button_func, "hide": self.hide_button_func}
 
     def popup(self, event_data):
-        self.showing_event = event_data
+        if self.showing_event != event_data:
+            self.showing_event = event_data
+            event_id = event_data[4]
 
-        event_stat = self.grand.campaign_event_list[event_data[4]]
-        if event_stat["Choice"]:
-            self.image = self.decision_image.copy()
-            self.popup_type = "choice"
-        else:
-            self.image = self.event_image.copy()
-            self.popup_type = "event"
+            event_stat = self.grand.campaign_event_list[event_id]
+            if event_stat["Choice"]:
+                self.image = self.decision_image.copy()
+                self.popup_type = "decision"
+            else:
+                self.image = self.event_image.copy()
+                self.popup_type = "nodecision"
 
-        if event_stat["Event Actor"]:
-            for actor_data in event_stat["Event Actor"]:
-                print(self.grand_actor_animation_pool)
-                actor_surface = self.grand_actor_animation_pool[actor_data[0]][actor_data[1]][0][actor_data[4]]["sprite"]
-                self.image.blit(actor_surface, actor_surface.get_rect(center=(
-                    actor_data[2] + self.event_actor_image_offset_x,
-                    actor_data[3] + self.event_actor_image_offset_y)))
+            screen_scale_width = self.screen_scale_width
+            screen_scale_height = self.screen_scale_height
+
+            scene_image = Surface((1600 * screen_scale_width, 700 * screen_scale_height), SRCALPHA)
+            event_scene_offset_x, event_scene_offset_y = scene_image.get_width() * 0.5, scene_image.get_height()
+
+            if event_stat["Event Scene"]:
+                event_scene = self.event_ui_images[event_stat["Event Scene"]]
+                scene_image.blit(event_scene, event_scene.get_rect(topleft=(0, 0)))
+
+            if event_stat["Event Actor"]:
+                for actor_data in event_stat["Event Actor"]:
+                    actor_surface = self.grand_actor_animation_pool[actor_data[0]][actor_data[1]][0][actor_data[4]]["sprite"]
+                    scene_image.blit(actor_surface, actor_surface.get_rect(midbottom=(
+                        (actor_data[2] * screen_scale_width) + event_scene_offset_x,
+                        (actor_data[3] * screen_scale_height) + event_scene_offset_y)))
+
+            self.image.blit(scene_image, scene_image.get_rect(midbottom=(
+                self.image_center_x, self.event_image_center_y_pos)))
+
+            header_text = text_render_with_bg(self.grab_text(("event", event_id, "Header")), self.header_font)
+            self.image.blit(header_text, header_text.get_rect(center=(self.image_center_x, self.image.get_height() * 0.1)))
+
+            event_text = make_long_text(self.grab_text(("event", event_id, "Text")), self.font,
+                                        specific_width=1600 * screen_scale_width)
+            self.image.blit(event_text, event_text.get_rect(center=(self.image_center_x, self.image.get_height() * 0.7)))
 
         self.battle.add_to_outer_ui_updater(self)
         self.grand.add_to_outer_ui_updater(self)
 
     def yes_button_func(self):
         self.hide_button_func()
-        # self.grand.current_campaign_state["decision"][]
+        grand = self.grand
+        if self.popup_type == "decision":
+            grand.apply_event_choice(self.showing_event[4], grand.player_faction, 0)
+        grand.grand_notification_ui.modify_notification_list(self.showing_event, "remove", "decision")
 
     def no_button_func(self):
         self.hide_button_func()
-        # self.grand.current_campaign_state["decision"][]
+        grand = self.grand
+        grand.apply_event_choice(self.showing_event[4], grand.player_faction, 1)
+        grand.grand_notification_ui.modify_notification_list(self.showing_event, "remove", "decision")
 
     def hide_button_func(self):
         self.battle.remove_from_outer_ui_updater(self)
@@ -2321,8 +2365,8 @@ class GrandEventDetail(UIOuterBattle, UIOuterGrand):
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
                 (cursor.pos[1] - self.rect.topleft[1]))
-            if self.popup_type == "event":
-                button_rects = self.event_button_rects
+            if self.popup_type == "nodecision":
+                button_rects = self.nodecision_button_rects
             else:
                 button_rects = self.decision_button_rects
             for button, rect in button_rects.items():
@@ -2334,6 +2378,8 @@ class GrandEventDetail(UIOuterBattle, UIOuterGrand):
                         self.battle.add_to_outer_ui_updater(self.text_popup)
                         self.grand.add_to_outer_ui_updater(self.text_popup)
                     break
+        elif self.cursor.event:
+            self.hide_button_func()
 
 
 class TechManagement(UIOuterGrand):

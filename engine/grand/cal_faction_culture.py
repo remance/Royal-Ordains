@@ -18,17 +18,16 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
-from math import ceil
 from engine.constants import Culture_Default_New
 
 
 def cal_faction_culture(self: Grand, faction_id: str):
     """Calculate each culture influence in the faction based on weight and integration percentage level"""
     culture_weight = {}
-    faction_campaign_state = self.current_campaign_state["faction"][faction_id]
-    faction_culture_campaign_state = faction_campaign_state["culture"]
+    campaign_faction_state = self.current_campaign_state["faction"][faction_id]
+    faction_culture_state = campaign_faction_state["culture"]
     region_campaign_state = self.current_campaign_state["region"]
-    for region in faction_campaign_state["region"]:
+    for region in campaign_faction_state["region"]:
         region_culture_campaign_state = region_campaign_state[region]["culture"]
         region_culture_campaign_state.clear()
         for building_state in region_campaign_state[region]["building"]:
@@ -37,9 +36,9 @@ def cal_faction_culture(self: Grand, faction_id: str):
                 building_id = building_state[0]
                 culture = self.building_list[building_id]["Culture"]
                 if culture != "all":  # building belong to a specific culture
-                    if culture not in faction_culture_campaign_state:
+                    if culture not in faction_culture_state:
                         # new culture, add to faction culture list with default policy
-                        faction_culture_campaign_state[culture] = {
+                        faction_culture_state[culture] = {
                             "policy": Culture_Default_New, "influence": 0, "weight": 0, "integration": 0, "penalty": 0}
 
                     if culture not in culture_weight:
@@ -47,7 +46,7 @@ def cal_faction_culture(self: Grand, faction_id: str):
                     if culture not in region_culture_campaign_state:
                         region_culture_campaign_state[culture] = 0
 
-                    culture_integration = faction_culture_campaign_state[culture]["integration"]
+                    culture_integration = faction_culture_state[culture]["integration"]
                     if culture_integration > 0:
                         building_culture = int(self.building_list[building_id]["Influence"] * culture_integration)
                         culture_weight[culture] += building_culture
@@ -58,9 +57,9 @@ def cal_faction_culture(self: Grand, faction_id: str):
 
     # if any([key for key in culture_weight not in self.current_campaign_state[faction]["culture"]]):
     # culture is removed from faction because it no longer exist in the game
-    faction_campaign_state["total_culture_weight"] = total_diversity_weight
+    campaign_faction_state["total_culture_weight"] = total_diversity_weight
 
-    for culture, culture_value in faction_culture_campaign_state.items():
+    for culture, culture_value in faction_culture_state.items():
 
         culture_value["weight"] = 0
         if culture in culture_weight and culture_weight[culture] > 0:

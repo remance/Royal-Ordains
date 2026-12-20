@@ -40,6 +40,7 @@ class DataSprite(GameData):
         self.character_portraits = {}
         self.strategy_icons = {}
         self.grand_ui_images = {}
+        self.event_ui_images = {}
         self.effect_animation_pool = {}
         self.animation_load_index = {}
 
@@ -95,6 +96,8 @@ class DataSprite(GameData):
                                                 subfolder=("ui", "battle_ui"))
             self.cosmos_ui_images = load_images(self.data_dir, screen_scale=self.screen_scale,
                                                 subfolder=("ui", "cosmos_ui"))
+            self.event_ui_images = load_images(self.data_dir, screen_scale=self.screen_scale,
+                                                subfolder=("ui", "event_ui"))
             self.weather_icon_images = load_images(self.data_dir, screen_scale=self.screen_scale,
                                                    subfolder=("ui", "weather_ui"))
             self.option_menu_images = load_images(self.data_dir, screen_scale=self.screen_scale,

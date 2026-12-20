@@ -30,7 +30,7 @@ class GrandObject(Sprite):
         self.building_state = active_state
         self.image = self.building_portraits[self.sprite_id]["building_ui"]
         self.change_state(self.building_state)
-        self.max_description_box_width = int(1000 * self.grand.screen_scale_width)
+        self.max_description_box_width = int(1400 * self.grand.screen_scale_width)
         self.rect = self.image.get_rect(center=self.pos)
 
     def update(self, true_dt, dt):

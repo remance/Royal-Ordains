@@ -25,7 +25,7 @@ class UIOuterGrand(UIMenu):
         self.text_popup = self.grand.text_popup
         self.add_to_outer_ui_updater = self.grand.add_to_outer_ui_updater
         self.remove_from_outer_ui_updater = self.grand.remove_from_outer_ui_updater
-        self.max_description_box_width = int(1000 * self.screen_scale_width)
+        self.max_description_box_width = int(1400 * self.screen_scale_width)
 
 
 class OuterGrandUIScroll(UIScroll):
@@ -191,7 +191,7 @@ class FactionTopBar(UIOuterGrand):
         self._layer = 5
         UIOuterGrand.__init__(self)
 
-        self.max_description_box_width = int(1500 * self.screen_scale_width)
+        self.max_description_box_width = int(1400 * self.screen_scale_width)
         self.image = Surface((2400 * self.screen_scale_width, 80 * self.screen_scale_height))
         self.image.fill((80, 200, 255))
         self.image.blit(self.grand_ui_images["gold"], (50 * self.screen_scale_width,

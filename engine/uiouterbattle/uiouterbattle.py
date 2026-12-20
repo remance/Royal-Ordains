@@ -28,7 +28,7 @@ class UIOuterBattle(UIBattle):
         Parent class for all battle menu user interface that exist outside of battle camera
         """
         UIBattle.__init__(self, player_cursor_interact=player_cursor_interact, has_containers=has_containers)
-        self.max_description_box_width = int(1000 * self.screen_scale_width)
+        self.max_description_box_width = int(1400 * self.screen_scale_width)
 
 
 class ButtonUI(UIOuterBattle):

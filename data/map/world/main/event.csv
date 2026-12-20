@@ -1,5 +1,8 @@
 "ID","Faction","One Time Event","Condition","Icon","Event Scene","Event Actor","Choice","Effect","Duration"
-"all_story_1","all","TRUE","turn:2","event_good",,"(leader_amgarn;EVENT_Join;0;0;right)",,"happiness:100",2
-"all_story_2","masendor","TRUE","turn:5","event_good",,,"(leader_unlock;leader_vurus),(leader_free;leader_vurus)",,
-"all_story_3","all","TRUE","turn:7","event_good",,,,,
+"all_story_1","all","TRUE","turn:2","event_good","story_1","(leader_amgarn;EVENT_Join;0;0;right)",,"happiness:100",2
+"all_story_2","masendor","TRUE","turn:2","event_good","story_2","(leader_doll_king;EVENT_Hmm;-500;0;right),(leader_kak;EVENT_Join;300;0;right)","(leader_unlock;leader_vurus),(leader_free;leader_vurus)",,3
+"all_story_3","all","TRUE","turn:7","event_good",,,"(trigger_event;all_story_2_yes),(trigger_event;all_story_2_no)",,3
 "all_story_4","all","TRUE","turn:9","event_good",,,,,
+,,,,,,,,,
+"all_story_2_yes",,"TRUE","other_event","event_good","story_2",,,"gold:10000",1
+"all_story_2_no",,"TRUE","other_event","event_bad","story_2",,,"supply:10000",1

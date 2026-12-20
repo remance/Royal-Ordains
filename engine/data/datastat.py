@@ -158,6 +158,7 @@ class DataStat(GameData):
                                                     dict_column=dict_column2)
 
                             move_data = {header2[index]: stuff for index, stuff in enumerate(row2)}
+                            move_data["Owner"] = character_id
                             if "self" in move_data["AI Condition"] and "die" in move_data["AI Condition"]["self"]:
                                 # add moveset that automatically got used when character die for in battle check
                                 item_row["Die Move"] = move_data
@@ -172,30 +173,33 @@ class DataStat(GameData):
 
                         item_row["Move"] = moveset_dict
 
-                        # Find max and min range for AI
-                        for move in moveset_dict.values():
-                            if "no_ai_range_check_setup" not in move["Property"] and move["AI Range"]:
-                                # skip moveset with no AI Range value
-                                if item_row["ai_min_attack_range"] > move["AI Range"]:
-                                    item_row["ai_min_attack_range"] = move["AI Range"]
-                                if item_row["ai_max_attack_range"] < move["AI Range"]:
-                                    item_row["ai_max_attack_range"] = move["AI Range"]
-                            if item_row["ai_min_effect_range"] > move["Range"] and (
-                                    move["Status"] or move["Enemy Status"]):
-                                item_row["ai_min_effect_range"] = move["Range"]
-                            if item_row["ai_ally_max_effect_range"] < move["Range"] and move["Status"]:
-                                item_row["ai_ally_max_effect_range"] = move["Range"]
-                            if item_row["ai_enemy_max_effect_range"] < move["Range"] and move["Enemy Status"]:
-                                item_row["ai_enemy_max_effect_range"] = move["Range"]
-                            if item_row["min_resource_move"] > move["Resource Cost"]:
-                                item_row["min_resource_move"] = move["Resource Cost"]
-                        item_row["max_enemy_range_check"] = item_row["ai_enemy_max_effect_range"]
-                        if item_row["ai_max_attack_range"] > item_row["max_enemy_range_check"]:
-                            item_row["max_enemy_range_check"] = item_row["ai_max_attack_range"]
-
-                        item_row["ai_skirmish_range"] = item_row["ai_min_attack_range"] * 0.75
                     item_row["Summon List"] = tuple(summon_list)
                     edit_file2.close()
+
+            # Find max and min AI range for each character
+            for character, item_row in self.character_list.items():
+                for moveset_dict in [item_row["Move"]] + [self.character_list[sub_character[0]]["Move"] for sub_character in item_row["Sub Characters"]]:
+                    for move in moveset_dict.values():
+                        if "no_ai_range_check_setup" not in move["Property"] and move["AI Range"]:
+                            # skip moveset with no AI Range value
+                            if item_row["ai_min_attack_range"] > move["AI Range"]:
+                                item_row["ai_min_attack_range"] = move["AI Range"]
+                            if item_row["ai_max_attack_range"] < move["AI Range"]:
+                                item_row["ai_max_attack_range"] = move["AI Range"]
+                        if item_row["ai_min_effect_range"] > move["Range"] and (
+                                move["Status"] or move["Enemy Status"]):
+                            item_row["ai_min_effect_range"] = move["Range"]
+                        if item_row["ai_ally_max_effect_range"] < move["Range"] and move["Status"]:
+                            item_row["ai_ally_max_effect_range"] = move["Range"]
+                        if item_row["ai_enemy_max_effect_range"] < move["Range"] and move["Enemy Status"]:
+                            item_row["ai_enemy_max_effect_range"] = move["Range"]
+                        if item_row["min_resource_move"] > move["Resource Cost"]:
+                            item_row["min_resource_move"] = move["Resource Cost"]
+                    item_row["max_enemy_range_check"] = item_row["ai_enemy_max_effect_range"]
+                    if item_row["ai_max_attack_range"] > item_row["max_enemy_range_check"]:
+                        item_row["max_enemy_range_check"] = item_row["ai_max_attack_range"]
+
+                    item_row["ai_skirmish_range"] = item_row["ai_min_attack_range"] * 0.75
         edit_file.close()
 
         self.custom_character_setup = {}

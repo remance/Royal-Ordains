@@ -36,25 +36,15 @@ def leader_upgrade(self, result, faction_id):
 
 def trigger_event(self, result, faction_id):
     """trigger another event"""
-    campaign_faction_state = self.current_campaign_state["faction"][faction_id]
-    self.apply_event_choice()
+    self.apply_event(result, self.campaign_event_list[result], faction_id)
 
 
 apply_choice_func = {"leader_unlock": leader_unlock, "leader_free": leader_free, "leader_upgrade": leader_upgrade,
                      "trigger_event": trigger_event}
 
 
-def apply_event_choice(self: Grand, event_data: dict, faction_id: str, pick_choice: Literal[0, 1]):
-    campaign_faction_state = self.current_campaign_state["faction"][faction_id]
+def apply_event_choice(self: Grand, event_id: str, faction_id: str, pick_choice: Literal[0, 1]):
+    event_data = self.campaign_event_list[event_id]
 
     choice, result = event_data["Choice"][pick_choice]
-    apply_choice_func[choice](self, result)
-    # break
-
-    if event_data["Effect"]:
-        campaign_faction_state["event"] = [event_data, event_data["Duration"]]
-    campaign_faction_state["past_event"][event_data["ID"]] = pick_choice
-
-
-
-
+    apply_choice_func[choice](self, result, faction_id)

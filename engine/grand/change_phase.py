@@ -121,8 +121,9 @@ def change_phase(self: Grand, phase_change: bool = True):
                         region == self.region_management_ui.player_selected_region):
                     self.region_management_ui.change_selected_region(region)
 
+            self.cal_region_income_recruit(faction, region)
+
             if region_state_change:
-                self.cal_region_income_recruit(faction, region)
                 if faction == self.player_faction:
                     settlement_object = self.settlement_object_list[region]
                     for index, building_state in building_state_change:
@@ -135,10 +136,6 @@ def change_phase(self: Grand, phase_change: bool = True):
                             region == self.building_management_ui.player_selected_region):
                         self.building_management_ui.change_selected_building(
                             self.building_management_ui.selected_building_index)
-
-            # if faction == self.player_faction and self.player_grand_character_selector in self.outer_ui_updater:
-            #     self.player_grand_character_selector
-            #     self.player_grand_preset_army_setup
 
             self.cal_faction_income_recruit(faction)
 

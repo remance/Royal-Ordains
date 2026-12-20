@@ -662,9 +662,8 @@ class CharacterSelector(UIMenu):
     def grab_character_stat_text(self, character_id, character_data, race_data, culture_state=None,
                                  include_recruit_building=False):
         grab_text = self.grab_text
-        class_text = [grab_text(("ui", "info_header_race_type")) +
-                      grab_text(("ui", "race_type_" + character_data["Race Type"])),
-                      grab_text(("ui", "info_header_class")) +
+        class_text = [grab_text(("ui", "info_header_class")) +
+                      grab_text(("ui", "race_type_" + character_data["Race Type"])) + " " +
                       grab_text(("ui", "grade_" + character_data["Grade"])) + " " +
                       grab_text(("ui", "behaviour_" + character_data["AI Behaviour"])) + " " +
                       grab_text(("ui", "class_" + character_data["Class"]))]
@@ -711,11 +710,10 @@ class CharacterSelector(UIMenu):
             character_text.append((grab_text(("ui", "info_header_cost")) + add_comma_number(
                 character_data["Cost"]), self.grand_ui_images["gold"]))
 
-        character_text += [grab_text(("ui", "info_header_health")) + add_comma_number(
-                         character_data["Health"]),
-                     grab_text(("ui", "info_header_offence")) + str(character_data["Offence"]),
-                     grab_text(("ui", "info_header_defence")) + str(character_data["Defence"]),
-                     grab_text(("ui", "info_header_speed")) + str(character_data["Speed"])]
+        character_text += [grab_text(("ui", "info_header_health")) + add_comma_number(character_data["Health"]),
+                           grab_text(("ui", "info_header_offence_defence")) + str(character_data["Offence"]) +
+                           "/" + str(character_data["Defence"]),
+                           grab_text(("ui", "info_header_speed")) + str(character_data["Speed"])]
 
         if character_data["Leadership"]:
             character_text.append((grab_text(("ui", "info_header_leadership")) + str(
@@ -829,7 +827,7 @@ class CharacterSelector(UIMenu):
                                                                       race_data)
 
                             game.text_popup.popup(self.cursor.rect, char_stat,
-                                                  width_text_wrapper=int(1000 * self.screen_scale_width),
+                                                  width_text_wrapper=int(1200 * self.screen_scale_width),
                                                   pinnable=True)
                             self.add_to_ui_updater(game.text_popup)
                     return
