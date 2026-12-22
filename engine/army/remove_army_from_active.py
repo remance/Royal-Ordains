@@ -1,4 +1,4 @@
-def remove_army_from_active(self, destroyed=False):
+def remove_army_from_active(self, destroyed: bool =False):
     """remove army and put it in reserved instead"""
 
     grand = self.grand

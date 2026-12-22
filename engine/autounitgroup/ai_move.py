@@ -163,7 +163,7 @@ def auto_flank_ai(self: AutoUnitGroup):
         auto_random_walk(self)
 
 
-def auto_commander_common_ai(self: AutoUnitGroup, attack_range: (int, float)):
+def auto_commander_common_ai(self: AutoUnitGroup, attack_range: int | float):
     if not self.nearest_enemy or self.nearest_enemy_distance > attack_range:
         # keep moving to attack target point, stop moving if there are enemy to attack
         self.move_to_target_order()

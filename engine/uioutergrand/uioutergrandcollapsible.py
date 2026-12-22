@@ -1454,10 +1454,13 @@ class RegionManagement(UIOuterGrand):
 
         self.selected_building_index = building_index
 
-    def popup_building_info(self, building, building_state=()):
+    def popup_building_info(self, building, building_state=(), can_build=True):
         building_stat = self.building_list[building]
         grab_text = self.grab_text
         building_info_text = [grab_text(("building", building, "Name")), "", ]
+
+        if not can_build:
+            building_info_text.append((grab_text(("ui", "info_text_cannot_build"))))
 
         if building_state:
             add_empty_line_at_the_end = False
@@ -1785,6 +1788,10 @@ class BuildingManagement(UIOuterGrand):
                             elif self.event_middle_mouse_press:
                                 grand.pin_text_popup()
                             else:
+                                if building not in self.all_available_building_upgrade:
+                                    self.popup_building_info(building, can_build=False)
+                                else:
+                                    self.popup_building_info(building)
                                 grand.region_management_ui.popup_building_info(building)
                             return
                     return
@@ -1912,8 +1919,15 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
         TacticalMap.__init__(self, tactic_alert_image)
         self.strategy_icons = self.grand.strategy_icons
         self.player_interact = False
-        self.battle = None
+        self.auto_battle = None
         self.rect = self.image.get_rect(midtop=(self.screen_width / 2, self.screen_height * 0.15))
+
+    def setup(self):
+        self.commander_health_state = {1: None, 2: None}
+        self.commander_icon = {1: None, 2: None}
+        self.strategy_status = []
+        self.player_team = self.auto_battle.player_team
+        self.map_scale_width = self.auto_battle.base_stage_end / self.image_width
 
     def update(self, dt):
         grand = self.grand
@@ -1926,7 +1940,7 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
         self.strategy_status.append([strategy_base_posx / self.map_scale_width, strategy, 3])
 
     def draw_battle(self):
-        battle = self.battle
+        auto_battle = self.auto_battle
         image = self.image
         image.fill(self.background_colour)
         commander_icon = self.commander_icon
@@ -1934,7 +1948,7 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
         map_scale_width = self.map_scale_width
 
         # draw commander
-        team_commander = battle.team_commander
+        team_commander = auto_battle.team_commander
         for team, character in team_commander.items():
             if character:
                 # still show player character when invisible on map
@@ -1955,7 +1969,7 @@ class GrandTacticalMap(TacticalMap, UIOuterGrand):
         # Draw character dots
         air_icon_pos_y = self.air_icon_pos_y
         ground_icon_pos_y = self.ground_icon_pos_y
-        for team, character_team in self.battle.all_team_ally.items():
+        for team, character_team in self.auto_battle.all_team_ally.items():
             dot_image = self.troop_dot_images[team]
             for unit in character_team:
                 for character in unit.group_character:
@@ -1991,7 +2005,7 @@ class BattleDetail(UIOuterGrand):
         self.font = self.game.large_generic_ui_font
         self.base_image = Surface((self.grand.tactical_map_ui.image.get_width(), 300 * self.screen_scale_height))
         self.base_image.fill(self.background_colour)
-        self.battle = None
+        self.auto_battle = None
         self.rect = self.base_image.get_rect(midtop=pos)
         self.battle_detail = ()
         self.button_rects = {"manual": self.grand_ui_images["battle_manual"].get_rect(bottomright=(self.base_image.get_width() * 0.45, self.base_image.get_height())),
@@ -2002,7 +2016,7 @@ class BattleDetail(UIOuterGrand):
 
     def reset_detail(self):
         grand = self.grand
-        battle_state = self.battle.battle_state
+        battle_state = self.auto_battle.battle_state
         team_1_state = battle_state["team"][1]
         team_2_state = battle_state["team"][2]
         banner_info_value_list = grand.dots_army_info_banners[battle_state["base_pos"]].previous_state_value_list
@@ -2071,7 +2085,7 @@ class BattleDetail(UIOuterGrand):
     def update(self, dt):
         grand = self.grand
         cursor = self.cursor
-        battle = self.battle
+        auto_battle = self.auto_battle
         if UIOuterGrand.update(self, dt):
             if self.event_press:
                 inside_mouse_pos = Vector2(
@@ -2080,13 +2094,13 @@ class BattleDetail(UIOuterGrand):
                 for key, rect in self.button_rects.items():
                     if rect.collidepoint(inside_mouse_pos):
                         if key == "manual":
-                            player_team = battle.player_team
-                            if battle.team_commander[player_team] and battle.team_commander[player_team].alive:
-                                pass
+                            player_team = auto_battle.player_team
+                            if auto_battle.team_commander[player_team] and auto_battle.team_commander[player_team].alive:
+                                grand.enter_manual_battle(auto_battle)
                         elif key == "retreat":
-                            player_team = battle.player_team
-                            if battle.team_commander[player_team] and battle.team_commander[player_team].alive:
-                                grand.activate_input_popup(("confirm_input", "retreat", battle),
+                            player_team = auto_battle.player_team
+                            if auto_battle.team_commander[player_team] and auto_battle.team_commander[player_team].alive:
+                                grand.activate_input_popup(("confirm_input", "retreat", auto_battle),
                                                            self.grab_text(
                                                                ("ui", "warn_input_retreat")),
                                                            grand.confirm_popup_uis)
@@ -2125,6 +2139,9 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
     def setup(self):
         self.current_tab = None
         self.change_tab("eventlog")
+        if self not in self.grand.outer_ui_updater:
+            # revert back to none so when player click tab it reset properly
+            self.current_tab = None
 
     def change_tab(self, new_tab: Literal["eventlog", "decision"]):
         if self.current_tab != new_tab:

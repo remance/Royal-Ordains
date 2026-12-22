@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 from engine.constants import Leadership_Add_Modifier
 
 
-def add_active_leader(self: (AutoBattle, Battle), army: Army, team_state: dict):
+def add_active_leader(self: AutoBattle | Battle, army: Army, team_state: dict):
     strategy_change = False
     character_list = self.character_list
     if team_state["active_leader"] < 4:

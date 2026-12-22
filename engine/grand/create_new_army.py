@@ -9,7 +9,7 @@ from engine.army.army import Army
 from engine.grandarmyactor.grandarmyactor import GrandArmyActor
 
 
-def create_new_army(self: Grand, faction_state: dict, army_data: dict, index: (str, int) = "new",
+def create_new_army(self: Grand, faction_state: dict, army_data: dict, index: str | int = "new",
                     sort: bool = True, no_assemble: bool = False, no_enemy_check: bool = False):
     """Create new active army"""
     faction_army_state = faction_state["army"]

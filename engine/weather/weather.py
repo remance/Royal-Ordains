@@ -1,3 +1,4 @@
+from typing import Literal
 from math import cos, sin, radians
 from random import choice, uniform
 
@@ -9,7 +10,7 @@ from engine.utils.rotation import set_rotate
 
 
 class Weather:
-    def __init__(self, battle, weather_type, wind_angle, level):
+    def __init__(self, battle, weather_type, wind_angle: int | float, level: Literal[0, 1, 2, 3]):
         self.battle = battle
         self.screen_width = battle.screen_width
         self.screen_height = battle.screen_height

@@ -13,6 +13,51 @@ from engine.uimenu.uimenu import ListAdapter
 from engine.utils.common import edit_config
 
 
+def resume_button_proces(self):
+    # resume battle
+    self.back_to_battle_state()
+
+
+def battle_log_button_proces(self):
+    # open battle log
+    self.esc_menu_mode = "battle"  # change to dialogue menu mode
+    self.remove_from_ui_updater(self.battle_menu_button.values(),
+                                self.scene_translation_text_popup)  # remove start_set esc menu button
+    self.dialogue_box.__init__(self.dialogue_box.origin, self.dialogue_box.pivot,
+                               self.dialogue_box.relative_size_inside_container,
+                               ListAdapter([" ".join(item[0]) + item[1] for item in
+                                            self.save_data.save_profile["battle log"]]),
+                               self.dialogue_box.parent,
+                               self.dialogue_box.visible_list_capacity,
+                               layer=self.dialogue_box._layer)
+    self.add_to_ui_updater(self.esc_dialogue_button, self.dialogue_box)
+
+
+def option_button_proces(self):   # open option menu
+    self.esc_menu_mode = "option"  # change to option menu mode
+
+    self.remove_from_ui_updater(self.battle_menu_button.values(),
+                                self.scene_translation_text_popup)  # remove start_set esc menu button
+    self.add_to_ui_updater(self.esc_option_menu_button, self.esc_slider_menu.values(),
+                           self.esc_value_boxes.values(), self.esc_option_text.values())
+
+
+def end_battle_button_proces(self):   # end battle
+    self.activate_input_popup(("confirm_input", "end_battle"),
+                              self.grab_text(("ui", "input_leave_battle")),
+                              self.confirm_popup_uis)
+
+
+def quit_button_proces(self):   # quit game
+    self.activate_input_popup(("confirm_input", "quit"),
+                              self.grab_text(("ui", "input_quit_game")),
+                              self.confirm_popup_uis)
+
+
+button_menu_process = {"resume": resume_button_proces, "log": battle_log_button_proces,
+                       "option": option_button_proces, "end": end_battle_button_proces, "quit": quit_button_proces}
+
+
 def mode_menu_process(self: Battle):
     # update battle scene first here
     self.ui_updater.update(self.true_dt)  # update ui before more specific update
@@ -37,7 +82,7 @@ def mode_menu_process(self: Battle):
                 sys.exit()
             elif input_popup == "end_battle":
                 self.back_to_battle_state()
-                if self.grand:
+                if self.auto_battle:
                     return  # TODO add here updated battle state to return for auto battle state
                 return False
 
@@ -54,39 +99,7 @@ def mode_menu_process(self: Battle):
         elif self.esc_menu_mode == "menu":  # esc menu
             for key, button in self.battle_menu_button.items():
                 if button.event_press:
-                    if key == "resume":  # resume battle
-                        self.back_to_battle_state()
-
-                    elif key == "log":  # open battle log
-                        self.esc_menu_mode = "battle"  # change to dialogue menu mode
-                        self.remove_from_ui_updater(self.battle_menu_button.values(),
-                                                    self.scene_translation_text_popup)  # remove start_set esc menu button
-                        self.dialogue_box.__init__(self.dialogue_box.origin, self.dialogue_box.pivot,
-                                                   self.dialogue_box.relative_size_inside_container,
-                                                   ListAdapter([" ".join(item[0]) + item[1] for item in
-                                                                self.save_data.save_profile["battle log"]]),
-                                                   self.dialogue_box.parent,
-                                                   self.dialogue_box.visible_list_capacity,
-                                                   layer=self.dialogue_box._layer)
-                        self.add_to_ui_updater(self.esc_dialogue_button, self.dialogue_box)
-
-                    elif key == "option":  # open option menu
-                        self.esc_menu_mode = "option"  # change to option menu mode
-
-                        self.remove_from_ui_updater(self.battle_menu_button.values(),
-                                                    self.scene_translation_text_popup)  # remove start_set esc menu button
-                        self.add_to_ui_updater(self.esc_option_menu_button, self.esc_slider_menu.values(),
-                                               self.esc_value_boxes.values(), self.esc_option_text.values())
-
-                    elif key == "end":  # end battle
-                        self.activate_input_popup(("confirm_input", "end_battle"),
-                                                  self.grab_text(("ui", "input_leave_battle")),
-                                                  self.confirm_popup_uis)
-
-                    elif key == "quit":  # quit game
-                        self.activate_input_popup(("confirm_input", "quit"),
-                                                  self.grab_text(("ui", "input_quit_game")),
-                                                  self.confirm_popup_uis)
+                    button_menu_process[key](self)
                     break  # found clicked button, break loop
 
         elif self.esc_menu_mode == "battle":  # battle log

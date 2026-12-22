@@ -271,7 +271,7 @@ def menu_custom_setup(self: Game):
                         player = 2
                     self.start_battle(None, "main", self.selected_custom_stage_battle, all_team_state, player,
                                       self.grab_text(("ui", "info_text_custom_battle")),
-                                      custom_stage_data={
-                                          "weather": (self.selected_weather_custom_battle,
-                                                      self.selected_weather_strength_custom_battle)},
+                                      custom_stage_data={"mode": "custom",
+                                                         "weather": (self.selected_weather_custom_battle,
+                                                                     self.selected_weather_strength_custom_battle)},
                                       setup_battle=True)

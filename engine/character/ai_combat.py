@@ -10,51 +10,51 @@ from random import choice, uniform
 from engine.utils.common import empty_method
 
 
-def check_status(who: (AutoUnitGroup, CombatCharacter), status: str):
+def check_status(who: AutoUnitGroup | CombatCharacter, status: str):
     if status not in who.status_duration:
         return True
     return None
 
 
-def check_health_lower(who: (AutoUnitGroup, CombatCharacter), value: (int, float)):
+def check_health_lower(who: AutoUnitGroup | CombatCharacter, value: int | float):
     if who.health <= who.base_health * value:
         return True
     return None
 
 
-def check_resource_lower(who: (AutoUnitGroup, CombatCharacter), value: (int, float)):
+def check_resource_lower(who: AutoUnitGroup | CombatCharacter, value: int | float):
     if who.resource <= who.base_resource * value:
         return True
     return None
 
 
-def check_health_higher(who: (AutoUnitGroup, CombatCharacter), value: (int, float)):
+def check_health_higher(who: AutoUnitGroup | CombatCharacter, value: int | float):
     if who.health >= who.base_health * value:
         return True
     return None
 
 
-def check_resource_higher(who: (AutoUnitGroup, CombatCharacter), value: (int, float)):
+def check_resource_higher(who: AutoUnitGroup | CombatCharacter, value: int | float):
     if who.resource >= who.base_resource * value:
         return True
     return None
 
 
-def check_engage(who: (AutoUnitGroup, CombatCharacter), value: (int, float)):
+def check_engage(who: AutoUnitGroup | CombatCharacter, value: int | float):
     """Check if who has enemy in provided range"""
     if who.nearest_enemy_distance > value:
         return True
     return None
 
 
-def check_target_type(who: (AutoUnitGroup, CombatCharacter), value: str):
+def check_target_type(who: AutoUnitGroup | CombatCharacter, value: str):
     """Check if who match the target type value"""
     if who.character_type == value:
         return True
     return None
 
 
-def check_no_stay(who: (AutoUnitGroup, CombatCharacter), value: bool):
+def check_no_stay(who: AutoUnitGroup | CombatCharacter, value: bool):
     """Check that commander order is not stay"""
     check = "stay" not in who.commander_order  # require local variable due to comparison chain issue with is boolean
     if check is value:
@@ -68,7 +68,7 @@ ai_condition_check_dict = {"health>": check_health_higher, "resource>": check_re
                            "target_type": check_target_type, "no_stay": check_no_stay}
 
 
-def allies_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
+def allies_condition_check(self: AutoUnitGroup | CombatCharacter, value):
     """Require all nearby allies to meet condition"""
     for character in self.near_ally:
         for condition2, value2 in value.items():
@@ -77,7 +77,7 @@ def allies_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
     return True
 
 
-def ally_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
+def ally_condition_check(self: AutoUnitGroup | CombatCharacter, value):
     """Require one nearby ally to meet condition"""
     for character in self.near_ally:
         for condition2, value2 in value.items():
@@ -86,7 +86,7 @@ def ally_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
     return None
 
 
-def self_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
+def self_condition_check(self: AutoUnitGroup | CombatCharacter, value):
     """Require self to meet condition"""
     for condition2, value2 in value.items():
         if not ai_condition_check_dict[condition2](self, value2):
@@ -94,7 +94,7 @@ def self_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
     return True
 
 
-def enemy_condition_check(self: (AutoUnitGroup, CombatCharacter), value):
+def enemy_condition_check(self: AutoUnitGroup | CombatCharacter, value):
     """Require nearest enemy to meet condition"""
     if self.nearest_enemy and self.nearest_enemy.alive:
         for condition2, value2 in value.items():
@@ -109,14 +109,14 @@ ai_who_check_dict = {"allies": allies_condition_check,
                      "enemy": enemy_condition_check}
 
 
-def check_ai_condition(self: (AutoUnitGroup, CombatCharacter), condition_dict):
+def check_ai_condition(self: AutoUnitGroup | CombatCharacter, condition_dict):
     for condition, value in condition_dict.items():
         if not ai_who_check_dict[condition](self, value):
             return None
     return True
 
 
-def find_move_to_attack(self: (AutoUnitGroup, CombatCharacter)):
+def find_move_to_attack(self: AutoUnitGroup | CombatCharacter):
     # has enemy to attack and within max range attack
     # blind cause random direction melee attack but will not allow ranged attack
     resource = self.resource

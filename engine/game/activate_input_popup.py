@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
 
-def activate_input_popup(self: (Game, Grand), input_popup, instruction, input_ui_list):
+def activate_input_popup(self: Game | Grand, input_popup, instruction, input_ui_list):
     self.remove_from_ui_updater(self.all_input_popup_uis)  # remove any previous input ui first
     self.change_pause_update(True, except_list=self.all_input_popup_uis)
 

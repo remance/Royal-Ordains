@@ -6,7 +6,7 @@ from engine.uibattle.uibattle import DamageNumber
 infinity = float("inf")
 
 
-def cal_loss(self, attacker, final_damage, impact, hit_angle, critical):
+def cal_loss(self, attacker, final_damage: int | float, impact: tuple | list, hit_angle: int | float, critical: bool):
     """
     :param self: Damage receiver Character object
     :param attacker: Damage dealer Character object

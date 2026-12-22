@@ -33,14 +33,14 @@ def mode_grand_process(self: Grand):
                  new_cursor_pos[1] / self.map_shown_to_base_scale_height))
 
             camera_change = False
-            if not cursor_pos[0]:
+            if cursor_pos[0] <= 0:
                 camera_topleft_pos[0] -= (2000 * self.true_dt)
                 camera_change = True
             elif cursor_pos[0] >= self.cursor_screen_border_width:
                 camera_topleft_pos[0] += (2000 * self.true_dt)
                 camera_change = True
 
-            if not cursor_pos[1]:
+            if cursor_pos[1] <= 0:
                 camera_topleft_pos[1] -= (2000 * self.true_dt)
                 camera_change = True
             elif cursor_pos[1] >= self.cursor_screen_border_height:

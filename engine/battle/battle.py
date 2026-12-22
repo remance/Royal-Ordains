@@ -41,6 +41,7 @@ from engine.battle.make_esc_menu import make_esc_menu
 from engine.battle.play_sound_effect import play_sound_effect
 from engine.battle.player_input_battle import player_input_battle, battle_no_player_input_battle
 from engine.battle.player_input_cutscene import player_input_cutscene
+from engine.battle.setup_battle_start import setup_battle_start
 from engine.battle.setup_new_army_arrive import setup_new_army_arrive
 from engine.battle.setup_team_characters import setup_team_characters
 from engine.battle.shake_camera import shake_camera
@@ -111,6 +112,7 @@ class Battle:
     make_esc_menu = make_esc_menu
     player_input_cutscene = player_input_cutscene
     play_sound_effect = play_sound_effect
+    setup_battle_start = setup_battle_start
     setup_new_army_arrive = setup_new_army_arrive
     setup_team_characters = setup_team_characters
     mode_battle_process = mode_battle_process
@@ -121,6 +123,7 @@ class Battle:
 
     battle = None
     battle_cursor = None
+    grand = None
 
     mode_process_list = {"battle": mode_battle_process, "menu": mode_menu_process, "result": mode_result_process}
 
@@ -213,7 +216,7 @@ class Battle:
         self.weather_ambient_channel = self.game.weather_ambient_channel
         self.button_sound_channel = self.game.button_sound_channel
 
-        self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 1000)])
+        self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 100)])
 
         # Text popup
         self.text_popup = self.game.text_popup
@@ -294,7 +297,6 @@ class Battle:
 
         self.player_team = None
         self.winning_team = None
-        self.player_enemy_team = None
         self.player_input = None
         self.battle_scale = []
         self.battle_time = 0.0
@@ -319,7 +321,6 @@ class Battle:
         self.game_mode = "battle"
         self.esc_menu_mode = "menu"
 
-        self.grand = game.grand
         self.grand_notification_ui = game.grand.grand_notification_ui
         self.grand_event_detail = game.grand.grand_event_detail
         self.stage = None
@@ -382,7 +383,7 @@ class Battle:
         self.dialogue_box = esc_menu_dict["dialogue_box"]
         self.esc_dialogue_button = esc_menu_dict["esc_dialogue_button"]
 
-        self.clock_time = 0
+        self.auto_battle = None
         self.true_dt = 0
         self.dt = 0  # Realtime used for time calculation
         self.screen_shake_value = 0  # count for how long to shake camera
@@ -420,120 +421,18 @@ class Battle:
         self.cutscene_playing = None
         self.current_scene = 1
 
-    def setup_battle_start(self, campaign, stage, all_team_state, battle_state=None):
-        """setup battle used for both auto and manual"""
-        if not battle_state:
-            # not already loaded battle stage
-            self.map_data.read_map_data(campaign, stage)
-            stage_len = len(
-                [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-        else:
-            stage_len = battle_state["stage_size"]
-        base_stage_end = stage_len * Default_Screen_Width
-
-        for team, team_state in all_team_state.items():
-            team_state["leader_call_list"] = []
-            team_state["troop_call_list"] = []
-            team_state["supply_resource"] = 0
-            team_state["supply_reserve"] = 0
-            team_state["total_supply"] = 0
-            team_state["leadership"] = 0
-            team_state["start_pos"] *= base_stage_end
-            team_state["active_leader"] = 0
-            team_state["later_reinforcement"] = {}
-            team_state["active_leader"] = 0
-            team_state["deployed"] = 0
-            team_state["loss"] = 0
-
-            # add available strategies to team stat
-            if team_state["main_army"] and team_state["main_army"].commander_id:  # army exist
-                main_army = team_state["main_army"]
-                team_state["supply_resource"] = main_army.supply * 0.1
-                team_state["supply_reserve"] = main_army.supply * 0.9
-                team_state["total_supply"] = main_army.supply
-                team_state["leader_call_list"] = [
-                    [item[0], self.character_list[item[0]]["Capacity"], self.character_list[item[0]]["Supply"]] for
-                    item in main_army.army_followers["leader"] if item and item[1]]
-                team_state["troop_call_list"] = [
-                    [item[0], self.character_list[item[0]]["Capacity"], self.character_list[item[0]]["Supply"]] for
-                    item in main_army.army_followers["troop"] if item and item[1]]
-                self.add_active_leader(main_army, team_state)
-
-            team_state["strategy_resource"] = team_state["leadership"]
-
-            for army in team_state["reinforcement_army"]:
-                if army.commander_id:
-                    self.add_new_reinforcement_army_to_teamstate(team_state, army)
-
-    def prepare_new_stage(self, attach_grand, campaign, stage, team_state, player_team, battle_name,
-                          custom_stage_data, ai_retreat):
-        for message in self.inner_prepare_new_stage(attach_grand, campaign, stage, team_state, player_team, battle_name,
-                                                    custom_stage_data, ai_retreat):
+    def prepare_new_stage(self, auto_battle, campaign, stage, team_state, player_team, battle_name,
+                          custom_stage_data):
+        for message in self.inner_prepare_new_stage(auto_battle, campaign, stage, team_state, player_team, battle_name,
+                                                    custom_stage_data):
             self.game.error_log.write("Start Stage:" + "." + str(stage))
             print(message, end="")
 
-    def inner_prepare_new_stage(self, attach_grand, campaign, stage, all_team_state, player_team, battle_name,
-                                custom_stage_data=None, ai_retreat=False):
+    def inner_prepare_new_stage(self, auto_battle, campaign, stage, all_team_state, player_team, battle_name,
+                                custom_stage_data=None):
         """Setup stuff when start new battle"""
-        self.battle_name = battle_name
-        self.all_team_state = all_team_state
-        stage_len = len(
-            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-        self.base_stage_end = stage_len * Default_Screen_Width
-        self.grand = attach_grand
-        if attach_grand:
-            self.add_to_outer_ui_updater(self.grand.event_notification_toggle_button,
-                                         self.grand.decision_notification_toggle_button,
-                                         self.grand.eventlog_notification_number,
-                                         self.grand.decision_notification_number)
-        else:
-            self.remove_from_outer_ui_updater(self.grand.event_notification_toggle_button,
-                                              self.grand.decision_notification_toggle_button,
-                                              self.grand.eventlog_notification_number,
-                                              self.grand.decision_notification_number)
-
-        self.campaign = campaign
-        self.stage = stage
-        self.player_team = player_team
-        self.winning_team = None
-        self.player_enemy_team = None
-        # add common battle ui
-        if self.game.show_fps:
-            self.add_to_outer_ui_updater(self.fps_count)
-        else:
-            self.remove_from_outer_ui_updater(self.fps_count)
-        self.add_to_outer_ui_updater(self.always_command_ui)
-        if self.player_team:
-            self.player_enemy_team = (0, 2, 1)[self.player_team]
-            self.player_culture = all_team_state[self.player_team]["culture"]
-            self.player_input = MethodType(player_input_battle, self)
-            self.add_to_outer_ui_updater(self.only_player_command_ui)
-        else:  # no player in battle, use another method that does not allow some hotkey input
-            self.player_input = MethodType(battle_no_player_input_battle, self)
-            self.player_culture = Custom_Default_Culture
-            self.remove_from_outer_ui_updater(self.only_player_command_ui)
-
-        # Stop all sound
-        self.music_channel.stop()
-        self.ambient_channel.stop()
-        self.weather_ambient_channel.stop()
-
-        for sound_ch in self.effect_sound_channels:
-            if sound_ch.get_busy():
-                sound_ch.set_volume(0)
-                sound_ch.stop()
-        self.current_music = None
-        self.current_ambient = None
-
-        print("Start loading", self.stage)
-        yield set_start_load(self, "stage setup")
-
-        stage_data = self.game.preset_map_data[stage]
-
-        stage_object_data = stage_data["data"]
-        stage_event_data = deepcopy(stage_data["event"])
-
-        loaded_item = []
+        # Reset variables
+        self.battle_time = 0.0
         self.cutscene_playing = None
         self.base_stage_end = 0
         self.effect_base_stage_end = 0
@@ -547,7 +446,39 @@ class Battle:
         self.stage_music_pool = {}
         self.speech_prompt.clear()
         self.character_command_indicator.setup()
+        self.winning_team = None
 
+        # Stop all sound
+        self.music_channel.stop()
+        self.ambient_channel.stop()
+        self.weather_ambient_channel.stop()
+
+        for sound_ch in self.effect_sound_channels:
+            if sound_ch.get_busy():
+                sound_ch.set_volume(0)
+                sound_ch.stop()
+        self.current_music = None
+        self.current_ambient = None
+
+        self.battle_name = battle_name
+        self.all_team_state = all_team_state
+        stage_len = len(
+            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
+        self.base_stage_end = stage_len * Default_Screen_Width
+
+        self.campaign = campaign
+        self.stage = stage
+        self.player_team = player_team
+
+        print("Start loading", self.stage)
+        yield set_start_load(self, "stage setup")
+
+        stage_data = self.game.preset_map_data[stage]
+
+        stage_object_data = stage_data["data"]
+        stage_event_data = deepcopy(stage_data["event"])
+
+        loaded_item = []
         for value in stage_object_data.values():
             if "scene" in value["Type"]:  # assign scene data
                 if value["Object"] not in loaded_item:  # load image
@@ -624,8 +555,36 @@ class Battle:
         yield set_done_load()
 
         yield set_start_load(self, "common setup")
-
         self.clean_character_group()
+
+        # add common battle ui
+        if self.game.show_fps:
+            self.add_to_outer_ui_updater(self.fps_count)
+        else:
+            self.remove_from_outer_ui_updater(self.fps_count)
+        self.add_to_outer_ui_updater(self.always_command_ui)
+        if self.player_team:
+            self.player_culture = all_team_state[self.player_team]["culture"]
+            self.player_input = MethodType(player_input_battle, self)
+            self.add_to_outer_ui_updater(self.only_player_command_ui)
+        else:  # no player in battle, use another method that does not allow some hotkey input
+            self.player_input = MethodType(battle_no_player_input_battle, self)
+            self.player_culture = Custom_Default_Culture
+            self.remove_from_outer_ui_updater(self.only_player_command_ui)
+
+        if auto_battle:
+            self.add_to_outer_ui_updater(self.grand.event_notification_toggle_button,
+                                         self.grand.decision_notification_toggle_button,
+                                         self.grand.eventlog_notification_number,
+                                         self.grand.decision_notification_number)
+        elif self.grand:
+            self.remove_from_outer_ui_updater(self.grand.event_notification_toggle_button,
+                                              self.grand.decision_notification_toggle_button,
+                                              self.grand.eventlog_notification_number,
+                                              self.grand.decision_notification_number)
+
+        self.auto_battle = auto_battle
+
         # grids for collision are kept in y, x metrix
         # the last y grid is used strategy/range collision for ALL characters where height play no part, so + 1 grid y per
         self.all_team_ground_enemy_collision_grids = {team: [[
@@ -653,11 +612,11 @@ class Battle:
         self.all_battle_ai_commanders = []
         if (self.player_team == 1 or not self.player_team) and self.battle.team_commander[2]:
             # commander exist for team 2
-            self.battle_ai_commander2.__init__(self, 2, can_retreat=ai_retreat, auto_battle_commander=False)
+            self.battle_ai_commander2.__init__(self, 2, auto_battle_commander=False)
             self.all_battle_ai_commanders.append(self.battle_ai_commander2)
         if (self.player_team == 2 or not self.player_team) and self.battle.team_commander[1]:
             # commander exist for team 1
-            self.battle_ai_commander1.__init__(self, 1, can_retreat=ai_retreat, auto_battle_commander=False)
+            self.battle_ai_commander1.__init__(self, 1, auto_battle_commander=False)
             self.all_battle_ai_commanders.append(self.battle_ai_commander1)
         self.all_battle_ai_commanders = tuple(self.all_battle_ai_commanders)
 
@@ -710,11 +669,12 @@ class Battle:
                                      value3[0]["Property"]["shake value"]))
 
         if custom_stage_data:
-            if "weather" in custom_stage_data:  # add custom battle weather
-                if 0 not in self.event_list:
-                    self.event_list[0] = {}
-                self.event_list[0]["weather"] = (custom_stage_data["weather"][0], randint(145, 215),
-                                                 custom_stage_data["weather"][1])
+            if custom_stage_data["mode"] == "custom":
+                if "weather" in custom_stage_data:  # add custom battle weather
+                    if 0 not in self.event_list:
+                        self.event_list[0] = {}
+                    self.event_list[0]["weather"] = (custom_stage_data["weather"][0], randint(145, 215),
+                                                     custom_stage_data["weather"][1])
 
         if self.player_team:
             self.camera_center_pos = Vector2(self.all_team_state[self.player_team]["start_pos"] * self.screen_scale_width,
@@ -772,37 +732,37 @@ class Battle:
     def run_battle(self):
         frame = 0
         clear_event()
-        self.clock.tick(1000)
+        clock = self.clock
+        clock.tick(1000)
         while True:  # battle running
             frame += 1
 
-            if frame % 30 == 0 and hasattr(self.game, "profiler"):  # Remove for stable release, along with dev key
+            if frame % 30 == 0 and hasattr(self.game, "profiler"):  # TODO Remove for stable release, along with dev key
                 self.game.profiler.refresh()
                 frame = 0
 
             key_state = pygame.key.get_pressed()
             self.esc_press = False
-            self.shift_press = False
-            self.ctrl_press = False
-            self.alt_press = False
+            # self.shift_press = False
+            # self.ctrl_press = False
+            # self.alt_press = False
             self.cursor.scroll_down = False
             self.cursor.scroll_up = False
 
             self.player_key_press = {key: False for key in self.player_key_press}
             self.player_key_hold = {key: False for key in self.player_key_hold}
 
-            self.clock_time = self.clock.get_time()
-            self.true_dt = self.clock_time / 1000  # dt before game_speed
+            self.true_dt = clock.get_time() / 1000  # dt before game_speed
 
             for key in self.player_key_press:  # check for key holding
                 if type(self.player_key_bind[key]) is int and key_state[self.player_key_bind[key]]:
                     self.player_key_hold[key] = True
-                elif key_state[pygame.K_LSHIFT] or key_state[pygame.K_RSHIFT]:
-                    self.shift_press = True
-                elif key_state[pygame.K_LALT] or key_state[pygame.K_RALT]:
-                    self.alt_press = True
-                elif key_state[pygame.K_LCTRL] or key_state[pygame.K_RCTRL]:
-                    self.ctrl_press = True
+                # elif key_state[pygame.K_LSHIFT] or key_state[pygame.K_RSHIFT]:
+                #     self.shift_press = True
+                # elif key_state[pygame.K_LALT] or key_state[pygame.K_RALT]:
+                #     self.alt_press = True
+                # elif key_state[pygame.K_LCTRL] or key_state[pygame.K_RCTRL]:
+                #     self.ctrl_press = True
             self.base_cursor_pos = Vector2(
                 ((self.battle_cursor.pos[0] / self.screen_scale_width) + self.base_camera_left_bound),
                 (self.battle_cursor.pos[1] / self.screen_scale_height))  # mouse pos on the map based on camera position
@@ -874,7 +834,7 @@ class Battle:
                 return return_state
 
             display.update()  # update game display, draw everything
-            self.clock.tick(1000)  # clock update even if self pause
+            clock.tick(1000)  # clock update even if self pause
 
     def add_to_ui_updater(self, *args):
         self.ui_updater.add(*args)
@@ -922,10 +882,11 @@ class Battle:
 
         self.command_ui.reset()
 
-        self.grand_notification_ui.cursor = self.grand.cursor
-        self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
-        self.grand_event_detail.cursor = self.grand.cursor
-        self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
+        if self.grand:  # revert back shared grand ui stuffs
+            self.grand_notification_ui.cursor = self.grand.cursor
+            self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
+            self.grand_event_detail.cursor = self.grand.cursor
+            self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
 
         # stop all sounds
         self.music_channel.stop()

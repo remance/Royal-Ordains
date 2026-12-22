@@ -49,7 +49,7 @@ def check_faction_culture_lower(self: Grand, value: dict, faction_id: str):
     return True
 
 
-def check_faction_control_region(self: Grand, value: (list, tuple), faction_id: str):
+def check_faction_control_region(self: Grand, value: list | tuple, faction_id: str):
     # check if region is controlled by this faction
     for region in value:
         if region not in self.current_campaign_state["faction"][faction_id]["region"]:

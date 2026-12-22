@@ -73,7 +73,7 @@ def menu_grand_setup(self: Game):
                                            "culture": {}} for key, value in self.map_data.region_list.items()
                                      },
                           "free_character": [],
-                          "battle": {"army": [], "dot": [], "faction": {}, "battles": {}, "manual": None},
+                          "battle": {"army": [], "dot": [], "faction": {}, "battles": {}},
                           "pathfinding": {}, "direct_routing": {},
                           "possible_events": {key: value for key, value in self.map_data.campaign_event_list.items() if
                                               "other_event" not in value["Condition"]},

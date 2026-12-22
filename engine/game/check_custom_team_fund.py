@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 from random import choice
 
 
-def check_custom_team_fund(self: Game, create_random: bool = False, specific_team: (None, int) = None):
+def check_custom_team_fund(self: Game, create_random: bool = False, specific_team: None | int = None):
     # remade team army to include only those with at least 1 existing character and or made random one
     custom_team_army = {team: [] for team in (1, 2)}
     removed_team_army_index = {team: [] for team in (1, 2)}

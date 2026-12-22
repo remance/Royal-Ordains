@@ -306,7 +306,7 @@ class Game:
         self.weather_ambient_pool = self.sound_data.weather_ambient_pool
 
         # Music player
-        pygame.mixer.set_num_channels(1001)
+        pygame.mixer.set_num_channels(120)
         self.music_channel = Channel(0)
         self.music_channel.set_volume(self.play_music_volume)
         self.current_ambient = None
@@ -314,7 +314,7 @@ class Game:
         self.ambient_channel.set_volume(self.play_effect_volume)
         self.weather_ambient_channel = Channel(2)
         self.weather_ambient_channel.set_volume(self.play_effect_volume)
-        self.button_sound_channel = Channel(1000)
+        self.button_sound_channel = Channel(3)
         self.button_sound_channel.set_volume(self.play_effect_volume)
 
         # Load game localisation data
@@ -641,10 +641,10 @@ class Game:
 
         # initiate grand campaign and manual battle object
         self.grand = Grand(self)
-        self.battle = Battle(self)
 
-        Game.battle = self.battle
+        Game.battle = Battle(self)
         Grand.battle = self.battle
+        Battle.grand = self.grand
         NonCombatCharacter.battle = self.battle
         Effect.battle = self.battle
         StageObject.battle = self.battle

@@ -32,7 +32,6 @@ from engine.character.play_animation import (play_battle_animation, play_cutscen
 from engine.character.reset_sprite import reset_sprite, battle_reset_sprite
 from engine.character.rotate_logic import rotate_logic
 from engine.character.status_update import status_update
-from engine.character.to_dict import character_to_dict, sub_character_to_dict
 from engine.constants import *
 from engine.effect.cal_damage import cal_damage
 from engine.effect.hit_collide_check import hit_collide_check
@@ -102,10 +101,13 @@ class BaseCharacter:
     Default_Battle_Ground_Pos = Default_Battle_Ground_Pos
     Character_Gravity = Character_Gravity
 
-    def __init__(self, game_id: int, character_data: (None, dict), is_commander: bool = False,
+    def __init__(self, game_id: int, character_data: None | dict, is_commander: bool = False,
                  is_summon: bool = False) -> None:
         """Common base character with no sprite variable"""
         self.game_id = game_id  # object ID for reference
+        self.unit_game_id = None
+        if "game_id" in character_data:
+            self.unit_game_id = character_data["game_id"]
 
         # these two commands require replacement of x_momentum and direction, so can not be used as class variable
         self.walk_command_action = {"name": "Walk", "movable": True, "walk": True, "interruptable": True}
@@ -300,11 +302,10 @@ class NonCombatCharacter(Sprite, BaseCharacter):
     play_cutscene = play_cutscene_animation
     reset_sprite = reset_sprite
     rotate_logic = rotate_logic
-    to_dict = character_to_dict
 
     set_rotate = set_rotate
 
-    def __init__(self, game_id: int, character_data: dict, additional_layer: (int, str) = 0, is_commander: bool = False) -> None:
+    def __init__(self, game_id: int, character_data: dict, additional_layer: int | str = 0, is_commander: bool = False) -> None:
         """
         NonCombatCharacter object represent a single character in battle but will not attack enemies
         """
@@ -511,7 +512,7 @@ class CombatCharacter(NonCombatCharacter):
     active = True
 
     def __init__(self, game_id: int, character_data: dict,
-                 additional_layer: (int, str) = 0, is_commander: bool = False, is_summon: bool = False,
+                 additional_layer: int | str = 0, is_commander: bool = False, is_summon: bool = False,
                  load_current_state=None) -> None:
         """
         CombatCharacter object represent a character that take part in the battle in stage and can attack
@@ -746,8 +747,6 @@ class SubCombatCharacter(CombatCharacter):
     is_sub_character = True
 
     move_logic = sub_move_logic
-
-    to_dict = sub_character_to_dict
 
     def __init__(self, game_id: int, character_data: dict, main_character: CombatCharacter):
         """

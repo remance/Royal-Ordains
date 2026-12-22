@@ -217,7 +217,7 @@ def mode_battle_process(self: Battle):
                     self.change_game_mode("result")
                     self.end_delay = 0
 
-        elif self.grand:  # update grand campaign during battle still ongoing
+        elif self.auto_battle:  # update grand campaign during battle still ongoing
             # time in battle is slower than time in grand campaign
             # instead of 1 second in campaign at normal game speed
             self.grand.grand_process(dt / Battle_Second_In_Round)

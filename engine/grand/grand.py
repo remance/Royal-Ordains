@@ -47,6 +47,7 @@ from engine.grand.create_new_army import create_new_army
 from engine.grand.create_rebel_army import create_rebel_army
 from engine.grand.dismiss_faction_character import dismiss_faction_character
 from engine.grand.draw_route import draw_route
+from engine.grand.enter_manual_battle import enter_manual_battle
 from engine.grand.fix_camera import fix_camera
 from engine.grand.give_faction_gift import give_faction_gift
 from engine.grand.grand_process import grand_process
@@ -119,6 +120,7 @@ class Grand:
     dismiss_faction_character = dismiss_faction_character
     drama_process = drama_process
     draw_route = draw_route
+    enter_manual_battle = enter_manual_battle
     fix_camera = fix_camera
     give_faction_gift = give_faction_gift
     grand_process = grand_process
@@ -209,7 +211,7 @@ class Grand:
         self.weather_ambient_channel = self.game.weather_ambient_channel
         self.button_sound_channel = self.game.button_sound_channel
 
-        self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 1000)])
+        self.effect_sound_channels = tuple([Channel(ch_num) for ch_num in range(4, 100)])
 
         self.text_popup = self.game.text_popup
         self.pinned_text_popup = self.game.pinned_text_popup
@@ -298,7 +300,6 @@ class Grand:
         DiplomacyHeadSpeechbox.add_sound_effect_queue = self.add_sound_effect_queue
 
         # initiate default variables
-        self.clock_time = 0
         self.true_dt = 0
         self.dt = 0  # Realtime used for time calculation
         self.screen_shake_value = 0  # count for how long to shake camera
@@ -694,7 +695,9 @@ class Grand:
 
     def run_grand(self):
         frame = 0
-        self.clock.tick(1000)
+        clock = self.clock
+
+        clock.tick(1000)
         while True:  # grand running
             self.screen.fill((120, 120, 200))  # draw sea
             self.remove_from_outer_ui_updater(self.text_popup)
@@ -709,23 +712,22 @@ class Grand:
             self.esc_press = False
             self.shift_press = False
             self.ctrl_press = False
-            self.alt_press = False
+            # self.alt_press = False
             self.cursor.scroll_down = False
             self.cursor.scroll_up = False
 
             self.player_key_press = {key: False for key in self.player_key_press}
             self.player_key_hold = {key: False for key in self.player_key_hold}
 
-            self.clock_time = self.clock.get_time()
-            self.true_dt = self.clock_time / 1000  # dt before game_speed
+            self.true_dt = clock.get_time() / 1000  # dt before game_speed
 
             for key in self.player_key_press:  # check for key holding
                 if type(self.player_key_bind[key]) is int and key_state[self.player_key_bind[key]]:
                     self.player_key_hold[key] = True
                 elif key_state[pygame.K_LSHIFT] or key_state[pygame.K_RSHIFT]:
                     self.shift_press = True
-                elif key_state[pygame.K_LALT] or key_state[pygame.K_RALT]:
-                    self.alt_press = True
+                # elif key_state[pygame.K_LALT] or key_state[pygame.K_RALT]:
+                #     self.alt_press = True
                 elif key_state[pygame.K_LCTRL] or key_state[pygame.K_RCTRL]:
                     self.ctrl_press = True
 
@@ -777,7 +779,7 @@ class Grand:
                 return return_state
 
             display.update()  # update game display, draw everything
-            self.clock.tick(1000)  # clock update even if self pause
+            clock.tick(1000)  # clock update even if self pause
 
     def add_to_ui_updater(self, *args):
         self.ui_updater.add(*args)
@@ -838,8 +840,8 @@ class Grand:
         self.dots_army_garrison = {}
 
         self.ai_process_list = []
-        self.tactical_map_ui.battle = None
-        self.battle_detail_ui.battle = None
+        self.tactical_map_ui.auto_battle = None
+        self.battle_detail_ui.auto_battle = None
 
         self.remove_from_outer_ui_updater(self.pinned_text_popup)
         self.game.remove_from_ui_updater(self.pinned_text_popup)

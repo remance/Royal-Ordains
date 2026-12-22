@@ -396,8 +396,7 @@ class FactionCultureList(UIOuterGrand):
                         if this_culture_value["penalty"]:
                             text.append(grab_text(("ui", "info_header_happiness_penalty")) + this_culture_value[
                                 "penalty"])
-                        self.text_popup.popup(self.cursor.rect, text,
-                                              width_text_wrapper=self.max_description_box_width)
+                        self.text_popup.popup(self.cursor.rect, text)
                         self.add_to_outer_ui_updater(self.text_popup)
                         break
 
@@ -1059,10 +1058,10 @@ class PlayerGrandInteract(UIOuterGrand):
                                                 # show tactical map when press at battle banner with player faction
                                                 this_battle = grand.current_campaign_state["battle"]["battles"][battle_pos]
                                                 tactical_map_ui = grand.tactical_map_ui
-                                                if tactical_map_ui.battle != this_battle:
+                                                if tactical_map_ui.auto_battle != this_battle:
                                                     # reset tactical map ui and redraw right away
-                                                    tactical_map_ui.battle = this_battle
-                                                    grand.battle_detail_ui.battle = this_battle
+                                                    tactical_map_ui.auto_battle = this_battle
+                                                    grand.battle_detail_ui.auto_battle = this_battle
                                                     tactical_map_ui.setup()
                                                     tactical_map_ui.update_timer = Game_Second_In_Round
                                                     tactical_map_ui.update(0)
@@ -1116,3 +1115,6 @@ class PlayerGrandInteract(UIOuterGrand):
                         self.rect = Rect(left + grand.camera_topleft_pos[0],
                                          top + grand.camera_topleft_pos[1], 1,
                                          1)  # rect for collision unit selection check
+
+        elif self.selection_start_pos:
+            self.reset()

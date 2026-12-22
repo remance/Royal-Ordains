@@ -11,14 +11,14 @@ follow_distance = 100
 stay_formation_distance = 1
 
 
-def random_walk(self: (NonCombatCharacter, CombatCharacter)):
+def random_walk(self: NonCombatCharacter | CombatCharacter):
     self.command_action = self.walk_command_action
     self.ai_movement_timer = uniform(0.1, 10)
     self.command_action["x_momentum"] = uniform(50, 500)
     self.command_action["direction"] = choice(("left", "right"))
 
 
-def move_to_target_order(self: (NonCombatCharacter, CombatCharacter)):
+def move_to_target_order(self: NonCombatCharacter | CombatCharacter):
     base_pos_x = self.base_pos[0]
     if "move" in self.commander_order:
         command_target_x = self.commander_order[1]
@@ -48,7 +48,7 @@ def move_to_target_order(self: (NonCombatCharacter, CombatCharacter)):
                 self.command_action["direction"] = "right"
 
 
-def move_away_from_enemy(self: (NonCombatCharacter, CombatCharacter)):
+def move_away_from_enemy(self: NonCombatCharacter | CombatCharacter):
     base_pos_x = self.base_pos[0]
 
     if abs(base_pos_x - self.start_pos) > self.run_speed:
@@ -62,17 +62,17 @@ def move_away_from_enemy(self: (NonCombatCharacter, CombatCharacter)):
                 self.command_action["direction"] = "right"
 
 
-def stationary_ai(self: (NonCombatCharacter, CombatCharacter)):
+def stationary_ai(self: NonCombatCharacter | CombatCharacter):
     pass
 
 
-def nice_ai(self: (NonCombatCharacter, CombatCharacter)):
+def nice_ai(self: NonCombatCharacter | CombatCharacter):
     """Just walk around doing nothing"""
     if not self.ai_movement_timer:
         random_walk(self)
 
 
-def curious_ai(self: (NonCombatCharacter, CombatCharacter)):
+def curious_ai(self: NonCombatCharacter | CombatCharacter):
     """Run to nearby enemy within range"""
     if not self.ai_movement_timer:
         if self.nearest_enemy:
@@ -93,7 +93,7 @@ def curious_ai(self: (NonCombatCharacter, CombatCharacter)):
             random_walk(self)
 
 
-def observer_ai(self: (NonCombatCharacter, CombatCharacter)):
+def observer_ai(self: NonCombatCharacter | CombatCharacter):
     """Keep facing target"""
     if self.target.base_pos[0] >= self.base_pos[0]:
         self.new_direction = "right"
@@ -177,7 +177,7 @@ def flank_ai(self: CombatCharacter):
             random_walk(self)
 
 
-def leader_common_ai(self: CombatCharacter, attack_range: (int, float)):
+def leader_common_ai(self: CombatCharacter, attack_range: int | float):
     if not self.command_action:
         if not self.nearest_enemy or self.nearest_enemy_distance > attack_range:
             # keep moving to attack target point, stop moving if there are enemy to attack

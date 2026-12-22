@@ -43,3 +43,5 @@ __pycache__/
 /pyinstaller.exe
 /cache
 /web-wiki/static
+/.vscode
+/.venv

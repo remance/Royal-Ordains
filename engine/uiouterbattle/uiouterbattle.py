@@ -211,7 +211,6 @@ class Command(UIOuterBattle):
         self.rect = self.image.get_rect()
         self.update_timer = 0
         self.player_team = 1
-        self.player_enemy_team = 2
         self.player_team_stat = None
         self.character_rect = {}
         self.air_group_rect = {}
@@ -283,7 +282,6 @@ class Command(UIOuterBattle):
     def setup(self):
         self.player_team = self.battle.player_team
         self.player_team_stat = self.battle.all_team_state[self.player_team]
-        self.player_enemy_team = self.battle.player_enemy_team
         self.player_air_group = self.player_team_stat["air_group"]
         self.check_air_group = None
         self.supply_status = ()
@@ -753,7 +751,7 @@ class TacticalMap(UIOuterBattle):
             self.troop_dot_images[team] = dot
         self.character_rect = {}
 
-    def make_icon_border(self, team, colour_modifier: (int, float) = 1):
+    def make_icon_border(self, team, colour_modifier: int | float = 1):
         image = Surface((200 * self.screen_scale_width, 200 * self.screen_scale_height), SRCALPHA)
         if colour_modifier != 1:
             draw.circle(image, [value * colour_modifier if value * colour_modifier <= 255 else 255
@@ -765,17 +763,16 @@ class TacticalMap(UIOuterBattle):
 
         return image
 
-    def setup(self, add_camera=True):
+    def setup(self):
         self.commander_health_state = {1: None, 2: None}
         self.commander_icon = {1: None, 2: None}
         self.strategy_status = []
         self.player_team = self.battle.player_team
         self.map_scale_width = self.battle.base_stage_end / self.image_width
-        if add_camera:
-            self.camera_border_image = Surface((Default_Screen_Width / self.map_scale_width,
-                                                200 * self.screen_scale_height), SRCALPHA)
-            draw.rect(self.camera_border_image, (0, 0, 0),
-                      (0, 0, self.camera_border_image.get_width(), self.image_height),
+        self.camera_border_image = Surface((Default_Screen_Width / self.map_scale_width,
+                                            200 * self.screen_scale_height), SRCALPHA)
+        draw.rect(self.camera_border_image, (0, 0, 0),
+                  (0, 0, self.camera_border_image.get_width(), self.image_height),
                       width=int(15 * self.screen_scale_width))
 
     def warn_strategy(self, strategy_base_posx):

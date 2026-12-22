@@ -20,7 +20,7 @@ class AIBattleCommander:
     conduct_commander = conduct_commander
     reset_commander_variables = reset_commander_variables
 
-    def __init__(self, battle, team, can_retreat: bool = True, auto_battle_commander: bool = True):
+    def __init__(self, battle, team, auto_battle_commander: bool = True):
         self.battle = battle
         self.team = team
         if auto_battle_commander:
@@ -32,7 +32,7 @@ class AIBattleCommander:
         self.enemy_team = 1
         if self.team == 1:
             self.enemy_team = 2
-        self.can_retreat = can_retreat
+
         self.call_reinforcement_to_battle = battle.call_reinforcement_to_battle
         self.call_in_air_group = battle.call_in_air_group
         self.current_weather = battle.current_weather

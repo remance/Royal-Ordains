@@ -57,7 +57,7 @@ class AutoBattle:
         self.player_team = None
         self.player_selected_strategy = None
         self.true_dt = 0
-        self.battle_time = 0
+        self.battle_time = 0.0
         self.team_commander = {1: None, 2: None}
         self.all_team_ally = {index: sprite.Group() for index in team_list}
         self.all_team_enemy = {index: sprite.Group() for index in team_list}  # for victory check
@@ -79,8 +79,8 @@ class AutoBattle:
         self.last_grid = 1  # auto battle use only 1 grid
         self.last_char_game_id = 0
 
-        self.battle_ai_commander1 = AIBattleCommander(self, 1, can_retreat=True)
-        self.battle_ai_commander2 = AIBattleCommander(self, 2, can_retreat=True)
+        self.battle_ai_commander1 = AIBattleCommander(self, 1)
+        self.battle_ai_commander2 = AIBattleCommander(self, 2)
 
         # add commander as character for both team
         for team in (1, 2):
@@ -95,8 +95,8 @@ class AutoBattle:
 
             self.add_auto_character(team, data, is_commander=True)
 
-        self.battle_ai_commander1.__init__(self, 1, can_retreat=self.battle_ai_commander1.can_retreat)
-        self.battle_ai_commander2.__init__(self, 2, can_retreat=self.battle_ai_commander1.can_retreat)
+        self.battle_ai_commander1.__init__(self, 1)
+        self.battle_ai_commander2.__init__(self, 2)
 
     def change_round(self):
         all_active_unit = []

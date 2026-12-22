@@ -14,6 +14,7 @@ def setup_team_characters(self: Battle, stage_data: dict):
     """Setup all characters at the start of battle, not used for character spawn during battle"""
     for team, team_state in self.all_team_state.items():
         if "unit" in team_state:
+            # only auto battle has unit key in team state
             if team_state["commander_character"]:
                 data = {key: value for key, value in team_state["commander_character"].items()}
                 data["Team"] = team
@@ -36,7 +37,7 @@ def setup_team_characters(self: Battle, stage_data: dict):
                 add_battle_char.enter_stage()
                 self.last_char_game_id += 1
 
-        elif team_state["main_army"]:
+        elif team_state["main_army"]:  # custome battle
             data = {}
             if self.all_team_state[team]["start_pos"] == 0:
                 start_x = Team_Start_x_Distance

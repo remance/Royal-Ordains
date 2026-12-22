@@ -12,7 +12,7 @@ from pygame.transform import smoothscale, flip
 from engine.utils.sprite_altering import sprite_rotate, apply_sprite_effect, crop_sprite
 from engine.utils.sprite_caching import save_pickle_with_surfaces, load_pickle_with_surfaces, CompilableSurface
 
-speech_type_background_colour = {"accept": (120, 120, 200), "war": (200, 120, 120),
+speech_type_background_colour: dict[str, tuple[int, int, int]] = {"accept": (120, 120, 200), "war": (200, 120, 120),
                                  "lose": (80, 80, 80), "offer": (120, 200, 120),
                                  "gain": (200, 200, 120)}
 
@@ -84,9 +84,9 @@ def compile_data(animation_dir, game_data_dir, maker_data_dir, animation_pool, b
                                 grand_event_sprite_pool[character][animation_name][frame_index] = {"right": frame_data_r, "left": frame_data_l}
 
                         min_x = float("infinity")
-                        max_x = -float("infinity")
+                        max_x: float = -float("infinity")
                         min_y = float("infinity")
-                        max_y = -float("infinity")
+                        max_y: float = -float("infinity")
                         # get angle, scale, flip
                         animation_data_str = str(
                             {key: value for key, value in animation_data.items() if

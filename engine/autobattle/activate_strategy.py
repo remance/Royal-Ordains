@@ -11,7 +11,7 @@ from random import randint, uniform
 from engine.constants import Default_Battle_Ground_Pos
 
 
-def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x: (int, float)):
+def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x: int | float):
     stat = self.strategy_list[strategy_id]
     range_check = stat["Range"]
     stat_property = stat["Property"]
@@ -22,7 +22,7 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
             abs(commander.base_pos[0] - base_pos_x) < stat["Activate Range"])):
         team_state["strategy_resource"] -= stat["Resource Cost"]
         tactical_map_ui = self.grand.tactical_map_ui
-        if tactical_map_ui.battle == self:
+        if tactical_map_ui.auto_battle == self:
             self.grand.tactical_map_ui.warn_strategy(base_pos_x, strategy_id)
 
         this_strategy_cooldown = team_state["strategy_cooldown"][strategy_id]

@@ -52,7 +52,7 @@ def end_battle(self: AutoBattle, winning_team: int):
             grand.army_list_ui.reset_card(army)
         campaign_battle_army.remove(army.game_id)
 
-    if grand.tactical_map_ui in grand.outer_ui_updater and grand.tactical_map_ui.battle == self:
+    if grand.tactical_map_ui in grand.outer_ui_updater and grand.tactical_map_ui.auto_battle == self:
         grand.remove_from_outer_ui_updater(grand.tactical_map_uis)
 
     clean_object(self)

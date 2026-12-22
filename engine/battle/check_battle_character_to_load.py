@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
 
-def check_battle_character_to_load(self: Battle, battle_character_list: (tuple, list)):
+def check_battle_character_to_load(self: Battle, battle_character_list: tuple | list):
     already_check_char = set()
     battle_character_list = list(set([char_id if "+" not in char_id else char_id.split("+")[0] for char_id in
                                       battle_character_list]))

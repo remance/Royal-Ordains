@@ -6,7 +6,7 @@ from engine.utils.data_loading import csv_read, lore_csv_read
 
 
 class DataLocalisation:
-    def __init__(self, debug=False):
+    def __init__(self, debug: bool = False):
         from engine.game.game import Game
         self.game = Game.game
         self.main_dir = Game.main_dir

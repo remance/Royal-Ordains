@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from engine.autobattle.autobattle import AutoBattle
 
 
-def call_in_air_group(self: AutoBattle, team: int, groups: (tuple, list, set)):
+def call_in_air_group(self: AutoBattle, team: int, groups: tuple | list | set):
     all_team_state = self.all_team_state
     for group_index in groups:
         group = all_team_state[team]["air_group"][group_index]

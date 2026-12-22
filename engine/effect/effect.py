@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from engine.character.character import CombatCharacter
+
+
 from math import radians, cos, sin
 from random import choice, uniform
 
@@ -7,7 +13,6 @@ from pygame import Vector2
 from pygame.mixer import find_channel
 from pygame.sprite import Sprite, collide_mask
 
-import engine.character.character
 from engine.character.apply_status import apply_status
 from engine.constants import *
 from engine.constants import Weak_To_Element
@@ -55,8 +60,8 @@ class Effect(Sprite):
     Base_Animation_Frame_Play_Time = Base_Animation_Frame_Play_Time
     Default_Ground_Pos = Default_Battle_Ground_Pos
 
-    def __init__(self, owner: (dict, engine.character.character.CombatCharacter),
-                 part_stat: (list, tuple), moveset=None, base_target_pos=None, from_owner=True):
+    def __init__(self, owner: dict | CombatCharacter,
+                 part_stat: list | tuple, moveset=None, base_target_pos=None, from_owner=True):
         """Effect sprite that does not affect character on its own but can travel and
         create other Effect when reach target"""
 
@@ -506,8 +511,8 @@ class ShowcaseEffect(Effect):
 
     Default_Ground_Pos = Default_Showcase_Character_POS[1]
 
-    def __init__(self, owner: (dict, engine.character.character.CombatCharacter),
-                 part_stat: (list, tuple), base_target_pos=None, from_owner=True):
+    def __init__(self, owner: dict | CombatCharacter,
+                 part_stat: list | tuple, base_target_pos=None, from_owner=True):
         """Effect sprite that does not affect character on its own but can travel and
         create other Effect when reach target"""
         self._layer = 999999999999999999999997

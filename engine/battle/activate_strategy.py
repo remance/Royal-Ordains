@@ -16,7 +16,7 @@ from engine.utils.rotation import find_target_point
 grid_width = Default_Screen_Width / Collision_Grid_X_Per_Battle_Scene
 
 
-def activate_strategy(self: Battle, team: int, strategy_id: str, base_pos_x: (int, float)):
+def activate_strategy(self: Battle, team: int, strategy_id: str, base_pos_x: int | float):
     stat = self.strategy_list[strategy_id]
     range_check = stat["Range"]
     stat_property = stat["Property"]

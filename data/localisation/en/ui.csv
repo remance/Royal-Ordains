@@ -412,3 +412,4 @@
 "info_text_no","Reject"
 "info_text_hide","Decide Later"
 "info_text_cannot_assemble","No applicable region to assemble from."
+"info_text_cannot_build","Cannot construct this building due to lack of requirement building(s)."

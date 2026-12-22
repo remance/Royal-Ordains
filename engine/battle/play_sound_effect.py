@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 from pygame.mixer import find_channel
 
 
-def play_sound_effect(self: Battle, sound: Sound, effect_volume: (tuple, list)):
+def play_sound_effect(self: Battle, sound: Sound, effect_volume: tuple | list):
     sound_effect_channel = find_channel()
     if sound_effect_channel:
         sound_effect_channel.set_volume(effect_volume[0], effect_volume[1])
