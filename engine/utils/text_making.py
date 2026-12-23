@@ -50,9 +50,9 @@ def recursive_convert_line_item(result, item, first_run):
     if first_run:
         line = []
         result.append(line)
-    if type(item) in tuple | list:
+    if type(item) in (tuple, list):
         for index, item2 in enumerate(item):
-            if first_run and type(item2) in tuple | list and index:
+            if first_run and type(item2) in (tuple, list) and index:
                 # new line
                 line = []
                 result.append(line)

@@ -2600,7 +2600,7 @@ class TextPopup(UIMenu):
             max_height = 0
             max_width = 0
             for text in text_input:
-                if type(text) not in list | tuple:
+                if type(text) not in (list, tuple):
                     text = (text, )
                 text_image = make_long_text(text, font,
                                             color=font_colour, specific_width=width_text_wrapper)
