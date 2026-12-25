@@ -81,67 +81,6 @@ def edit_config(section, option, value, filename, config):
     configfile.close()
 
 
-def setup_list(item_class, current_row, show_list, item_group, box, ui_class, layer=15):
-    """generate list of subsection buttons"""
-    from engine.game.game import Game
-    screen_scale = Game.screen_scale
-    row = 5 * screen_scale[1]
-    column = 5 * screen_scale[0]
-    pos = box.rect.topleft
-    if current_row > len(show_list) - box.max_row_show:
-        current_row = len(show_list) - box.max_row_show
-
-    for stuff in item_group:  # remove previous sprite in the group before generate new one
-        stuff.kill()
-        del stuff
-    item_group.empty()
-
-    for index, item in enumerate(show_list):
-        if index >= current_row:
-            new_item = item_class(box, (pos[0] + column, pos[1] + row), item, layer=layer)
-            item_group.add(new_item)  # add new subsection sprite to group
-            row += (new_item.font.get_height() * 1.4 * screen_scale[1])  # next row
-            if len(item_group) > box.max_row_show:
-                break  # will not generate more than space allowed
-
-        ui_class.add(*item_group)
-
-
-def list_scroll(screen_scale, mouse_scroll_up, mouse_scroll_down, scroll, box, current_row, name_list, group, ui_class,
-                layer=15):
-    """
-    Process scroll of subsection list
-    :param screen_scale:
-    :param mouse_scroll_up: Mouse scrolling up input
-    :param mouse_scroll_down: Mouse scrolling down input
-    :param scroll: Scroll object
-    :param box: UI box of the subsection list
-    :param current_row: Current showing subsection row (the last one)
-    :param name_list:
-    :param group: Group of the
-    :param ui_class:
-    :param layer: Layer of the scroll
-    :return: New current_row after scrolling
-    """
-    from engine.uimenu import uimenu
-    if mouse_scroll_up:
-        current_row -= 1
-        if current_row < 0:
-            current_row = 0
-        else:
-            setup_list(uimenu.NameList, current_row, name_list, group, box, ui_class, layer=layer)
-            scroll.change_image(new_row=current_row, row_size=len(name_list))
-
-    elif mouse_scroll_down:
-        current_row += 1
-        if current_row + box.max_row_show - 1 < len(name_list):
-            setup_list(uimenu.NameList, current_row, name_list, group, box, ui_class, layer=layer)
-            scroll.change_image(new_row=current_row, row_size=len(name_list))
-        else:
-            current_row -= 1
-    return current_row
-
-
 def compensate_distance(velocity, cos_angle, distance):
     """For some reason the calculate_projectile_velocity function below is not correct, need to compensate distance
     to find more accurate result"""

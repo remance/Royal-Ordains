@@ -2,7 +2,7 @@ from engine.uimenu.uimenu import NameList
 
 
 def setup_list(item_class, current_row, show_list, item_group, box, ui_updater, ui_drawer,
-               screen_scale, layer=1, remove_old=True, old_list=None):
+               screen_scale, remove_old=True, old_list=None):
     """generate list of list item"""
     width_adjust = screen_scale[0]
     height_adjust = screen_scale[1]
@@ -20,7 +20,7 @@ def setup_list(item_class, current_row, show_list, item_group, box, ui_updater, 
     for index, item in enumerate(show_list):
         if index >= current_row:
             item_group.add(item_class(box, (pos[0] + column, pos[1] + row), item,
-                                      layer=layer))  # add new subsection sprite to group
+                                      layer=box._layer + 1))  # add new subsection sprite to group
             row += (30 * height_adjust)  # next row
             add_row += 1
             if add_row > box.max_row_show:
@@ -47,7 +47,6 @@ def list_scroll(mouse_scroll_up, mouse_scroll_down, listbox, current_row, name_l
         current_row -= 1
     else:
         setup_list(NameList, current_row, name_list, name_group, listbox, ui_object, ui_drawer, screen_scale,
-                   layer=layer,
                    old_list=old_list)
         listbox.scroll.change_image(new_row=current_row, row_size=len(name_list))
 
@@ -65,7 +64,7 @@ def popup_list_open(popup_listbox, popup_namegroup, ui_updater, ui_drawer,
     popup_listbox.namelist = new_list
     popup_listbox.action = action
     setup_list(NameList, current_row, new_list, popup_namegroup,
-               popup_listbox, ui_updater, ui_drawer, screen_scale, layer=21)
+               popup_listbox, ui_updater, ui_drawer, screen_scale)
 
     popup_listbox.scroll.pos = popup_listbox.rect.topright  # change position variable
     popup_listbox.scroll.rect = popup_listbox.scroll.image.get_rect(topleft=popup_listbox.rect.topright)

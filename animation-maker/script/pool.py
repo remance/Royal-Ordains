@@ -116,7 +116,7 @@ def prepare_sprite_pool(animation_dir, char_list):
 
             for folder1 in sub1_directories:
                 sub_part_folder = Path(join(animation_dir, "sprite", "character", char, folder1[-1]))
-                file_list = [item.split(".")[0] for item in listdir(sub_part_folder)]
+                file_list = sorted(list(set([item.split(".")[0] for item in listdir(sub_part_folder)])))
                 exist_body_sprite[char][folder1[-1]] = file_list
 
     part_folder = Path(join(animation_dir, "sprite", "effect"))
@@ -126,7 +126,7 @@ def prepare_sprite_pool(animation_dir, char_list):
     for folder in subdirectories:
         sub_part_folder = Path(join(animation_dir, "sprite", "effect", folder[-1]))
 
-        file_list = [item.split("_")[0].split(".")[0] for item in listdir(sub_part_folder)]
+        file_list = sorted(list(set([item.split("_")[0].split(".")[0] for item in listdir(sub_part_folder)])))
         exist_effect_sprite[folder[-1]] = list(set(file_list))
     return exist_body_sprite, exist_effect_sprite
 

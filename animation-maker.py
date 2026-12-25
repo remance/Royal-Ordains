@@ -1,3 +1,4 @@
+from engine.utils.common import empty_method
 import csv
 import os
 import random
@@ -45,17 +46,14 @@ class FakeGame:
         self.play_effect_volume = 0
         self.dt = 0.01
         self.sound_effect_pool = sound_effect_pool
-        self.add_to_ui_updater = None
-        self.remove_from_ui_updater = None
+        self.add_to_ui_updater = empty_method
+        self.remove_from_ui_updater = empty_method
+        self.remove_from_outer_ui_updater = empty_method
+        self.grand = self
         self.button_sound_channel = Channel(3)
         self.cache_font_text = {}
-
-
-class FakeBattle:
-    def __init__(self):
         self.battle_camera_ui_drawer = None
         self.battle_effect_updater = None
-
 
 
 def add_to_ui_updater(*args):
@@ -122,7 +120,7 @@ def change_animation(new_name):
     if not activate_list[current_frame]:
         current_frame = 0
         setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[current_frame], frame_prop_namegroup,
-                   frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+                   frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                    old_list=frame_property_select[current_frame])  # change frame property list
     anim.show_frame = current_frame
     animation_name = new_name
@@ -152,7 +150,7 @@ def change_frame_process():
         sound_distance_selector.change_name("")
     current_frame_row = 0
     setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[current_frame], frame_prop_namegroup,
-               frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+               frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                old_list=frame_property_select[current_frame])  # change frame property list
 
 
@@ -240,7 +238,8 @@ class Button(Sprite):
 
     def update(self, *args):
         if "ON" in help_button.text:  # enable help description
-            if self.rect.collidepoint(mouse_pos) and self.description is not None and not mouse_left_up:
+            if self.rect.collidepoint(mouse_pos) and self.description is not None and not cursor.mouse_over:
+                cursor.mouse_over = True
                 text_popup.popup(cursor.rect, self.description)
                 add_to_ui_updater(text_popup)
 
@@ -727,9 +726,9 @@ class Model:
                                                    item not in frame_property_select[frame]]
 
         setup_list(NameList, current_anim_row, anim_prop_list_box.namelist, anim_prop_namegroup,
-                   anim_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=anim_property_select)
+                   anim_prop_list_box, ui_updater, ui_drawer, screen_scale, old_list=anim_property_select)
         setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[current_frame], frame_prop_namegroup,
-                   frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=frame_property_select[current_frame])
+                   frame_prop_list_box, ui_updater, ui_drawer, screen_scale, old_list=frame_property_select[current_frame])
 
     def create_animation_sprite(self, pose_layer_list, frame, empty=False):
         image = Surface((default_sprite_size[0], default_sprite_size[1]),
@@ -835,7 +834,7 @@ class Model:
                 frame_property_select[edit_frame] = []
                 self.frame_list[edit_frame]["frame_property"] = frame_property_select[edit_frame].copy()
                 setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[edit_frame], frame_prop_namegroup,
-                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                            old_list=frame_property_select[edit_frame])  # change frame property list
 
             elif edit_type == "paste":  # paste copy part
@@ -1304,10 +1303,10 @@ class Animation:
                     sound_selector.change_name("None")
                     sound_distance_selector.change_name("")
                 setup_list(NameList, current_anim_row, anim_prop_list_box.namelist, anim_prop_namegroup,
-                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=anim_property_select)
+                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, old_list=anim_property_select)
                 setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[self.show_frame],
                            frame_prop_namegroup,
-                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                            old_list=frame_property_select[self.show_frame])
 
         surface.blit(self.frames[int(self.show_frame)], position)
@@ -1343,7 +1342,7 @@ Game.ui_updater = ui_updater
 
 sound_effect_pool = DataSound().sound_effect_pool
 Game.game = FakeGame(sound_effect_pool)
-Battle.battle = FakeBattle()
+Battle.battle = Game.game
 stat_data = DataStat()
 
 localisation = DataLocalisation()
@@ -1503,6 +1502,9 @@ helper_list = [p_body_helper, effect_helper]
 image = load_image(current_data_dir, "button.png", screen_scale, "animation_maker_ui")
 
 text_popup = TextPopup(font_size=24)
+Game.pinned_text_popup = text_popup
+FakeGame.pinned_text_popup = text_popup
+
 animation_character_button = Button("Ani Char", image, (image.get_width() / 2, image.get_height() / 2),
                                     description=(
                                         "Select animation character", "Select animation character pool to edit."))
@@ -2067,19 +2069,19 @@ while True:
             popup_click = True
             if popup_list_box.scroll.current_row is not None:
                 setup_list(NameList, popup_list_box.scroll.current_row, popup_list_box.namelist, popup_namegroup,
-                           popup_list_box, ui_updater, ui_drawer, screen_scale, layer=21)
+                           popup_list_box, ui_updater, ui_drawer, screen_scale)
 
         elif anim_prop_list_box.scroll.event:  # scrolling on list
             if anim_prop_list_box.scroll.current_row is not None:
                 setup_list(NameList, anim_prop_list_box.scroll.current_row, anim_prop_list_box.namelist,
                            anim_prop_namegroup,
-                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=anim_property_select)
+                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, old_list=anim_property_select)
 
         elif frame_prop_list_box.scroll.event:  # scrolling on list
             if frame_prop_list_box.scroll.current_row is not None:
                 setup_list(NameList, frame_prop_list_box.scroll.current_row,
                            frame_prop_list_box.namelist[current_frame],
-                           frame_prop_namegroup, frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+                           frame_prop_namegroup, frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                            old_list=frame_property_select[current_frame])
 
         if mouse_left_up:
@@ -2523,7 +2525,7 @@ while True:
                                     if selected_part[0:2] == "r_" or selected_part[0:2] == "l_":
                                         selected_part = selected_part[2:]
                                     part_list = tuple(
-                                        exist_body_sprite[character_part_button.text][selected_part].keys())
+                                        exist_body_sprite[character_part_button.text][selected_part])
 
                             except KeyError:  # part not exist
                                 print("not exist", current_part)
@@ -2921,7 +2923,7 @@ while True:
                 if input_box.text not in anim_property_select:
                     anim_property_select.append(input_box.text)
                 setup_list(NameList, current_anim_row, anim_prop_list_box.namelist, anim_prop_namegroup,
-                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=anim_property_select)
+                           anim_prop_list_box, ui_updater, ui_drawer, screen_scale, old_list=anim_property_select)
                 select_list = anim_property_select
                 property_to_pool_data("anim")
 
@@ -2932,7 +2934,7 @@ while True:
                     frame_property_select[current_frame].append(input_box.text)
                 setup_list(NameList, current_frame_row, frame_prop_list_box.namelist[current_frame],
                            frame_prop_namegroup,
-                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale, layer=9,
+                           frame_prop_list_box, ui_updater, ui_drawer, screen_scale,
                            old_list=frame_property_select[current_frame])
                 select_list = frame_property_select[current_frame]
                 property_to_pool_data("frame")
@@ -2958,7 +2960,7 @@ while True:
                         namelist[index] = name[0:name.rfind("_") + 1] + input_box.text
                         select_list.append(name[0:name.rfind("_") + 1] + input_box.text)
                         setup_list(NameList, current_frame_row, namelist, namegroup,
-                                   list_box, ui_updater, ui_drawer, screen_scale, layer=9, old_list=select_list)
+                                   list_box, ui_updater, ui_drawer, screen_scale, old_list=select_list)
                         specific_frame = None
                         if naming == "frame":
                             specific_frame = current_frame
@@ -2998,7 +3000,7 @@ while True:
                         name_list[index] = name[0:name.rfind("_") + 1] + colour
                         select_list.append(name[0:name.rfind("_") + 1] + colour)
                         setup_list(NameList, current_frame_row, name_list, namegroup, list_box, ui_updater, ui_drawer,
-                                   screen_scale, layer=9, old_list=select_list)
+                                   screen_scale, old_list=select_list)
                         specific_frame = None
                         if naming == "frame":
                             specific_frame = current_frame
