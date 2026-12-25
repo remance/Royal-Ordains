@@ -50,7 +50,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     sprite_width = 0  # auto unit has no sprite width for collision or distance check
 
     def __init__(self, auto_battle: AutoBattle, game_id: int, character_data: dict, is_commander: bool = False, is_summon: bool = False,
-                 no_combat=False, load_current_state: None | dict = None, specific_number: int = 0):
+                 load_current_state: None | dict = None, specific_number: int = 0):
         """This represent a group or swarm of one unit call in battle to reduce the workload of individual calculation,
         for example entire group receive status rather than individual and perform action together per round"""
         Sprite.__init__(self)
@@ -162,14 +162,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.ai_combat = MethodType(auto_ai_combat_dict[self.ai_behaviour], self)
 
         if load_current_state:  # assign value from loaded state to variable
-            self.health = load_current_state["health"]
-            self.resource = load_current_state["resource"]
-            self.status_duration = load_current_state["status_duration"]
-            self.moveset_cooldown = load_current_state["moveset_cooldown"]
-            self.sub_moveset_cooldown = load_current_state["sub_moveset_cooldown"]
-            self.commander_order = load_current_state["commander_order"]
-            self.base_pos = Vector2(load_current_state["base_pos"])
-            self.active = load_current_state["active"]
+            self.from_dict(load_current_state)
             self.status_update(specific_dt=0)
 
         self.total_power_score = 0
@@ -180,28 +173,47 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                 max_ai_commander_range = strategy_stat["Activate Range"]
         self.optimal_ai_commander_range = max_ai_commander_range * 0.75
 
-        if not no_combat:
-            self.battle_character_enter_stage()
-            for team in auto_battle.all_team_enemy:
-                if team != self.team and not self.no_target:
-                    if self.character_type == "ground":
-                        auto_battle.all_team_ground_enemy_collision_grids[team][0][0].append(self)
-        else:
-            self.enter_stage()
+        self.battle_character_enter_stage()
+        for team in auto_battle.all_team_enemy:
+            if team != self.team and not self.no_target:
+                if self.character_type == "ground":
+                    auto_battle.all_team_ground_enemy_collision_grids[team][0][0].append(self)
 
         if character_data["ID"] in auto_battle.character_portraits:
             self.icon = auto_battle.character_portraits[character_data["ID"]]["small"]
             self.command_icon = auto_battle.character_portraits[character_data["ID"]]["mini"]["right"]
 
-    @property
     def to_dict(self) -> dict:
-        return {"game_id": self.game_id, "health": self.health,
+        return {"game_id": self.game_id, "group_character": self.group_character, "health": self.health,
                 "resource": self.resource, "status_duration": self.status_duration,
-                "submoveset_cooldown": self.sub_moveset_cooldown,
-                "moveset_cooldown": self.moveset_cooldown, "commander_order": self.commander_order,
+                "moveset_cooldown": self.moveset_cooldown, "submoveset_cooldown": self.sub_moveset_cooldown, 
+                "commander_order": self.commander_order,
                 "POS": tuple(self.base_pos), "active": self.active,
                 }
+        
+    def character_to_dict(self, character_state_dict) -> dict:
+        group_pos = character_state_dict["group_pos"]
+        if self.direction == "right":
+            group_pos = -group_pos
+        return {"unit_id": self.game_id,
+                "health": character_state_dict["health"],
+                "resource": self.resource, "status_duration": self.status_duration,
+                "moveset_cooldown": self.moveset_cooldown, "submoveset_cooldown": self.sub_moveset_cooldown, 
+                "commander_order": self.commander_order,
+                "POS": (self.base_pos[0] + group_pos, self.base_pos[1]), 
+                "active": self.active,}
 
+    def from_dict(self, load_current_state: dict):
+        self.game_id = load_current_state["game_id"]
+        self.group_character = load_current_state["group_character"],
+        self.health = load_current_state["health"]
+        self.resource = load_current_state["resource"]
+        self.status_duration = load_current_state["status_duration"]
+        self.moveset_cooldown = load_current_state["moveset_cooldown"]
+        self.sub_moveset_cooldown = load_current_state["sub_moveset_cooldown"]
+        self.commander_order = load_current_state["commander_order"]
+        self.base_pos = Vector2(load_current_state["base_pos"])
+        self.active = load_current_state["active"]
 
 class AirAutoUnitGroup(AutoUnitGroup):
     air_enter_stage = delayed_enter_stage

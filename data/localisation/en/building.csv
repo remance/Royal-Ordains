@@ -1,32 +1,32 @@
 "ID","Name","Description"
-"castle_barrack_a1_barrack","Barrack","A barrack to provide formal and standard martial drilling. Even dog soldiers can become better than human militia with the right training regimen."
-"castle_barrack_b1_war_stable","War Stable","A good warhorse requires intensive care and the finest feeding. Unlike farm horses, these war horses are exceptionally sturdy and not so easy to spook. Every good knight requires a good warhorse."
-"castle_barrack_c1_siege_factory","Siege Workshop",
-"castle_faith_1_chapel","Chapel","A place of worship. What is true happiness but to be in service to the divine?"
-"castle_faith_2_church","Church",
+"castle_barrack_a1_barrack","Barrack","Barracks provide formal and standard martial drilling. Even housekin soldiers can become better than human militia with the right training regimen."
+"castle_barrack_b1_war_stable","War Stable","Warhorses require intensive care and the finest feeding. Only the best of stables can provide for these majestic creatures."
+"castle_barrack_c1_siege_factory","Siege Workshop","Siege workshops are place where military engineers improve their crafts and make their cheeses."
+"castle_faith_1_chapel","Chapel","Small places of worship. What is true happiness but to be in service to the divine?"
+"castle_faith_2_church","Church","A silent prayer at a small altar may satisfy God. But people are much happier if they can pray at a bigger altar."
 "castle_faith_3_cathedral","Cathedral",
 "castle_food_a1_farm","Grain Field","Grain. One may say it is the first essential component to grow a society. So start a grain field and solve the necessity of sustenance."
-"castle_food_a2_farm","Grain Farm",
-"castle_food_a3_farm","Irrigated Grain Farm",
-"castle_food_a4_farm","Farm Estate",
-"castle_food_b1_ranch","Ranch",
-"castle_food_b2_barn","Barn",
-"castle_fun_a1_tavern","Tavern","A place that can provide the best legal entertainment. Alcohol, bed, community, music, and performance, this place has them all."
-"castle_fun_b1_court","Court",
-"castle_money_a1_market","Market","An aggregation of commerce where capital from all over the realm are gathered and transacted by established and travelling merchants. There is simply no better method to efficiently generate money than in the market."
+"castle_food_a2_farm","Grain Farm","Farms are the building block of civilisations. A city cannot support a growing population with just a simple natural growing field."
+"castle_food_a3_farm","Irrigated Grain Farm","Why collect and carry water to a farm by hand or wait for rainfall when you can build a distribution system that can provide water all year round? A well-built water system can improve productivity multiple fold. "
+"castle_food_a4_farm","Farm Estate","A proper farm requires proper care. With an established estate, a farm becomes a self-reliant industry that can produce a greater amount of food. "
+"castle_food_b1_ranch","Ranch","Livestocks can provide more than just food. Ranch like this also yields many important products, such as leather, wool, and fertilisers, which can be sold for money. "
+"castle_food_b2_barn","Barn","Ranches with a barn can grow and protect their livestock much easier than an open field. Even lowly beasts need a good roof to prosper after all. "
+"castle_fun_a1_tavern","Tavern","Taverns can provide the best legal entertainment. Alcohol, bed, community, music, and performance. These places have them all."
+"castle_fun_b1_court","Court","Courts are places where justice comes to life. The court dramas also provide good entertainment for the masses."
+"castle_money_a1_market","Market","Aggregations of commerce where capital from all over the realm is gathered and transacted by established and travelling merchants. There is simply no better place to efficiently generate money than markets."
 "castle_money_a2_great_market","Great Market",
-"castle_money_c1_slum","Slum","A slum is a gathering of society's undesirables. A place outside of the reach of the law, and no less savage than the natural world. Despite its prevalent ill effects on civilisation, the underworld can be a useful place for morally questionable transactions away from the eyes of God."
-"castle_money_c2_brothel","Brothel","An establishment for housing the most important profession in the world. Brothels are indeed officially illegal and condemned. By placing them in the slum with a legal front business, they can bring the debauchery of forbidden ecstasy for those with the means to obtain it."
-"castle_settlement_1_motte","Motte-and-bailey ","A motte-and-bailey castle is a small fortification for protecting a small settlement. The defensive and self-sustained design allows it to be a living space for the regional lord. Monsters and raiders will have difficulty taking down these bastions of civilisation."
-"castle_settlement_2_keep","Keep","A keep is a sizable walled settlement that can house a small army for a long period of time. Even an army will require an effort to penetrate its defence. They also serve as a place of power and ruling in peacetime."
-"castle_settlement_3_castle","Castle","A castle is the very centre of a region. Civilisations require an epicentre to maintain a semblance of society, and there is no better place than where no external hostilities can reach. A small settlement typically emerges around the castle, and together they become the walled city."
+"castle_money_c1_slum","Slum","Slums are gatherings of society's undesirables. A place outside the reach of the law, and no less savage than the natural world. Despite its prevalent ill effects on civilisation, the underworld can be a useful place for morally questionable conduct away from the eyes of God."
+"castle_money_c2_brothel","Brothel","Establishments for housing the most important profession in the world. Brothels are indeed officially illegal and condemned. By placing them in the slum with a legal front business, they can bring the debauchery of forbidden ecstasy for those with the means to obtain it."
+"castle_settlement_1_motte","Motte-and-bailey ","Motte-and-bailey castles are small fortifications for protecting a small settlement. The defensive and self-sustained design allows them to be a living space for the regional lord. Monsters and raiders will have difficulty taking down these bastions of civilisation."
+"castle_settlement_2_keep","Keep","Keeps are sizeable walled settlements that can house a small army for a long period of time. Even a well-prepared army will require an effort to penetrate their defence. They also serve as a place of power and ruling in peacetime."
+"castle_settlement_3_castle","Castle","Castles are the very centre of a region. Civilisations require an epicentre to maintain a semblance of order, and there is no better place than where no external hostilities can reach. A small settlement typically emerges around the castle, and together they become a walled city."
 "castle_settlement_4_fortress","Fortress",
 "castle_settlement_5_flower_castle","Flower Castle",
 "castle_tech_a1_barber","Barber","Barbers are trained in the art of cutting; they know how to cut hair and body parts somewhat safely. So barbers also provide medical services to the community."
 "castle_tech_b1_forestry","Forestry","Civilisation cannot exist without nature. A balance is required to be maintained between order and chaos. So forestry assumes the role in that management."
 "castle_tech_c1_library","Court Library","martial department funding is 10-to-1 to that of magical one."
 "castle_tech_d1_masonry","Masonry",
-"castle_tech_e1_granary","Granary","A granary is crucial for efficient grain-based food production operations. The stored grains can be used for long-term ration planning and commerce. Additionally, since grains last much longer with proper storage, more thorough research can be achieved to improve livestock feeding."
+"castle_tech_e1_granary","Granary","Granaries are crucial for efficient grain-based food production operations. The stored grains can be used for long-term ration planning and commerce. Additionally, since grains last much longer with proper storage, more thorough research can be achieved to improve livestock feeding."
 "common_conservatory","Conservatory","The beauty of the sea should be preserved for future generations. Reaping the benefit without care will only result in destruction, this conservatory will attempt to protect the area from unauthorised sea poaching and harvesting."
 "common_dam","Dam",
 "common_fishery","Fishery",
@@ -82,38 +82,38 @@
 ,,
 ,,
 ,,
-"doll_barrack_f1_launch_zone","Balloon Maker",
-"doll_barrack_g1_balloon_maker","Launch Zone",
+"doll_barrack_f1_launch_zone","Launch Zone","Pilots of dream train here to fly across the horizon. One day, rabbit dolls will land on the Pale Moon. "
+"doll_barrack_g1_balloon_maker","Balloon Maker",
 "doll_barrack_a1_workshop","Workshop",
 "doll_barrack_a2_manufacture","Manufacture",
-"doll_barrack_b1_castle","Toy Castle","Castles are where all knights live. This castle is a bit too fragile for siege defence, but it still looks nice."
+"doll_barrack_b1_castle","Toy Castle","Castles are where all knights live. These castles are a bit too fragile for siege defence, but they still looks nice."
 "doll_barrack_c1_crafting_hut","Crafting Hut",
 "doll_barrack_d1_toy_maker","Toy Maker",
-"doll_barrack_d2_factory","Factory",
+"doll_barrack_d2_factory","Toy Factory","Bringing even more exotic entertainment for the dolls. Circuses offer only the best. "
 "doll_barrack_e1_witch_tree","Witch Tree",
-"doll_food_1_lumber","Lumber","Lumbers are fundamental materials for most types of dolls and their settlements. So a lumber mill like this must be built."
-"doll_food_2_sawmill","Sawmill",
-"doll_food_3_automated_sawmill","Automated Sawmill",
-"doll_fun_a1_theatre","Theatre",
-"doll_fun_a2_circus","Circus",
-"doll_settlement_1_house_comfy","Comfy Doll House","A very comfortable dollhouse. Modest and warm, this house provides a good memory."
-"doll_settlement_2_house_rich","Rich Doll House","A rich dollhouse. Filled with many vanity furnishings and functions."
-"doll_settlement_3_mansion","Doll Mansion","A mansion dollhouse. Only the richest of dolls can stay in this manor."
-"doll_settlement_4_mansion_glorious","Glorious Doll Mansion","A glorious mansion dollhouse. An even bigger mansion. Hundreds of doll servants live inside this abode."
-"doll_settlement_5_palace_royally","Royally Doll Palace","A royally doll palace. Fit for the best of dolls. There is simply no better."
-"doll_tech_a1_geo_study","Geology Study",
+"doll_food_1_lumber","Lumber Hut","Lumbers are fundamental materials for most types of dolls and their settlements. So lumber huts like these must be built."
+"doll_food_2_sawmill","Sawmill","Sawmill is the obvious next evolution in lumber processing. With the power of the big saw, no tree will be safe."
+"doll_food_3_automated_sawmill","Automated Sawmill","Automation comes for every process. Productivity must be increased. "
+"doll_fun_a1_theatre","Theatre","Theatres are the ultimate place of joy and fun. More happiness is never a bad thing. "
+"doll_fun_a2_circus","Circus","Bringing even more exotic entertainment for the dolls. Circuses are the best experience of a lifetime. "
+"doll_settlement_1_house_comfy","Comfy Doll House","Very comfortable dollhouses. Modest and warm, these houses provide a good memory."
+"doll_settlement_2_house_rich","Rich Doll House","Rich and nice dollhouses. Filled with many vanity furnishings and functions."
+"doll_settlement_3_mansion","Doll Mansion","Vainglorious dollmansions. Only the richest of dolls can stay in these manors."
+"doll_settlement_4_mansion_glorious","Glorious Doll Mansion","Glorious dollmansions that are even bigger. Hundreds of doll servants live inside abodes like these."
+"doll_settlement_5_palace_royally","Royally Doll Palace","Royally dollpalaces. Fit for the best of dolls. There is simply no better."
+"doll_tech_a1_geo_study","Geology Study","Earth and metal are the base materials of all dolls. With refinement in processing techniques, dolls can become stronger and more durable."
 "doll_tech_a2_geo_academy","Geology Academy",
 "doll_tech_b1_reinforce_smith","Reinforce Smith",
 "doll_tech_c1_wax_maker","Wax Maker",
-"doll_tech_d1_magic_tower","Magic Tower",
-"free_big_river","Free River Space","An available river space that can accommodate a large river structure."
-"free_build","Free Build Space","An available space to build a structure."
-"free_crossroad","Free Crossroad","An available space at a crossroads that is suitable for a structure to accommodate travellers."
-"free_gem","Free Gem Deposit","An available gold deposit that can make any person rich."
-"free_gold","Free Gold Deposit","An available gem deposit that can make any person prosperous."
-"free_iron","Free Iron Deposit","An available iron deposit that is indispensable for developing a civilised economy."
-"free_port","Free Port Space","An available space for establishing a sea port that can yield supplies and gold."
-"free_settlement","Free Settlement Space","An available space for starting a settlement. A faction cannot acquire the region without an established settlement."
+"doll_tech_d1_magic_tower","Magic Tower","Who to say technology cannot get along with magic? The witchcraft artefacts are also objects of interest for the Doll Families. "
+"free_big_river","Free River Space","Available river spaces that can accommodate a large river structure."
+"free_build","Free Build Space","Available spaces to build a structure of sort."
+"free_crossroad","Free Crossroad","Available spaces at a crossroads that are suitable for a structure to accommodate travellers."
+"free_gem","Free Gem Deposit","Available gold deposits that can make any person rich."
+"free_gold","Free Gold Deposit","Available gem deposits that can make any person prosperous."
+"free_iron","Free Iron Deposit","Available iron deposits that are indispensable for developing a civilised economy."
+"free_port","Free Port Space","Available spaces for establishing a sea port that can yield supplies and gold."
+"free_settlement","Free Settlement Space","Available spaces for starting a settlement. A starting point of any civilisation."
 ,,
 ,,
 "small_barrack_f1_siege_guild","Bird House","A siege guild housing smart rabbit engineers. Sacrificing the simple happiness of nature for the capability of civilised warfare, the vertkins will be ready for true wars."
@@ -143,7 +143,7 @@
 "small_settlement_4_warren_nice","Nice Warren","A nice warren that provides comfort to thousands of rabbits. Beyond mere survival, this warren is stocked with commodities and equipments to provide happy times."
 "small_settlement_5_warren_great","Great Warren","A great oversized warren that symbolises the domination of rabbits in the area. An uncountable number of rabbits live in this great mound."
 "small_tech_a1_fur_hardener","Fur Hardener","A fur hardener hut that focuses on producing and improving chemical solutions to toughen rabbit's fur for natural protection in battle."
-"small_tech_b1_weapon_smith","Weapon Smith",
+"small_tech_b1_weapon_smith","Weapon Smith","Sure, a primitive weapon can kill a normal human with a good strike. But to fight against an armoured knight is another matter entirely. "
 "small_tech_c1_study","Study","A small study for rabbits to improve their ken. The small world will expand into the vast unknown."
 ,,
 ,,

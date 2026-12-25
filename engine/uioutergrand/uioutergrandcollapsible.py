@@ -8,7 +8,7 @@ from pygame import Vector2, Surface, SRCALPHA, draw, Rect
 from pygame.transform import flip
 
 from engine.army.army import Army
-from engine.constants import Culture_Policy_Integration, Phase_In_Turn
+from engine.constants import Culture_Policy_Integration, Phase_In_Turn, Opposite_Team
 from engine.uimenu.uimenu import PresetArmySetupUI, CharacterSelector, SliderMenu
 from engine.uiouterbattle.uiouterbattle import UIOuterBattle, TacticalMap
 from engine.uioutergrand.uioutergrand import (GrandListUI, UIOuterGrand, ToggleButton, FactionCultureList)
@@ -937,7 +937,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
         UIOuterGrand.__init__(self)
         self.font = self.game.medium_generic_ui_font
         self.cache_value_text_font = self.game.cache_font_text[self.font]
-        self.culture_coas = self.grand.culture_coas
+        self.culture_icons = self.grand.culture_icons
         self.image = Surface((1800 * self.screen_scale_width, 1500 * self.screen_scale_height))
         self.image.fill((150, 150, 150))
 
@@ -954,7 +954,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                   width=int(10 * self.screen_scale_height))
         card_center_y = self.empty_card_image.get_rect().centery
 
-        self.card_button_rects = {"portrait": self.culture_coas["default"]["tiny"].get_rect(
+        self.card_button_rects = {"portrait": self.culture_icons["default"]["tiny"].get_rect(
             midleft=(100 * self.screen_scale_width, card_center_y))}
         self.card_button_rects |= {
             policy: self.grand_ui_images["policy_" + policy].get_rect(center=(
@@ -994,7 +994,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                 culture_value = self.get_culture_stat(culture, self.grand.current_campaign_state["faction"][
                     self.grand.player_faction])
                 self.add_culture_portrait(card_image, culture, culture_value, rect.topleft)
-                # card_image.blit(self.culture_coas[culture]["culture_ui"], rect)
+                # card_image.blit(self.culture_icons[culture]["culture_ui"], rect)
             else:
                 if culture_state["policy"] == key:  # add selected image
                     card_image.blit(self.selected_policy_image, self.selected_policy_image.get_rect(center=rect.center))
@@ -1075,10 +1075,10 @@ class CultureManagement(GrandListUI, UIOuterGrand):
                                                 if like_list:
                                                     text.append([grab_text(("ui", "info_header_coexist_like"))] + [
                                                         {grab_text(("culture", item, "Name")):
-                                                             grand.sprite_data.culture_coas[item]["text"]} for item in like_list])
+                                                             grand.sprite_data.culture_icons[item]["text"]} for item in like_list])
                                                 if hate_list:
                                                     text.append([grab_text(("ui", "info_header_coexist_hate"))] + [
-                                                        {grab_text(("culture", item, "Name")): grand.sprite_data.culture_coas[item]["text"]} for item in hate_list])
+                                                        {grab_text(("culture", item, "Name")): grand.sprite_data.culture_icons[item]["text"]} for item in hate_list])
                                                 text_popup.popup(cursor.rect, text,
                                                                  width_text_wrapper=self.max_description_box_width,
                                                                  pinnable=True)
@@ -1273,7 +1273,7 @@ class RegionManagement(UIOuterGrand):
     def __init__(self):
         self._layer = 7
         UIOuterGrand.__init__(self)
-        self.culture_coas = self.grand.sprite_data.culture_coas
+        self.culture_icons = self.grand.sprite_data.culture_icons
         self.building_list = self.grand.stat_data.building_list
         self.strategy_icons = self.grand.strategy_icons
         self.font = self.game.large_generic_ui_font
@@ -1308,7 +1308,7 @@ class RegionManagement(UIOuterGrand):
         self.image.blit(region_influence_surface, region_influence_surface.get_rect(center=(
             250 * self.screen_scale_width, 450 * self.screen_scale_height)))
 
-        culture_coa = self.culture_coas["default"]["tiny"]
+        culture_coa = self.culture_icons["default"]["tiny"]
         self.culture_coa_rects = [culture_coa.get_rect(topleft=(
             (50 + (250 * col)) * self.screen_scale_width, (500 + (200 * row)) * self.screen_scale_height)) for row in
             range(3) for
@@ -1403,7 +1403,7 @@ class RegionManagement(UIOuterGrand):
             self.image.blit(text_surface, text_surface.get_rect(midleft=pos))
 
         for index, culture_id in enumerate(culture):
-            self.image.blit(self.culture_coas[culture_id]["tiny"], self.culture_coa_rects[index])
+            self.image.blit(self.culture_icons[culture_id]["tiny"], self.culture_coa_rects[index])
             text_surface = text_render_with_bg(add_plus_to_number(int(culture[culture_id])), self.font)
             self.image.blit(text_surface, text_surface.get_rect(bottomright=self.culture_coa_rects[index].bottomright))
 
@@ -1516,7 +1516,7 @@ class RegionManagement(UIOuterGrand):
         if building_stat["Influence"]:
             building_info_text.append((grab_text(("ui", "info_header_influence")) +
                          add_plus_to_number(str(building_stat["Influence"])),
-                         self.culture_coas[building_stat["Culture"]]["text"]))
+                         self.culture_icons[building_stat["Culture"]]["text"]))
 
         garrison = False
         garrison_text = [grab_text(("ui", "info_header_garrison"))]
@@ -1691,7 +1691,7 @@ class BuildingManagement(UIOuterGrand):
         UIOuterGrand.__init__(self)
         self.font = self.game.generic_ui_font
         self.header_font = self.game.large_generic_ui_font
-        self.culture_coas = self.grand.sprite_data.culture_coas
+        self.culture_icons = self.grand.sprite_data.culture_icons
         self.building_portraits = self.grand.building_portraits
         self.building_list = self.grand.stat_data.building_list
         self.player_selected_region = None
@@ -1726,7 +1726,7 @@ class BuildingManagement(UIOuterGrand):
             self.rect = self.image.get_rect(bottomleft=grand.region_management_ui.rect.bottomright)
             image_width = self.image.get_width()
             building_portraits = self.building_portraits
-            culture_coas = self.culture_coas
+            culture_icons = self.culture_icons
             prev_bar_rect = None
             for building_type, available_building_list in available_building_upgrade_by_type.items():
                 building_bar_image = Surface(
@@ -1750,10 +1750,10 @@ class BuildingManagement(UIOuterGrand):
 
                     if not available_building_upgrade_by_type[building_type][building]:
                         building_bar_image.blit(self.unavailable_building_icon, rect)
-                    if building_list[building]["Culture"] in culture_coas:
-                        culture_coa = culture_coas[building_list[building]["Culture"]]["mini"]
+                    if building_list[building]["Culture"] in culture_icons:
+                        culture_coa = culture_icons[building_list[building]["Culture"]]["mini"]
                     else:
-                        culture_coa = culture_coas["default"]["mini"]
+                        culture_coa = culture_icons["default"]["mini"]
                     building_bar_image.blit(culture_coa, culture_coa.get_rect(topleft=rect.topleft))
                 if not prev_bar_rect:
                     new_bar_rect = building_bar_image.get_rect()
@@ -2010,6 +2010,8 @@ class BattleDetail(UIOuterGrand):
         self.battle_detail = ()
         self.button_rects = {"manual": self.grand_ui_images["battle_manual"].get_rect(bottomright=(self.base_image.get_width() * 0.45, self.base_image.get_height())),
                              "retreat": self.grand_ui_images["battle_retreat"].get_rect(bottomleft=(self.base_image.get_width() * 0.55, self.base_image.get_height()))}
+        
+        # TODO add player_manual_battle_delay check
         self.base_image.blit(self.grand_ui_images["battle_manual"], self.button_rects["manual"])
         self.base_image.blit(self.grand_ui_images["battle_retreat"], self.button_rects["retreat"])
         self.image = self.base_image.copy()
@@ -2095,7 +2097,8 @@ class BattleDetail(UIOuterGrand):
                     if rect.collidepoint(inside_mouse_pos):
                         if key == "manual":
                             player_team = auto_battle.player_team
-                            if auto_battle.team_commander[player_team] and auto_battle.team_commander[player_team].alive:
+                            team_commander_list = auto_battle.team_commander
+                            if team_commander_list[player_team] and team_commander_list[player_team].alive and team_commander_list[Opposite_Team[player_team]].alive:
                                 grand.enter_manual_battle(auto_battle)
                         elif key == "retreat":
                             player_team = auto_battle.player_team

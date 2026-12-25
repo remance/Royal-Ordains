@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ from engine.aibattlecommander.aibattlecommander import AIBattleCommander
 from engine.battle.activate_retreat import activate_retreat
 from engine.battle.activate_strategy import activate_strategy
 from engine.battle.add_new_reinforcement_army_arrive import add_new_army_arrive
-from engine.battle.add_new_reinforcement_army_to_teamstate import add_new_reinforcement_army_to_teamstate
+from engine.battle.add_new_reinforcement_army_to_team_state import add_new_reinforcement_army_to_team_state
 from engine.battle.add_sound_effect_queue import add_sound_effect_queue
 from engine.battle.add_active_leader import add_active_leader
 from engine.battle.call_in_air_group import call_in_air_group
@@ -92,7 +93,7 @@ class Battle:
     activate_strategy = activate_strategy
     activate_retreat = activate_retreat
     add_new_army_arrive = add_new_army_arrive
-    add_new_reinforcement_army_to_teamstate = add_new_reinforcement_army_to_teamstate
+    add_new_reinforcement_army_to_team_state = add_new_reinforcement_army_to_team_state
     add_sound_effect_queue = add_sound_effect_queue
     add_active_leader = add_active_leader
     back_to_battle_state = back_to_battle_state
@@ -830,9 +831,38 @@ class Battle:
                         self.game.profiler.switch_show_hide()
 
             return_state = self.mode_process()  # run code based on current state
-            if return_state is not None:
-                return return_state
+            if return_state is not None:  # end battle
+                if self.auto_battle:
+                    if not return_state:  # player leave while battle still ongoing
+                        for team, team_state in self.all_team_state.items():
+                            # remove all previous unit before enter manual battle
+                            for unit in tuple(team_state["unit"]):
+                                unit.remove_from_battle()
+                        
+                        exist_unit_id = {team: {"ground": [], "air": []} for team in range(3)}
+                        for character in self.all_battle_characters:
+                            if not character.is_sub_character:  # exclude sub characters
+                                unit_id = character.unit_id
+                                team = character.team
+                                
+                                if character.is_commander:
+                                    commander_unit: AutoUnitGroup = self.all_team_state[team]["commander_unit"]
+                              
+                                    commander_unit.__init__(commander_unit, commander_unit.unit_id, character_data, is_commander=True, 
+                                                            load_current_state=character.to_dict())
+                                else:
+                                    if unit_id not in exist_unit_id[character.character_type]["team"]:
 
+                                        team_exist_unit_id[unit_id] = []
+                                        exist_unit = 
+                                for unit_id, unit_state in team_exist_unit_id.items():
+                                    self.auto_battle.add_auto_character()
+                                    AutoUnitGroup(unit_id, )
+                                    AirAutoUnitGroup()
+                                    exist_unit = team_state["unit"][team_exist_unit_id.index(unit_id)]
+                                # recreate unit from manual battle
+                return return_state
+                        
             display.update()  # update game display, draw everything
             clock.tick(1000)  # clock update even if self pause
 
@@ -881,12 +911,6 @@ class Battle:
         self.battle_cursor.change_image("normal")
 
         self.command_ui.reset()
-
-        if self.grand:  # revert back shared grand ui stuffs
-            self.grand_notification_ui.cursor = self.grand.cursor
-            self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
-            self.grand_event_detail.cursor = self.grand.cursor
-            self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
 
         # stop all sounds
         self.music_channel.stop()

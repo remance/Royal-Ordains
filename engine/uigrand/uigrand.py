@@ -228,7 +228,7 @@ class DotInfoBannerArmy(DotInfoBanner):
                         state_value_list[2][team_index] = "ally"
                     elif team_faction != "free":
                         state_value_list[2][team_index] = "enemy"
-                    if team_state["commander_character"] and team_state["commander_character"].alive:
+                    if team_state["commander_unit"] and team_state["commander_unit"].alive:
                         state_value_list[team_index] = minimise_number_text(
                             1 + sum([len(item.group_character) for item in team_state["unit"]]))
             else:

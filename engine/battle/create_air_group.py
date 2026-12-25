@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
-from engine.character.character import AirCombatCharacter, CommanderCombatCharacter
+from engine.character.character import AirCombatCharacter
 
 
 def create_air_group(self: Battle, character_id: str, team: int):

@@ -8,7 +8,7 @@ from engine.autobattle.call_in_air_group import call_in_air_group
 from engine.autobattle.check_reinforcement import check_reinforcement
 from engine.autobattle.end_battle import end_battle
 from engine.battle.add_active_leader import add_active_leader
-from engine.battle.add_new_reinforcement_army_to_teamstate import add_new_reinforcement_army_to_teamstate
+from engine.battle.add_new_reinforcement_army_to_team_state import add_new_reinforcement_army_to_team_state
 from engine.battle.battle import team_list
 from engine.battle.call_reinforcement_to_battle import call_reinforcement_to_battle
 from engine.autobattle.create_auto_air_group import create_auto_air_group
@@ -24,7 +24,7 @@ class AutoBattle:
     add_active_leader = add_active_leader
     add_auto_character = add_auto_character
     add_new_reinforcement_army_arrive = add_new_reinforcement_army_arrive
-    add_new_reinforcement_army_to_teamstate = add_new_reinforcement_army_to_teamstate
+    add_new_reinforcement_army_to_team_state = add_new_reinforcement_army_to_team_state
     call_in_air_group = call_in_air_group
     call_reinforcement_to_battle = call_reinforcement_to_battle
     check_reinforcement = check_reinforcement
@@ -119,7 +119,7 @@ class AutoBattle:
             team_state["strategy_cooldown"] = {
                 key: [cooldown - Battle_Second_In_Round if cooldown > Battle_Second_In_Round else 0 for cooldown in value]
                 for key, value in team_state["strategy_cooldown"].items()}
-            team_commander = team_state["commander_character"]
+            team_commander = team_state["commander_unit"]
 
             if team_commander and team_commander.alive and team_state["strategy_resource"] < 200:
                 team_state["strategy_resource"] += Battle_Second_In_Round * team_state["strategy_regen"]
@@ -143,10 +143,10 @@ class AutoBattle:
         self.check_reinforcement()
 
         for team in (1, 2):  # update commander, skip team 0 since it should not have commander
-            commander_character = self.all_team_state[team]["commander_character"]
-            if commander_character:
-                commander_character.status_update(specific_dt=Battle_Second_In_Round)
-                commander_character.ai_logic()
+            commander_unit = self.all_team_state[team]["commander_unit"]
+            if commander_unit:
+                commander_unit.status_update(specific_dt=Battle_Second_In_Round)
+                commander_unit.ai_logic()
 
         for team in (0, 1, 2):  # update unit
             # get all active units for acting

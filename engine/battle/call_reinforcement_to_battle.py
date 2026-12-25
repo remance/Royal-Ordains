@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from uuid import uuid4
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -34,7 +35,7 @@ def call_reinforcement_to_battle(self: Battle, team: int, call_type: str, charac
             later_reinforcement["team"]["ground"] = []
         character_stat = self.character_list[character_to_call[0]]
         later_reinforcement["team"]["ground"].append(
-            [character_to_call[0], character_stat["Respond Time"], 0, character_stat["Arrive Per Call"]])
+            [character_to_call[0], character_stat["Respond Time"], 0, character_stat["Arrive Per Call"], str(uuid4())])
         character_to_call[1] -= 1
         team_state["supply_resource"] -= call_pool[character_index][2]
         if character_to_call[1] <= 0:

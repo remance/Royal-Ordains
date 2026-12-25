@@ -8,6 +8,7 @@ if TYPE_CHECKING:
 from types import MethodType
 
 from engine.uiouterbattle.uiouterbattle import UIOuterBattle
+from engine.uioutergrand.uioutergrand import UIOuterGrand
 
 
 def enter_manual_battle(self: Grand, auto_battle: AutoBattle):
@@ -27,4 +28,11 @@ def enter_manual_battle(self: Grand, auto_battle: AutoBattle):
     self.game.start_battle(auto_battle, self.campaign, "test", battle_state["team"], player_team,
                            battle_state["name"], custom_stage_data={"mode": "grand"}, setup_battle=False)
 
-    self.current_campaign_state["battle"]["battles"][base_pos] = auto_battle
+    # battle finish, revert back shared grand ui stuffs
+    self.grand_notification_ui.cursor = self.grand.cursor
+    self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
+    self.grand_event_detail.cursor = self.grand.cursor
+    self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
+    
+    campaign_battle_state["battles"][base_pos] = auto_battle
+                    

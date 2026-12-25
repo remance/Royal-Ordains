@@ -26,7 +26,7 @@ def check_custom_team_fund(self: Game, create_random: bool = False, specific_tea
                         removed_team_army_index[team].append(index)
                 elif create_random and self.custom_battle_team_setup[team].team_setup[index]["culture"] == "random":
                     culture = choice(
-                        [key for key in self.sprite_data.culture_coas if key not in ("random", "free")])
+                        [key for key in self.sprite_data.culture_icons if key not in ("random", "free")])
                     new_random_army = self.custom_team_army[team][index]
 
                     preset_list = self.stat_data.custom_army_preset_list[culture]

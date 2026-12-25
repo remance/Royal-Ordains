@@ -1,7 +1,7 @@
 def remove_from_battle(self):
     battle = self.battle
     if self.is_commander:
-        self.own_team_state["commander_character"] = None
+        self.own_team_state["commander_unit"] = None
         battle.team_commander[self.team] = None
         for unit in self.own_team_state["unit"]:
             unit.broken = True

@@ -92,7 +92,6 @@ class Army:
         if not no_enemy_check:
             self.check_enemy_army()  # check for enemy/battle when it is created right away in grand
 
-    @property
     def to_dict(self) -> dict:
         """Convert army data to dict for deployment or saving"""
         return {"ID": self.game_id, "Faction": self.faction, "culture": self.culture,

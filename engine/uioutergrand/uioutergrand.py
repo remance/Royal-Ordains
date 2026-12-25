@@ -278,7 +278,7 @@ class FactionCultureList(UIOuterGrand):
         UIOuterGrand.__init__(self)
         self.font = self.game.medium_generic_ui_font
         self.cache_value_text_font = self.game.cache_font_text[self.font]
-        self.culture_coas = self.grand.sprite_data.culture_coas
+        self.culture_icons = self.grand.sprite_data.culture_icons
         self.image = Surface((0, 0))
         self.image_width = self.image.get_width()
         self.image.fill((255, 255, 255))
@@ -289,7 +289,7 @@ class FactionCultureList(UIOuterGrand):
         self.rect = self.image.get_rect(topleft=self.grand.faction_top_bar_ui.rect.bottomleft)
 
     def add_culture_portrait(self, surface, culture, culture_state, pos):
-        culture_image = self.culture_coas[culture]["tiny"]
+        culture_image = self.culture_icons[culture]["tiny"]
         culture_rect = culture_image.get_rect(topleft=pos)
         surface.blit(culture_image, culture_rect)
 

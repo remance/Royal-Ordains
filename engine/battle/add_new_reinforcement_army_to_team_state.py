@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
 
-def add_new_reinforcement_army_to_teamstate(self: Battle, team_state: dict, army: Army):
+def add_new_reinforcement_army_to_team_state(self: Battle, team_state: dict, army: Army):
     commander_id = army.commander_id
     character_list = self.character_list
     team_state["supply_reserve"] += army.supply

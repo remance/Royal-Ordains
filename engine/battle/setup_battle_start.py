@@ -45,4 +45,4 @@ def setup_battle_start(self, campaign, stage, all_team_state, battle_state=None)
 
         for army in team_state["reinforcement_army"]:
             if army.commander_id:
-                self.add_new_reinforcement_army_to_teamstate(team_state, army)
+                self.add_new_reinforcement_army_to_team_state(team_state, army)

@@ -28,7 +28,7 @@ def add_new_army_arrive(self: Battle):
 
                 team_state["reinforcement_army"].append(army)
 
-                self.add_new_reinforcement_army_to_teamstate(team_state, army)
+                self.add_new_reinforcement_army_to_team_state(team_state, army)
 
                 if team == player_team:
                     self.grand_notification_ui.modify_notification_list(("event_good", grab_text(("ui", "info_text_your")) +

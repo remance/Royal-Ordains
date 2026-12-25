@@ -252,7 +252,7 @@ class Grand:
         self.building_portraits = self.sprite_data.building_portraits
         self.character_animation_data = self.sprite_data.character_animation_data
         self.character_portraits = self.sprite_data.character_portraits
-        self.culture_coas = self.sprite_data.culture_coas
+        self.culture_icons = self.sprite_data.culture_icons
         self.event_ui_images = self.sprite_data.event_ui_images
         self.grand_actor_animation_pool = self.sprite_data.grand_actor_animation_pool
         self.effect_animation_pool = self.sprite_data.effect_animation_pool

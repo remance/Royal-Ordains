@@ -79,7 +79,7 @@ def menu_grand_setup(self: Game):
                                               "other_event" not in value["Condition"]},
                           "faction": faction_state, "eventlog": [], "decision": [],
                           "cosmic_time": randint(0, 3141), "cosmic_event": {},
-                          "turn": 1, "phase": 1, "round": 1, "round_timer": 0}  # current comic loop is 3141.6 turns
+                          "turn": 1, "phase": 1, "round": 1, "round_timer": 0, "player_manual_battle_delay": 0}  # current comic loop is 3141.6 turns
 
         self.grand.prepare_new_campaign(self.campaign, player_faction, campaign_state)
 

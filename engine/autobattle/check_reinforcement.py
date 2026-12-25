@@ -34,7 +34,7 @@ def check_reinforcement(self: AutoBattle):
                                     # auto battle spawn unit in group to reduce computation
                                     character = this_reinforcement[0]
 
-                                    data = self.character_list[character] | {"Team": team, "ID": character,
+                                    data = self.character_list[character] | {"Team": team, "ID": character, "unit_id": this_reinforcement[4],
                                                                              "base_pos": (team_state["start_pos"],
                                                                                           Default_Battle_Ground_Pos)}
 

@@ -17,6 +17,8 @@ def character_die(self, character, retreat=False):
 
     self.group_character.remove(character)
 
+    if self.die_moveset:
+    
     # return supply when die or retreat, summon does not give supply
     if not self.is_summon:
         if retreat:

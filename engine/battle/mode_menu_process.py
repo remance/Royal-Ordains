@@ -7,8 +7,11 @@ if TYPE_CHECKING:
 
 import sys
 
+from types import MethodType
+
 from pygame import quit as pg_quit
 
+from engine.uioutergrand.uioutergrand import UIOuterGrand
 from engine.uimenu.uimenu import ListAdapter
 from engine.utils.common import edit_config
 
@@ -82,8 +85,7 @@ def mode_menu_process(self: Battle):
                 sys.exit()
             elif input_popup == "end_battle":
                 self.back_to_battle_state()
-                if self.auto_battle:
-                    return  # TODO add here updated battle state to return for auto battle state
+                auto_battle = self.auto_battle
                 return False
 
         elif self.input_cancel_button.event_press or self.esc_press:

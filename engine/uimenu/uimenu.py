@@ -462,7 +462,7 @@ class FactionSelector(UIMenu):
         self.is_popup = is_popup
         self.use_culture = use_culture
         if use_culture:
-            self.faction_coas = {key: value["small"] for key, value in self.game.sprite_data.culture_coas.items() if
+            self.faction_coas = {key: value["small"] for key, value in self.game.sprite_data.culture_icons.items() if
                                  key in self.game.stat_data.culture_list}
 
             free_coa = self.faction_coas["free"]
@@ -573,7 +573,7 @@ class CharacterSelector(UIMenu):
         self._layer = 11
         UIMenu.__init__(self)
         self.character_portraits = self.game.sprite_data.character_portraits
-        self.culture_coas = self.game.sprite_data.culture_coas
+        self.culture_icons = self.game.sprite_data.culture_icons
         self.strategy_icons = self.game.sprite_data.strategy_icons
         self.character_list = self.game.character_list
         self.race_list = self.game.race_list
@@ -680,10 +680,10 @@ class CharacterSelector(UIMenu):
             if character_data["Culture"]:
                 character_text.append((grab_text(("ui", "info_header_culture")),
                                        {self.grab_text(("culture", character_data["Culture"], "Name")):
-                                            self.culture_coas[character_data["Culture"]]["mini"]} if
-                                       character_data["Culture"] in self.culture_coas else
+                                            self.culture_icons[character_data["Culture"]]["mini"]} if
+                                       character_data["Culture"] in self.culture_icons else
                                        {self.grab_text(("culture", character_data["Culture"], "Name")):
-                                            self.culture_coas["default"]["mini"]}))
+                                            self.culture_icons["default"]["mini"]}))
             if character_data["Recruit From"]:
                 character_text.append((grab_text(("ui", "info_header_recruit")),
                                        {self.grab_text(("building", character_data["Recruit From"], "Name")):
@@ -838,7 +838,7 @@ class CustomTeamSetupUI(UIMenu):
         """UI to setup team for custom battle, since it is for custom battle use
         culture instead of faction to setup army"""
         UIMenu.__init__(self)
-        self.culture_coas = self.game.sprite_data.culture_coas
+        self.culture_icons = self.game.sprite_data.culture_icons
         self.font = self.game.preset_name_font
         self.note_font = self.game.note_font
         self.font_width = self.font.size("a")[0]
@@ -966,11 +966,11 @@ class CustomTeamSetupUI(UIMenu):
         _, removed_team_army_index = self.game.check_custom_team_fund(specific_team=self.team)
         for index in range(5):
             if self.team_setup[index]["culture"]:
-                self.image.blit(self.culture_coas[self.team_setup[index]["culture"]]["small"],
+                self.image.blit(self.culture_icons[self.team_setup[index]["culture"]]["small"],
                                 self.culture_coa_rects[index])
             if index in removed_team_army_index[self.team]:
                 # blacken culture icon to show not enough gold to employ this army
-                self.image.blit(self.culture_coas["no_gold"]["small"],
+                self.image.blit(self.culture_icons["no_gold"]["small"],
                                 self.culture_coa_rects[index])
 
     def change_player_control(self):
@@ -985,7 +985,7 @@ class CustomTeamSetupUI(UIMenu):
         self.image.blit(self.circle, self.culture_coa_rects[index])
         self.remove_from_ui_updater(self.game.custom_team_army_buttons[self.team][index])
         if self.team_setup[index]["culture"]:
-            self.image.blit(self.culture_coas[self.team_setup[index]["culture"]]["small"],
+            self.image.blit(self.culture_icons[self.team_setup[index]["culture"]]["small"],
                             self.culture_coa_rects[index])
         if self.team_setup[index]["culture"] and self.team_setup[index]["culture"] != "random":
             self.add_to_ui_updater(self.game.custom_team_army_buttons[self.team][index])
@@ -2119,7 +2119,7 @@ class GrandFactionShowCase(UIMenu):
         self.character_portraits = self.game.sprite_data.character_portraits
         self.character_list = self.game.character_list
         self.race_list = self.game.race_list
-        self.culture_coas = self.game.sprite_data.culture_coas
+        self.culture_icons = self.game.sprite_data.culture_icons
         self.image = Surface((900 * self.screen_scale_width, 1200 * self.screen_scale_height))
         self.image.fill((255, 255, 255))
         self.base_image = self.image.copy()
@@ -2133,7 +2133,7 @@ class GrandFactionShowCase(UIMenu):
                 center=(x * self.screen_scale_width, 1000 * self.screen_scale_height)) for x in (150, 350, 550, 750)]}
 
         self.culture = None
-        self.culture_rect = self.culture_coas[tuple(self.culture_coas.keys())[0]]["small"].get_rect(center=(
+        self.culture_rect = self.culture_icons[tuple(self.culture_icons.keys())[0]]["small"].get_rect(center=(
             self.image.get_width() / 2, 600 * self.screen_scale_height))
 
         self.rect = self.image.get_rect(topright=self.game.custom_preset_culture_selector.rect.bottomright)
@@ -2147,7 +2147,7 @@ class GrandFactionShowCase(UIMenu):
         self.showcase = {"ruler": [ruler], "leader": [], "troop": []}
 
         self.culture = faction_data["Culture"]
-        culture_coa = self.culture_coas[faction_data["Culture"]]["small"]
+        culture_coa = self.culture_icons[faction_data["Culture"]]["small"]
         self.image.blit(culture_coa, self.culture_rect)
 
         for index, character in enumerate(faction_data["Showcase Leader"]):

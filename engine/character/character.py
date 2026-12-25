@@ -105,9 +105,6 @@ class BaseCharacter:
                  is_summon: bool = False) -> None:
         """Common base character with no sprite variable"""
         self.game_id = game_id  # object ID for reference
-        self.unit_game_id = None
-        if "game_id" in character_data:
-            self.unit_game_id = character_data["game_id"]
 
         # these two commands require replacement of x_momentum and direction, so can not be used as class variable
         self.walk_command_action = {"name": "Walk", "movable": True, "walk": True, "interruptable": True}
@@ -526,6 +523,8 @@ class CombatCharacter(NonCombatCharacter):
                                     is_commander=is_commander)
         if additional_layer != "main":
             self.main_character = None
+            
+        self.unit_id = load_current_state["unit_id"]
         self.sub_characters = []
 
         self.indicator = None
@@ -592,15 +591,9 @@ class CombatCharacter(NonCombatCharacter):
                 self.ai_combat = MethodType(ai_combat_dict[self.ai_behaviour], self)
 
         if load_current_state:  # assign value from loaded state to variable
-            self.health = load_current_state["health"]
-            self.resource = load_current_state["resource"]
-            self.status_duration = load_current_state["status_duration"]
-            self.moveset_cooldown = load_current_state["moveset_cooldown"]
-            self.commander_order = load_current_state["commander_order"]
-            self.base_pos = Vector2(load_current_state["base_pos"])
-            self.active = load_current_state["active"]
+            self.from_dict()
             self.status_update(specific_dt=0)
-        else:  # character not from loaded state create sub charaacters if any
+        else:  # character not from loaded state create sub characters if any
             if character_data["Sub Characters"]:  # add sub characters
                 for character in character_data["Sub Characters"]:
                     sub_battle_character = SubCombatCharacter(
@@ -616,6 +609,23 @@ class CombatCharacter(NonCombatCharacter):
             self.icon = self.battle.character_portraits[character_data["ID"]]["small"]
             self.command_icon = self.battle.character_portraits[character_data["ID"]]["mini"]["right"]
 
+    def from_dict(self, load_current_state: dict):
+        self.health = load_current_state["health"]
+        self.resource = load_current_state["resource"]
+        self.status_duration = load_current_state["status_duration"]
+        self.moveset_cooldown = load_current_state["moveset_cooldown"]
+        self.sub_moveset_cooldown = load_current_state["sub_moveset_cooldown"]
+        self.commander_order = load_current_state["commander_order"]
+        self.active = load_current_state["active"]
+        
+    def to_dict(self) -> dict:
+        return {"health": self.health,
+                "resource": self.resource, "status_duration": self.status_duration,
+                "moveset_cooldown": self.moveset_cooldown,
+                "commander_order": self.commander_order,
+                "active": self.active,
+                }
+    
     def update(self, dt: float):
         """Character battle update, run when cutscene not playing"""
         if self.health:  # only run these when not dead
@@ -720,6 +730,8 @@ class CombatCharacter(NonCombatCharacter):
                 if done and not self.x_momentum and not self.y_momentum:
                     # finish die animation and no momentum left
                     if not self.is_sub_character and not self.no_corpse:
+                        if self.battle.auto_battle:  # add corpse data to auto battle for when player re-enter battle again
+                            self.battle.auto_battle.battle_state["corpse"].append((self.char_id, self.direction, tuple(self.base_pos)))
                         self.battle.scene.full_scene_image.blit(self.image, self.rect)  # blit corpse into main scene
                     if self.is_leader and not self.no_spirit:
                         self.current_action = self.spirit_command_action
@@ -779,7 +791,7 @@ class AirCombatCharacter(CombatCharacter):
     move_logic = air_move_logic
     die = air_die
 
-    def __init__(self, game_id: int, character_data: dict):
+    def __init__(self, game_id: int, character_data: dict, load_current_state: None | dict = None):
         """
         SubBattleCharacter object represent a battle character that is linked to a main BattleCharacter
 
@@ -789,7 +801,7 @@ class AirCombatCharacter(CombatCharacter):
         """
         self.active = False
         self.enter_delay = 0
-        CombatCharacter.__init__(self, game_id, character_data)
+        CombatCharacter.__init__(self, game_id, character_data, load_current_state=load_current_state)
         self.all_team_enemy_collision_grids = self.battle.all_team_air_enemy_collision_grids
         self.character_type = "air"
         self.enemy_collision_grids = self.air_enemy_collision_grids
@@ -821,7 +833,7 @@ class AirCombatCharacter(CombatCharacter):
 class CommanderCombatCharacter(CombatCharacter):
     die = commander_die
 
-    def __init__(self, game_id: int, character_data: dict):
+    def __init__(self, game_id: int, character_data: dict, load_current_state: None | dict = None):
         """
         CommanderBattleCharacter object represent the team commander
 
@@ -829,7 +841,8 @@ class CommanderCombatCharacter(CombatCharacter):
         They will no longer fight and instead retreat from battle.
         """
         self.total_power_score = 0
-        CombatCharacter.__init__(self, game_id, character_data, is_commander=True, additional_layer=100000000)
+        CombatCharacter.__init__(self, game_id, character_data, is_commander=True, additional_layer=100000000,
+                                 load_current_state=load_current_state)
         max_ai_commander_range = self.ai_max_attack_range
         for strategy in self.battle.all_team_state[self.team]["strategy_cooldown"]:
             strategy_stat = self.battle.strategy_list[strategy]

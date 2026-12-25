@@ -167,18 +167,18 @@ class DataSprite(GameData):
                 self.character_portraits[file]["mini"] = {"right": mini_portrait,
                                                           "left": flip(mini_portrait, True, False)}
 
-            culture_coas = load_images(self.data_dir, subfolder=("ui", "culture_ui"))
-            self.culture_coas = {}
-            for file, image in culture_coas.items():
-                self.culture_coas[file] = {"culture_ui": smoothscale(image, (
+            culture_icons = load_images(self.data_dir, subfolder=("ui", "culture_ui"))
+            self.culture_icons = {}
+            for file, image in culture_icons.items():
+                self.culture_icons[file] = {"culture_ui": smoothscale(image, (
                     image.get_width() * self.screen_scale_width, image.get_height() * self.screen_scale_height))}
-                self.culture_coas[file]["small"] = smoothscale(
+                self.culture_icons[file]["small"] = smoothscale(
                     image, (200 * self.screen_scale_width, 200 * self.screen_scale_height))
-                self.culture_coas[file]["tiny"] = smoothscale(
+                self.culture_icons[file]["tiny"] = smoothscale(
                     image, (150 * self.screen_scale_width, 150 * self.screen_scale_height))
-                self.culture_coas[file]["mini"] = smoothscale(
+                self.culture_icons[file]["mini"] = smoothscale(
                     image, (100 * self.screen_scale_width, 100 * self.screen_scale_height))
-                self.culture_coas[file]["text"] = smoothscale(
+                self.culture_icons[file]["text"] = smoothscale(
                     image, (60 * self.screen_scale_width, 60 * self.screen_scale_height))
 
             self.weather_matter_images = {}
