@@ -146,34 +146,13 @@ def load_effect_sprite_data(current_data_dir, part_type, part_name, sprite_pool)
     if part_type not in sprite_pool:
         sprite_pool[part_type] = {}
     if part_name not in sprite_pool[part_type]:
-        sprite_pool[part_type][part_name] = {}
-
-        images = {}
+        sprite_pool[part_type][part_name] = []
 
         file_list = [item for item in listdir(Path(join(current_data_dir, "animation", "sprite", "effect", part_type)))]
 
+        print(file_list)
         for file_name in file_list:
-            if part_name in file_name:
-                images[part_name] = load_image(current_data_dir, file_name, (1, 1),
-                                               ("animation", "sprite", "effect", part_type))
-
-        true_name_list = []
-        for key, value in images.items():
-            if key.split("_")[-1].isdigit():
-                true_name = " ".join([string for string in key.split("_")[:-1]]) + "#"
-            else:
-                true_name = key
-            if true_name not in true_name_list:
-                true_name_list.append(true_name)
-
-        for true_name in sorted(set(true_name_list)):  # create effect animation list
-            final_name = true_name
-            if "#" in true_name:  # has animation to play
-                final_name = true_name[:-1]
-                sprite_animation_list = [value for key, value in images.items() if final_name ==
-                                         " ".join([string for string in key.split("_")[:-1]])]
-            else:  # single frame animation
-                sprite_animation_list = [value for key, value in images.items() if
-                                         final_name == key]
-
-            sprite_pool[part_type][part_name] = sprite_animation_list
+            file_part_name: str = ".".join(file_name.split(".")[:-1])
+            if part_name == file_part_name or part_name == "_".join(file_part_name.split("_")[:-1]):
+                sprite_pool[part_type][part_name].append(load_image(current_data_dir, file_name, (1, 1),
+                                            ("animation", "sprite", "effect", part_type)))

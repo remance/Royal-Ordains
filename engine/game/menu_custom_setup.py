@@ -246,7 +246,7 @@ def menu_custom_setup(self: Game):
                 else:
                     custom_team_army[1][0].supply = self.team1_supply_limit_custom_battle
                     custom_team_army[2][0].supply = self.team2_supply_limit_custom_battle
-                    all_team_state = {0: {"faction": "free", "culture": "free",
+                    battle_state = {"team": {0: {"faction": "free", "culture": "free",
                                       "strategy_resource": 0, "start_pos": 0.5, "air_group": [],
                                       "active_leader": 0, "strategy": [], "strategy_cooldown": {},
                                       "main_army": None, "reinforcement_army": []},
@@ -263,15 +263,15 @@ def menu_custom_setup(self: Game):
                                       "start_pos": 1, "air_group": [],
                                       "active_leader": 0, "strategy": [], "strategy_cooldown": {},
                                       "main_army": custom_team_army[2][0],
-                                      "reinforcement_army": custom_team_army[2][1:]}}
+                                      "reinforcement_army": custom_team_army[2][1:]}}}
                     player = None
                     if self.custom_team_players[1] == "player":
                         player = 1
                     elif self.custom_team_players[2] == "player":
                         player = 2
-                    self.start_battle(None, "main", self.selected_custom_stage_battle, all_team_state, player,
-                                      self.grab_text(("ui", "info_text_custom_battle")),
-                                      custom_stage_data={"mode": "custom",
+                    self.start_battle(None, "main", battle_state, player,
+                                      custom_stage_data={"stage": self.selected_custom_stage_battle,
+                                                         "mode": "custom",
                                                          "weather": (self.selected_weather_custom_battle,
                                                                      self.selected_weather_strength_custom_battle)},
                                       setup_battle=True)

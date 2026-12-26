@@ -110,7 +110,6 @@ def conduct_troop_call(self: AIBattleCommander):
                 current_info["own_air_group"][True]["fighter"].keys())
 
             air_to_call = set()
-            # print(air_bomber_available_to_call, air_bomber_active, air_interceptor_available_to_call, air_interceptor_active)
             if air_bomber_available_to_call and self.commander_air_prefer >= uniform(0, 50):
                 for air_group in air_bomber_available_to_call:
                     if self.aggressive > uniform(0, 10):

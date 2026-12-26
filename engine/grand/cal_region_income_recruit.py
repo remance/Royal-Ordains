@@ -65,12 +65,12 @@ def cal_region_income_recruit(self: Grand, faction_id: str, region_id: str, cont
                         recruit_list["air"] += [item for item in building_stat["Air Recruit"] if
                                                 item not in recruit_list["air"]]
 
-                    if building_stat["Leader Reinforcement"]:
-                        garrison_state["leader"] += building_stat["Leader Reinforcement"]
-                    if building_stat["Troop Reinforcement"]:
-                        garrison_state["troop"] += building_stat["Troop Reinforcement"]
-                    if building_stat["Air Reinforcement"]:
-                        garrison_state["air"] += building_stat["Air Reinforcement"]
+                    if building_stat["Leader Garrison"]:
+                        garrison_state["leader"] += building_stat["Leader Garrison"]
+                    if building_stat["Troop Garrison"]:
+                        garrison_state["troop"] += building_stat["Troop Garrison"]
+                    if building_stat["Air Garrison"]:
+                        garrison_state["air"] += building_stat["Air Garrison"]
                     if building_stat["Garrison Strategy"]:
                         garrison_state["strategy"].append(building_stat["Garrison Strategy"])
 

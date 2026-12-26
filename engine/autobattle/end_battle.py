@@ -20,12 +20,12 @@ def end_battle(self: AutoBattle, winning_team: int):
     current_campaign_state = grand.current_campaign_state
     if winning_team_state["faction"] == grand.player_faction:
         grand.grand_notification_ui.modify_notification_list(
-            ("event_good", grab_text(("ui", "info_text_victory_at")) + battle_state["name"][0] + battle_state["name"][1],
+            ("event_good", grab_text(("ui", "info_text_victory_at")) + battle_state["name"],
              grand.turn_text, battle_state["base_pos"]),
             "add", "eventlog")
     elif losing_team_state["faction"] == grand.player_faction:
         grand.grand_notification_ui.modify_notification_list(
-            ("event_bad", grab_text(("ui", "info_text_defeat_at")) + battle_state["name"][0] + battle_state["name"][1],
+            ("event_bad", grab_text(("ui", "info_text_defeat_at")) + battle_state["name"],
              grand.turn_text, battle_state["base_pos"]),
             "add", "eventlog")
 

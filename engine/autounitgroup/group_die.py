@@ -2,6 +2,8 @@ from engine.utils.common import clean_object
 
 
 def group_die(self):
+    if self.die_moveset:
+        self.perform_moveset(self.die_moveset)
     self.remove_from_battle()
     self.kill()
     clean_object(self)

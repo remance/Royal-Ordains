@@ -40,15 +40,20 @@ def move_logic(self, dt: float, done: bool):
             move *= speed * dt
             new_pos = base_pos + move
             if not self.travel_spin:
-                self.angle = set_rotate(base_pos, new_pos)
+                new_angle = set_rotate(base_pos, new_pos)
+                if abs(self.angle - new_angle) > 10:
+                    self.renew_sprite = True
+                    self.angle = new_angle
             else:  # spin while travel instead of angle to front direction
-                self.angle += (dt * 1000)
-                if self.angle >= 360:
-                    self.angle = 0
+                new_angle = self.angle + (dt * 1000)
+                if new_angle >= 360:
+                    new_angle = 0
+                self.renew_sprite = True
+                self.angle = new_angle
             self.base_pos = new_pos
             self.travel_progress += move[0]
             self.pos = Vector2(new_pos[0] * self.screen_scale_width, new_pos[1] * self.screen_scale_height)
-            self.renew_sprite = True
+            
             if self.ignore_ground:
                 self.travel_distance -= move.length()
                 if new_pos.distance_to(self.base_target_pos) < 100:

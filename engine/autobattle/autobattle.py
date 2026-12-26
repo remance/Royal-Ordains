@@ -14,7 +14,7 @@ from engine.battle.call_reinforcement_to_battle import call_reinforcement_to_bat
 from engine.autobattle.create_auto_air_group import create_auto_air_group
 from engine.battle.distribute_end_battle_supply import distribute_end_battle_supply
 from engine.constants import (Battle_Second_In_Round, Battle_Supply_Transfer_Rate, Team_Start_x_Distance,
-                              Default_Screen_Width, Default_Battle_Ground_Pos)
+                              Default_Battle_Ground_Pos)
 
 from engine.weather.weather import Weather
 
@@ -65,8 +65,6 @@ class AutoBattle:
         self.all_team_ground_enemy_collision_grids = {team: [[[]]] for team in team_list}
         self.all_team_air_enemy_collision_grids = {team: [[[]]] for team in team_list}
 
-        stage_len = battle_state["stage_size"]
-
         self.team1_call_leader_cooldown_reinforcement = {}
         self.team1_call_troop_cooldown_reinforcement = {}
 
@@ -75,7 +73,8 @@ class AutoBattle:
 
         self.current_weather = Weather(self, 1, 1, 0)
 
-        self.base_stage_end = stage_len * Default_Screen_Width
+        stage_len = battle_state["stage_len"]
+        self.base_stage_end = battle_state["base_stage_end"]
         self.last_grid = 1  # auto battle use only 1 grid
         self.last_char_game_id = 0
 
@@ -90,7 +89,6 @@ class AutoBattle:
             else:
                 start_x = self.base_stage_end - Team_Start_x_Distance
             data["Team"] = team
-            data["ID"] = self.all_team_state[team]["main_army"].commander_id
             data["base_pos"] = (start_x, Default_Battle_Ground_Pos)
 
             self.add_auto_character(team, data, is_commander=True)

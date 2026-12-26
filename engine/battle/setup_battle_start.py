@@ -1,17 +1,40 @@
-from typing import Any
+from random import randint
 from engine.constants import Default_Screen_Width
 
 
-def setup_battle_start(self, campaign, stage, all_team_state, battle_state=None):
-    """setup battle used for both auto and manual"""
-    if not battle_state:
-        # not already loaded battle stage
+def setup_battle_start(self, campaign: str, battle_state: dict, custom_stage_data: dict):
+    """setup battle used for both auto and custom battle"""
+    
+    team_1_army = battle_state["team"][1]["main_army"]
+    current_region = team_1_army.current_region
+    if "stage" in custom_stage_data:  # manual custom battle
+        stage = custom_stage_data["stage"]
         self.map_data.read_map_data(campaign, stage)
-        stage_len: int = len(
+        battle_name = self.grab_text(("ui", "info_text_custom_battle"))
+        stage_len = len(
             [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-    else:
-        stage_len = battle_state["stage_size"]
-    base_stage_end: int | Any = stage_len * Default_Screen_Width
+    elif team_1_army.base_pos != self.grand.region_list[current_region]["Settlement POS"]:
+        # fight outside of settlement, used random generated template
+        stage = self.grand.region_list[current_region]["Route Stage Template"]
+        self.map_data.read_map_data(campaign, stage)
+        stage_len = randint(stage[1], stage[2])
+
+        battle_name = self.grab_text(("ui", "info_text_battle_of")) + self.grab_text(("region", current_region, "Name"))
+    else:  # use specific stage preset
+        stage = current_region
+        self.map_data.read_map_data(campaign, stage)
+        stage_len = len(
+            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
+
+        battle_name = self.grab_text(("ui", "info_text_siege_of")) + self.grab_text(("region", current_region, "Name"))
+    
+    base_stage_end = stage_len * Default_Screen_Width
+    
+    all_team_state = battle_state["team"]
+    battle_state["base_stage_end"] = base_stage_end
+    battle_state["stage_len"] = stage_len
+    battle_state["stage"] = stage
+    battle_state["name"] = battle_name
 
     for team, team_state in all_team_state.items():
         team_state["leader_call_list"] = []

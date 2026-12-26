@@ -108,7 +108,7 @@ class DataStat(GameData):
                 for n, i in enumerate(row):
                     row = stat_convert(row, n, i, tuple_column=tuple_column, dict_column=dict_column)
                 character_id = row[0]
-                self.character_list[character_id] = {header[index + 1]: stuff for index, stuff in enumerate(row[1:])}
+                self.character_list[character_id] = {header[index]: stuff for index, stuff in enumerate(row)}
                 item_row = self.character_list[character_id]
                 item_row["Move"] = {}
                 item_row["Behaviour Class"] = str(item_row["AI Behaviour"]) + "_" + str(item_row["Class"])
@@ -263,8 +263,8 @@ class DataStat(GameData):
                   encoding="utf-8", mode="r") as edit_file:
             rd = tuple(csv.reader(edit_file, quoting=csv.QUOTE_ALL))
             header = rd[0]
-            tuple_column = ("Settlement Root", "Leader Reinforcement", "Troop Reinforcement",
-                            "Air Reinforcement", "Leader Recruit", "Troop Recruit", "Air Recruit", "Technology",
+            tuple_column = ("Settlement Root", "Leader Garrison", "Troop Garrison",
+                            "Air Garrison", "Leader Recruit", "Troop Recruit", "Air Recruit", "Technology",
                             "Requirement")
             tuple_column = [index for index, item in enumerate(header) if item in tuple_column]
             dict_column = ("Income Boost",)

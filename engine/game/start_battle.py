@@ -11,13 +11,13 @@ import gc
 from pygame.event import clear as clear_event
 
 
-def start_battle(self: Game, auto_battle: AutoBattle, campaign: str, stage: str, team_state: dict, player_team: None | int,
-                 battle_name: str, custom_stage_data: None | dict = None, setup_battle: bool = False):
+def start_battle(self: Game, auto_battle: AutoBattle, campaign: str,  battle_state: dict, player_team: None | int,
+                 custom_stage_data: None | dict = None, setup_battle: bool = False):
     # self.error_log.write("\n Map: " + str(self.map_selected) + "\n")
     self.loading_screen("start")
     if setup_battle:
-        self.battle.setup_battle_start(campaign, stage, team_state)
-    self.battle.prepare_new_stage(auto_battle, campaign, stage, team_state, player_team, battle_name, custom_stage_data)
+        self.battle.setup_battle_start(campaign, battle_state, custom_stage_data)
+    self.battle.prepare_new_stage(auto_battle, campaign, battle_state, player_team, custom_stage_data)
     self.battle.run_battle()  # run battle
     self.battle.exit_battle()  # run exit battle for previous one
 

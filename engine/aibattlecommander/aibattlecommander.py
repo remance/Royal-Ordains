@@ -111,7 +111,6 @@ class AIBattleCommander:
         self.enemy_reinforcement = ()
         self.start_pos = 0
         if self.own_team_state:
-            # print(self.own_team_state["air_group"])
             self.air_group = self.own_team_state["air_group"]
             self.own_strategy = tuple(self.own_team_state["strategy_cooldown"].keys())
             self.reinforcement = self.own_team_state["later_reinforcement"]

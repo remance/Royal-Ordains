@@ -54,16 +54,13 @@ def menu_main(self: Game):
                                               "troop": [["small_rabbit_sling", True], ["small_rabbit_spear", True],
                                                         ["small_rabbit_spear", True], ],
                                               "air": [["castle_human_air_flying_monk", True],
-                                                      ["small_eagle_air_stone", True]]}, supply=10000)
-        self.custom_team_army[2][0].__init__("", "castle", "castle", "death_undead_leader_lich",
-                                             {"leader": [["leader_elmaliern", True], ],
-                                              "troop": [["death_cat_necromancer", True], ["death_undead_zombie", True],
-                                                        ["death_undead_ghoul", True],
-                                                        ["death_undead_grave_knight", True],
-                                                        ["death_undead_zombie", True], ],
-                                              "air": [["death_gargoyle_air", True]]}, supply=10000)
-        self.custom_team_army[2][1].__init__("", "castle", "castle", "death_undead_leader_lich",
-                                             {"leader": [], "troop": [["death_undead_zombie", True], ], "air": []},
+                                                      ["castle_cat_air_rocket_bomb", True]]}, supply=10000)
+        self.custom_team_army[2][0].__init__("", "castle", "castle", "small_rabbit_leader_banner",
+                                             {"leader": [["small_rabbit_leader_banner", True], ],
+                                              "troop": [],
+                                              "air": []}, supply=10000)
+        self.custom_team_army[2][1].__init__("", "castle", "castle", "small_rabbit_leader_banner",
+                                             {"leader": [], "troop": [["small_rabbit_leader_banner", True], ], "air": []},
                                              supply=700)
 
         for army in self.custom_team_army[1][2:]:
@@ -74,7 +71,7 @@ def menu_main(self: Game):
                                              "air": [[], [], [], [], []]})
 
         stage_stat = {}
-        team_state = {
+        battle_state = {"team":{
             0: {"faction": "free", "culture": "free", "strategy_resource": 0, "start_pos": 0.5, "air_group": [],
                 "active_leader": 0,
                 "strategy": [], "strategy_cooldown": {},
@@ -91,11 +88,10 @@ def menu_main(self: Game):
                 "strategy_resource": 0, "start_pos": 1, "air_group": [],
                 "active_leader": 0, "strategy": [], "strategy_cooldown": {},
                 "main_army": self.custom_team_army[2][0],
-                "reinforcement_army": self.custom_team_army[2][1:2]}}
+                "reinforcement_army": self.custom_team_army[2][1:2]}}}
 
-        self.start_battle(None, "main", "test", team_state, 1,
-                          self.grab_text(("ui", "info_text_custom_battle")),
-                          setup_battle=True)
+        self.start_battle(None, "main", battle_state, 1, setup_battle=True, 
+                          custom_stage_data={"stage": "stage_custom1", "mode": "test"})
 
     elif self.option_button.event_press:  # change main menu to option menu
         self.menu_mode = "option"

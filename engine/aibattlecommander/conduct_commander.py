@@ -145,7 +145,7 @@ def conduct_commander(self: AIBattleCommander):
     commander_what_to_do = "aggressive"
     if self.defensive >= safety_first * 0.7:
         commander_what_to_do = "support"
-        if self.defensive >= safety_first * 0.4:
+        if self.defensive >= safety_first * 0.2:
             commander_what_to_do = "far_support"
             if self.defensive >= safety_first:
                 commander_what_to_do = "observe"
@@ -168,7 +168,7 @@ def conduct_commander(self: AIBattleCommander):
             closest_enemy_distance_to_camp = current_info["closest_enemy_distance_to_camp"][1]
         optimal_ai_commander_range = commander_character.optimal_ai_commander_range
         if closest_enemy_distance_to_camp < optimal_ai_commander_range:
-            # enemy closer to camp
+            # enemy closer to camp, find position based on that instead
             if "far_" in commander_what_to_do:
                 if abs(commander_base_posx - start_pos) > 200:
                     commander_character.issue_commander_order(("move", start_pos))

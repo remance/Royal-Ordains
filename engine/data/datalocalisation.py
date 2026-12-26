@@ -109,7 +109,7 @@ class DataLocalisation:
                 return self.inner_grab_text(key, "en", text_data)
         except KeyError:  # no translation found
             # print(str(key) + " This key list is not found in " + self.language + " data")
-            # self.game.error_log.write(str(key) + " This key list is not found in " + self.language + " data")
+            self.game.error_log.write(str(key) + " This key list is not found in " + self.language + " data")
             return str(key)
             # try:  # key in language not found now search english
             #     return self.inner_grab_text(key, "en", text_data)

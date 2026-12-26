@@ -28,7 +28,8 @@ from engine.character.health_resource_logic import health_resource_logic, air_he
 from engine.character.issue_commander_order import issue_commander_order
 from engine.character.move_logic import move_logic, sub_move_logic, air_move_logic
 from engine.character.pick_animation import pick_animation, pick_cutscene_animation
-from engine.character.play_animation import (play_battle_animation, play_cutscene_animation, play_showcase_animation)
+from engine.character.play_animation import (play_battle_animation, play_cutscene_animation, play_showcase_animation, 
+                                             check_independent_effect_trigger)
 from engine.character.reset_sprite import reset_sprite, battle_reset_sprite
 from engine.character.rotate_logic import rotate_logic
 from engine.character.status_update import status_update
@@ -283,6 +284,7 @@ class NonCombatCharacter(Sprite, BaseCharacter):
     character_event_process = character_event_process
     check_ai_condition = check_ai_condition
     check_draw = check_draw
+    check_independent_effect_trigger = check_independent_effect_trigger
     die = die
     finish_animation = finish_animation
     get_damage = get_damage
@@ -524,7 +526,7 @@ class CombatCharacter(NonCombatCharacter):
         if additional_layer != "main":
             self.main_character = None
             
-        self.unit_id = load_current_state["unit_id"]
+        self.unit_id = None
         self.sub_characters = []
 
         self.indicator = None
@@ -591,7 +593,7 @@ class CombatCharacter(NonCombatCharacter):
                 self.ai_combat = MethodType(ai_combat_dict[self.ai_behaviour], self)
 
         if load_current_state:  # assign value from loaded state to variable
-            self.from_dict()
+            self.from_dict(load_current_state=load_current_state)
             self.status_update(specific_dt=0)
         else:  # character not from loaded state create sub characters if any
             if character_data["Sub Characters"]:  # add sub characters
@@ -610,11 +612,11 @@ class CombatCharacter(NonCombatCharacter):
             self.command_icon = self.battle.character_portraits[character_data["ID"]]["mini"]["right"]
 
     def from_dict(self, load_current_state: dict):
+        self.unit_id = load_current_state["unit_id"]
         self.health = load_current_state["health"]
         self.resource = load_current_state["resource"]
         self.status_duration = load_current_state["status_duration"]
         self.moveset_cooldown = load_current_state["moveset_cooldown"]
-        self.sub_moveset_cooldown = load_current_state["sub_moveset_cooldown"]
         self.commander_order = load_current_state["commander_order"]
         self.active = load_current_state["active"]
         
@@ -868,6 +870,7 @@ class ShowcaseCharacter(NonCombatCharacter):
         second: stat with all effect (e.g., attack), this is their stat after applying weather, and status effect
         """
         self.sub_characters = []
+        self.team = 0
 
         self.animation_frame_play_time = self.Base_Animation_Frame_Play_Time
         self.final_animation_frame_play_time = self.animation_frame_play_time

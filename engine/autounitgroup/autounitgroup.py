@@ -11,7 +11,7 @@ from types import MethodType
 from pygame import Vector2
 from pygame.sprite import Sprite
 
-from engine.autounitgroup.ai_combat import auto_ai_combat_dict
+from engine.autounitgroup.ai_combat import auto_ai_combat_dict, perform_moveset, find_sub_character_move_to_attack
 from engine.autounitgroup.ai_logic import auto_ai_logic
 from engine.autounitgroup.ai_move import auto_move_to_target_order, auto_ai_move_dict, auto_move_away_from_enemy
 from engine.autounitgroup.ai_retreat import auto_ai_retreat_dict
@@ -44,6 +44,8 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     move_to_target_order = auto_move_to_target_order
     battle_character_enter_stage = battle_character_enter_stage
     remove_from_battle = remove_from_battle
+    perform_moveset = perform_moveset
+    find_sub_character_move_to_attack = find_sub_character_move_to_attack
     get_near_enemy = get_near_enemy
 
     # static variable
@@ -59,7 +61,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if not specific_number:
             specific_number = character_data["Arrive Per Call"]
         if not is_summon:
-            self.group_character = [{"health": self.health, "group_pos": index * 30}
+            self.group_character = [{"health": self.health, "group_pos": index * character_data["Respond Time"] * 100}
                                     for index, unit in enumerate(range(specific_number))]
         else:
             self.group_character = [{"health": self.health, "group_pos": 0}]

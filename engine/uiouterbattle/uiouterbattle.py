@@ -600,7 +600,7 @@ class BattleHelper(UIOuterBattle):
         self.helper_rect = self.helper_images["castle"]["normal"].get_rect(topleft=(50 * self.screen_scale_width, 0))
         self.helper_time_selector_rect = self.helper_images["castle"]["time_1"].get_rect(
             topleft=(150 * self.screen_scale_width, 0))
-        self.time_option = 2
+        self.time_option = 0
         self.time_text = None
         self.weather = None
         self.wind_angle = None
@@ -619,8 +619,7 @@ class BattleHelper(UIOuterBattle):
     def setup(self):
         self.battle_name = self.battle.battle_name
         self.time_text = None
-        self.time_option = 2
-        self.battle.game_speed = self.time_choice[self.time_option]
+        self.time_option = self.time_choice.index(self.battle.game_speed)
         self.reset_image()
 
     def battle_end(self, result):

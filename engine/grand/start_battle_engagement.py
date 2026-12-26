@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from engine.constants import Default_Screen_Width
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -36,23 +37,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
             if army.belong_to_player_faction and not army.is_garrison:
                 player_team = team
                 self.army_list_ui.reset_card(army)
-
-    current_region = team_1_army.current_region
-    if team_1_army.base_pos != self.region_list[current_region]["Settlement POS"]:
-        # fight outside of settlement, used random generated template
-        stage = self.region_list[current_region]["Route Stage Template"]
-        self.map_data.read_map_data(self.campaign, stage)
-        stage_len = randint(stage[1], stage[2])
-
-        battle_name = (self.grab_text(("ui", "info_text_battle_of")), self.grab_text(("region", current_region, "Name")))
-    else:  # use specific stage preset
-        stage = current_region
-        self.map_data.read_map_data(self.campaign, stage)
-        stage_len = len(
-            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-
-        battle_name = (self.grab_text(("ui", "info_text_siege_of")), self.grab_text(("region", current_region, "Name")))
-
+    
     campaign_battle_faction[base_pos] = [team_1_army.faction, team_2_army.faction]
 
     commander_1_stat = self.character_list[team_1_army.commander_id]
@@ -93,10 +78,8 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                                                "clever": commander_2_stat["Commander AI Cleverness"],
                                                "swift": commander_2_stat["Commander AI Swiftness"]},
                                  "unit": [], "later_reinforcement": {}}},
-                    "army": armies, "weather": None,
-                    "corpse": [], "stage": stage, "stage_size": stage_len, "name": battle_name,
-                    "base_pos": base_pos}
+                    "army": armies, "weather": None, "corpse": [], "base_pos": base_pos}
 
-    self.battle.setup_battle_start(self.campaign, stage, battle_state["team"], battle_state=battle_state)
+    self.battle.setup_battle_start(self.campaign, battle_state, {"mode": "grand"})
     campaign_battle_state["battles"][base_pos] = AutoBattle(battle_state)
     campaign_battle_state["battles"][base_pos].player_team = player_team

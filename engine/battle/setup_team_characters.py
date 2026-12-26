@@ -18,9 +18,10 @@ def setup_team_characters(self: Battle, stage_data: dict):
             # only auto battle has unit key in team state
             commander_unit = team_state["commander_unit"]
             if commander_unit:
-                data = unit.character_to_dict(commander_unit.group_character[0])
+                data = commander_unit.character_to_dict(commander_unit.group_character[0])
+                
                 data["Team"] = team
-                add_battle_char = CommanderCombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id], 
+                add_battle_char = CommanderCombatCharacter(self.last_char_game_id, data | self.character_list[commander_unit.char_id], 
                                                            load_current_state=data)
                 add_battle_char.enter_stage()
                 commander_char = add_battle_char
@@ -52,7 +53,6 @@ def setup_team_characters(self: Battle, stage_data: dict):
             else:
                 start_x = self.base_stage_end - Team_Start_x_Distance
             data["Team"] = team
-            data["ID"] = team_state["main_army"].commander_id
             if "POS" not in data:
                 data["POS"] = (start_x, Default_Battle_Ground_Pos)
 

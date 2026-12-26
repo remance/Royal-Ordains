@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from engine.constants import Phase_In_Turn
 from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 from typing import TYPE_CHECKING
 
@@ -288,7 +289,7 @@ class Battle:
         UIOuterBattle.remove_from_outer_ui_updater = self.remove_from_outer_ui_updater
 
         self.before_pause_game_speed = 1
-        self.game_speed = 1
+        self.game_speed = 0
         self.all_team_ally = {team: sprite.Group() for team in team_list}
         self.all_team_enemy = {team: sprite.Group() for team in team_list}  # for victory check
 
@@ -422,18 +423,18 @@ class Battle:
         self.cutscene_playing = None
         self.current_scene = 1
 
-    def prepare_new_stage(self, auto_battle, campaign, stage, team_state, player_team, battle_name,
+    def prepare_new_stage(self, auto_battle, campaign, battle_state, player_team,
                           custom_stage_data):
-        for message in self.inner_prepare_new_stage(auto_battle, campaign, stage, team_state, player_team, battle_name,
+        for message in self.inner_prepare_new_stage(auto_battle, campaign, battle_state, player_team,
                                                     custom_stage_data):
-            self.game.error_log.write("Start Stage:" + "." + str(stage))
+            self.game.error_log.write("Start Stage:" + "." + battle_state["name"])
             print(message, end="")
 
-    def inner_prepare_new_stage(self, auto_battle, campaign, stage, all_team_state, player_team, battle_name,
-                                custom_stage_data=None):
+    def inner_prepare_new_stage(self, auto_battle, campaign, battle_state, player_team, custom_stage_data=None):
         """Setup stuff when start new battle"""
         # Reset variables
         self.battle_time = 0.0
+        self.game_speed = 0
         self.cutscene_playing = None
         self.base_stage_end = 0
         self.effect_base_stage_end = 0
@@ -461,20 +462,17 @@ class Battle:
         self.current_music = None
         self.current_ambient = None
 
-        self.battle_name = battle_name
-        self.all_team_state = all_team_state
-        stage_len = len(
-            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-        self.base_stage_end = stage_len * Default_Screen_Width
+        self.battle_name = battle_state["name"]
+        self.all_team_state = battle_state["team"]
 
         self.campaign = campaign
-        self.stage = stage
+        self.stage = battle_state["stage"]
         self.player_team = player_team
 
         print("Start loading", self.stage)
         yield set_start_load(self, "stage setup")
 
-        stage_data = self.game.preset_map_data[stage]
+        stage_data = self.game.preset_map_data[self.stage]
 
         stage_object_data = stage_data["data"]
         stage_event_data = deepcopy(stage_data["event"])
@@ -493,22 +491,21 @@ class Battle:
             elif value["Type"] == "object":
                 StageObject(value["Object"], value["POS"])
 
-        if stage_event_data:  # add scene if event has a scene change event
-            for value in stage_data["event_data"]:
-                if value["Type"] == "bgchange":
-                    image = self.empty_scene_image
+        # if stage_event_data:  # add scene if event has a scene change event
+        #     for value in stage_data["event_data"]:
+        #         if value["Type"] == "bgchange":
+        #             image = self.empty_scene_image
 
-                    images = self.scene.images
+        #             images = self.scene.images
 
-                    if value["Object"] not in images:
-                        if exists(join(self.data_dir, "map", "scene", value["Object"] + ".png")):
-                            image = load_image(self.data_dir, value["Object"] + ".png", self.screen_scale,
-                                               ("map", "scene"))
-                        images[value["Object"]] = image
+        #             if value["Object"] not in images:
+        #                 if exists(join(self.data_dir, "map", "scene", value["Object"] + ".png")):
+        #                     image = load_image(self.data_dir, value["Object"] + ".png", self.screen_scale,
+        #                                        ("map", "scene"))
+        #                 images[value["Object"]] = image
 
-        stage_len = len(
-            [value for value in self.game.preset_map_data[stage]["data"].values() if "scene" in value["Type"]])
-        self.base_stage_end = stage_len * Default_Screen_Width
+        stage_len = battle_state["stage_len"]
+        self.base_stage_end = battle_state["base_stage_end"]
         self.effect_base_stage_end = self.base_stage_end + 20000
         self.stage_end = self.camera_center_x + ((stage_len - 1) * self.screen_width)
 
@@ -527,10 +524,10 @@ class Battle:
             for strategy in team_value["strategy_cooldown"]:
                 if self.strategy_list[strategy]["Summon"]:
                     battle_character_list += list(self.strategy_list[strategy]["Summon"].keys())
-            if "unit" in team_value and team_value["unit"]:
+            if "unit" in team_value and team_value["unit"]:  # manual control from auto battle with autounit existing
                 for unit in team_value["unit"]:
-                    if unit["ID"] not in battle_character_list:
-                        battle_character_list.append(unit["ID"])
+                    if unit.char_id not in battle_character_list:
+                        battle_character_list.append(unit.char_id)
 
             to_check = ([team_value["main_army"]] + team_value["reinforcement_army"])
             to_check = [item for item in to_check if item]
@@ -539,7 +536,7 @@ class Battle:
                 for follower_group in (army.army_followers["leader"], army.army_followers["troop"],
                                        army.army_followers["air"]):
                     for follower in follower_group:
-                        if follower[1] and follower[0] not in battle_character_list:
+                        if follower and follower[1] and follower[0] not in battle_character_list:
                             battle_character_list.append(follower[0])
 
         battle_character_list = self.check_battle_character_to_load(battle_character_list)
@@ -565,7 +562,7 @@ class Battle:
             self.remove_from_outer_ui_updater(self.fps_count)
         self.add_to_outer_ui_updater(self.always_command_ui)
         if self.player_team:
-            self.player_culture = all_team_state[self.player_team]["culture"]
+            self.player_culture = self.all_team_state[self.player_team]["culture"]
             self.player_input = MethodType(player_input_battle, self)
             self.add_to_outer_ui_updater(self.only_player_command_ui)
         else:  # no player in battle, use another method that does not allow some hotkey input
@@ -669,13 +666,12 @@ class Battle:
                                      value3[0]["Property"]["sound distance"],
                                      value3[0]["Property"]["shake value"]))
 
-        if custom_stage_data:
-            if custom_stage_data["mode"] == "custom":
-                if "weather" in custom_stage_data:  # add custom battle weather
-                    if 0 not in self.event_list:
-                        self.event_list[0] = {}
-                    self.event_list[0]["weather"] = (custom_stage_data["weather"][0], randint(145, 215),
-                                                     custom_stage_data["weather"][1])
+        if custom_stage_data["mode"] == "custom":
+            if "weather" in custom_stage_data:  # add custom battle weather
+                if 0 not in self.event_list:
+                    self.event_list[0] = {}
+                self.event_list[0]["weather"] = (custom_stage_data["weather"][0], randint(145, 215),
+                                                    custom_stage_data["weather"][1])
 
         if self.player_team:
             self.camera_center_pos = Vector2(self.all_team_state[self.player_team]["start_pos"] * self.screen_scale_width,
@@ -833,6 +829,7 @@ class Battle:
             return_state = self.mode_process()  # run code based on current state
             if return_state is not None:  # end battle
                 if self.auto_battle:
+                    self.grand.current_campaign_state["player_manual_battle_delay"] = Phase_In_Turn
                     if not return_state:  # player leave while battle still ongoing
                         for team, team_state in self.all_team_state.items():
                             # remove all previous unit before enter manual battle
@@ -845,21 +842,21 @@ class Battle:
                                 unit_id = character.unit_id
                                 team = character.team
                                 
-                                if character.is_commander:
-                                    commander_unit: AutoUnitGroup = self.all_team_state[team]["commander_unit"]
+                                # if character.is_commander:
+                                #     commander_unit: AutoUnitGroup = self.all_team_state[team]["commander_unit"]
                               
-                                    commander_unit.__init__(commander_unit, commander_unit.unit_id, character_data, is_commander=True, 
-                                                            load_current_state=character.to_dict())
-                                else:
-                                    if unit_id not in exist_unit_id[character.character_type]["team"]:
+                                #     commander_unit.__init__(commander_unit, commander_unit.unit_id, character_data, is_commander=True, 
+                                #                             load_current_state=character.to_dict())
+                                # else:
+                                #     if unit_id not in exist_unit_id[character.character_type]["team"]:
 
-                                        team_exist_unit_id[unit_id] = []
-                                        exist_unit = 
-                                for unit_id, unit_state in team_exist_unit_id.items():
-                                    self.auto_battle.add_auto_character()
-                                    AutoUnitGroup(unit_id, )
-                                    AirAutoUnitGroup()
-                                    exist_unit = team_state["unit"][team_exist_unit_id.index(unit_id)]
+                                #         team_exist_unit_id[unit_id] = []
+                                #         exist_unit = 
+                                # for unit_id, unit_state in team_exist_unit_id.items():
+                                #     self.auto_battle.add_auto_character()
+                                #     AutoUnitGroup(unit_id, )
+                                #     AirAutoUnitGroup()
+                                #     exist_unit = team_state["unit"][team_exist_unit_id.index(unit_id)]
                                 # recreate unit from manual battle
                 return return_state
                         
@@ -956,7 +953,7 @@ class Battle:
 
         # reset stuffs
         self.current_weather.__init__(self, 1, 0, 0)
-        self.game_speed = 1
+        self.game_speed = 0
         self.battle_time = 0.0
         self.drama_timer = 0  # reset drama text popup
         self.ai_battle_speak_timer = 0

@@ -1522,7 +1522,7 @@ class RegionManagement(UIOuterGrand):
         garrison_text = [grab_text(("ui", "info_header_garrison"))]
         garrison_count = {}
 
-        for garrison_stat in ("Leader Reinforcement", "Troop Reinforcement", "Air Reinforcement"):
+        for garrison_stat in ("Leader Garrison", "Troop Garrison", "Air Garrison"):
             for item in building_stat[garrison_stat]:
                 garrison_count[item] = garrison_count.get(item, 0) + 1
 

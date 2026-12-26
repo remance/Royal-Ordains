@@ -25,8 +25,8 @@ def enter_manual_battle(self: Grand, auto_battle: AutoBattle):
     player_team = campaign_battle_state["battles"][base_pos].player_team
     campaign_battle_state["battles"].pop(base_pos)
 
-    self.game.start_battle(auto_battle, self.campaign, "test", battle_state["team"], player_team,
-                           battle_state["name"], custom_stage_data={"mode": "grand"}, setup_battle=False)
+    self.game.start_battle(auto_battle, self.campaign, battle_state, player_team,
+                           custom_stage_data={"mode": "grand"}, setup_battle=False)
 
     # battle finish, revert back shared grand ui stuffs
     self.grand_notification_ui.cursor = self.grand.cursor

@@ -16,8 +16,6 @@ def character_die(self, character, retreat=False):
         self.battle.battle_state["corpse"].append((self.char_id, choice(("left", "right")), corpse_pos))
 
     self.group_character.remove(character)
-
-    if self.die_moveset:
     
     # return supply when die or retreat, summon does not give supply
     if not self.is_summon:
