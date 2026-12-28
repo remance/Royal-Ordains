@@ -2513,13 +2513,13 @@ while True:
                             try:
                                 if "special" in current_part:
                                     part_list = tuple(
-                                        exist_body_sprite[character_part_button.text]["special"].keys())
+                                        exist_body_sprite[character_part_button.text]["special"])
                                 elif "effect" in current_part:
                                     part_list = tuple(
                                         exist_effect_sprite[character_part_button.text])
                                 elif "weapon" in current_part:
                                     part_list = tuple(
-                                        exist_body_sprite[character_part_button.text]["weapon"].keys())
+                                        exist_body_sprite[character_part_button.text]["weapon"])
                                 elif any(ext in current_part for ext in p_list):
                                     selected_part = current_part[3:]
                                     if selected_part[0:2] == "r_" or selected_part[0:2] == "l_":

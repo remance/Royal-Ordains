@@ -1,4 +1,4 @@
 "Move","Name","Prepare Animation","After Animation","AI Condition","AI Range","Range","Cooldown","Resource Cost","Power","Penetrate","Impact X","Impact Y","Critical Chance Bonus","Element","Status","Enemy Status","Effect Enemy Status","Property"
-"Attack1","Shoot Fire Arrow",,,,13000,12000,5,,11,11,15,5,0.1,"fire",,,"burn",
-"Skill1","Howl",,,,6000,,30,80,,,,,,,"berserk",,,
+"Attack1","Shoot Arrow",,,,13000,12000,5,,27,25,,,0.1,"stab",,,,
+"Skill1","Shoot Fire Arrow",,,,12000,11000,10,30,15,11,15,5,,"fire",,"burn",,
 "Die","Last Howl",,,"self:{die}",,1500,,,,,,,,,"berserk",,,

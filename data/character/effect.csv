@@ -6,6 +6,8 @@
 "air_rune_explosion",,,"TRUE",,,,,,
 "apple",,1000,"TRUE","bounce",,"toy",1500,,"travel_spin"
 "arrow",,3000,"TRUE","stick",,"arrow",2000,,
+"aztec_arrow",,3000,"TRUE","stick",,"arrow",2000,,
+"aztec_fire_arrow",,3000,"TRUE",,,"arrow",2000,,
 "aztec_fire_blow",,,"TRUE",,,,,,
 "aztec_fire_explode",,,"TRUE",,,,,,
 "aztec_fire_small",,,"TRUE",,,,,,
