@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
-from engine.character.character import NonCombatCharacter, CombatCharacter, CommanderCombatCharacter
+from engine.character.character import Character, CombatCharacter, CommanderCombatCharacter
 from engine.constants import Default_Battle_Ground_Pos, Default_Battle_Float_Pos, Default_Battle_Air_Pos, \
     Team_Start_x_Distance
 
@@ -23,7 +23,6 @@ def setup_team_characters(self: Battle, stage_data: dict):
                 data["Team"] = team
                 add_battle_char = CommanderCombatCharacter(self.last_char_game_id, data | self.character_list[commander_unit.char_id], 
                                                            load_current_state=data)
-                add_battle_char.enter_stage()
                 commander_char = add_battle_char
                 self.team_commander[team] = commander_char
                 if team == self.player_team:
@@ -39,7 +38,6 @@ def setup_team_characters(self: Battle, stage_data: dict):
                         data["Team"] = team
                         add_battle_char = CombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
                                                         load_current_state=data)
-                        add_battle_char.enter_stage()
                         self.last_char_game_id += 1
             
             team_state_air_group = self.all_team_state[team]["air_group"]
@@ -52,7 +50,6 @@ def setup_team_characters(self: Battle, stage_data: dict):
                     add_battle_char = AirCombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
                                                     load_current_state=data)
                     air_group.append(add_battle_char)
-                    add_battle_char.enter_stage()
                     self.last_char_game_id += 1
             
         elif team_state["main_army"]:  # start from custom battle
@@ -67,7 +64,6 @@ def setup_team_characters(self: Battle, stage_data: dict):
 
             add_battle_char = CommanderCombatCharacter(self.last_char_game_id,
                                                        data | self.character_list[team_state["main_army"].commander_id])
-            add_battle_char.enter_stage()
             commander_char = add_battle_char
             self.team_commander[team] = commander_char
             if team == self.player_team:
@@ -96,11 +92,9 @@ def add_neutral_stage_character(self, input_data):
     else:
         data["POS"] = (data["POS"], Default_Battle_Ground_Pos)
     if "no_battle" in data["Stage Property"] or "no_battle" in character_data["Property"]:
-        add_battle_char = NonCombatCharacter(self.last_char_game_id,
-                                             data | self.character_list[data["ID"]])
-        add_battle_char.enter_stage()
+        add_battle_char = Character(self.last_char_game_id,
+                                             data | self.character_list[data["ID"]], no_combat=True)
         self.last_char_game_id += 1
     else:
         add_battle_char = CombatCharacter(self.last_char_game_id, data | self.character_list[data["ID"]])
-        add_battle_char.enter_stage()
         self.last_char_game_id += 1

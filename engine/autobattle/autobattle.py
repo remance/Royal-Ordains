@@ -2,7 +2,7 @@ from pygame import sprite
 
 from engine.aibattlecommander.aibattlecommander import AIBattleCommander
 from engine.autobattle.activate_strategy import activate_strategy
-from engine.autobattle.add_auto_unit import add_auto_unit
+from engine.autobattle.add_auto_unit import add_auto_unit, create_auto_unit, create_commander_auto_unit
 from engine.autobattle.add_new_reinforcement_army_arrive import add_new_reinforcement_army_arrive
 from engine.autobattle.call_in_air_group import call_in_air_group
 from engine.autobattle.check_reinforcement import check_reinforcement
@@ -29,6 +29,8 @@ class AutoBattle:
     call_reinforcement_to_battle = call_reinforcement_to_battle
     check_reinforcement = check_reinforcement
     create_auto_air_group = create_auto_air_group
+    create_auto_unit = create_auto_unit
+    create_commander_auto_unit = create_commander_auto_unit
     distribute_end_battle_supply = distribute_end_battle_supply
     end_battle = end_battle
 

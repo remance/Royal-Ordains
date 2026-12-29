@@ -42,7 +42,6 @@ def end_battle(self: AutoBattle, winning_team: int, distribute_supply: bool = Tr
             destroyed_armies.append(this_army)
         
     if destroyed_armies:
-        print(destroyed_armies)
         for army in destroyed_armies:
             army.remove_army_from_active(destroyed=True)
 

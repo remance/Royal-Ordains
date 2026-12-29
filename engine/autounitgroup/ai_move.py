@@ -199,7 +199,6 @@ def base_air_ai(self: AirAutoUnitGroup, command_target_x):
         if 0 > base_pos[0] or base_pos[0] >= self.base_stage_end and "back" in self.commander_order:
             # reach end of stage
             battle = self.battle
-            self.issue_commander_order(())  # remove order
             self.active = False
             self.own_team_state["unit"].remove(self)
             for team in battle.all_team_enemy:

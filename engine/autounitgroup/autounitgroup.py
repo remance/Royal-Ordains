@@ -33,16 +33,17 @@ from engine.constants import Battle_Second_In_Round
 class AutoUnitGroup(Sprite, BaseCharacter):
     ai_logic = auto_ai_logic
     apply_status = apply_status
+    battle_character_enter_stage = battle_character_enter_stage
     cal_damage_and_loss = cal_damage_and_loss
     character_die = character_die
     check_ai_condition = check_ai_condition
+    delayed_enter_stage = delayed_enter_stage
     enter_stage = enter_stage
     health_resource_logic = health_resource_logic
     group_die = group_die
     pick_animation = empty_method
     move_away_from_enemy = auto_move_away_from_enemy
     move_to_target_order = auto_move_to_target_order
-    battle_character_enter_stage = battle_character_enter_stage
     remove_from_battle = remove_from_battle
     reset_sprite = empty_method
     perform_moveset = perform_moveset
@@ -177,12 +178,17 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                 max_ai_commander_range = strategy_stat["Activate Range"]
         self.optimal_ai_commander_range = max_ai_commander_range * 0.75
 
-        self.battle_character_enter_stage()
+        if self.character_type == "ground" or self.active:
+            self.battle_character_enter_stage()
+
+            
         for team in auto_battle.all_team_enemy:
             if team != self.team and not self.no_target:
                 if self.character_type == "ground":
                     auto_battle.all_team_ground_enemy_collision_grids[team][0][0].append(self)
-
+                elif self.active:
+                    auto_battle.all_team_air_enemy_collision_grids[team][0][0].append(self)
+                    
         if character_data["ID"] in auto_battle.character_portraits:
             self.icon = auto_battle.character_portraits[character_data["ID"]]["small"]
             self.command_icon = auto_battle.character_portraits[character_data["ID"]]["mini"]["right"]
@@ -220,10 +226,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         self.active = load_current_state["active"]
 
 class AirAutoUnitGroup(AutoUnitGroup):
-    air_enter_stage = delayed_enter_stage
-    battle_character_enter_stage = empty_method
     health_resource_logic = air_health_resource_logic
-    enter_stage = empty_method
     group_die = air_group_die
 
     def __init__(self, battle: AutoBattle, game_id: int, character_data: dict,

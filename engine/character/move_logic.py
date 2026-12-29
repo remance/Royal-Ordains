@@ -163,7 +163,6 @@ def air_move_logic(self, dt):
                 if self.retreat_stage_start > base_pos[0] or base_pos[0] >= self.retreat_stage_end:
                     x_momentum = 0
                     if "back" in self.commander_order:
-                        self.issue_commander_order(())  # remove order
                         self.ally_list.remove(self)
                         self.active = False
                         self.battle_camera_drawer.remove(self)

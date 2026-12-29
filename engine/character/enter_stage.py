@@ -1,5 +1,7 @@
 from pygame import Vector2
 
+from engine.constants import Default_Battle_Air_Pos
+
 
 def enter_stage(self):
     self.active = True
@@ -8,7 +10,7 @@ def enter_stage(self):
 
 
 def battle_character_enter_stage(self):
-    """run once when scene start or character just get created"""
+    """run when character enter stage"""
     self.active = True
     self.status_update()
     # Add character to list
@@ -26,23 +28,15 @@ def battle_character_enter_stage(self):
 
 def delayed_enter_stage(self, dt):
     self.enter_delay -= dt
-
     if self.enter_delay <= 0:
         self.enter_delay = 0
-        self.active = True
         if self.character_type == "air":
             self.invisible = False
-            self.base_pos = Vector2(self.start_pos, self.Default_Battle_Air_Pos)
+            self.base_pos = Vector2(self.start_pos, Default_Battle_Air_Pos)
         else:
-            self.base_pos = Vector2(self.start_pos, self.Default_Battle_Ground_Pos)
-        battle_character_enter_stage(self)
-
-
-def battle_air_character_enter_stage(self):
-    """air character enter stage is only used when the group get created, not when it become active"""
-    if self.active:
-        self.pick_animation()
-
+            self.base_pos = Vector2(self.start_pos, self.base_ground_pos)
+        self.battle_character_enter_stage()
+        
 
 def showcase_enter_stage(self):
     self.pick_animation()

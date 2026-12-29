@@ -6,11 +6,9 @@ def remove_from_battle(self):
     if self.is_commander:
         self.own_team_state["commander_unit"] = None
         battle.team_commander[self.team] = None
-        for unit in self.own_team_state["unit"]:
-            unit.broken = True
     else:
         self.own_team_state["unit"].remove(self)
-    battle.all_team_ally[self.team].remove(self)
+    self.ally_list.remove(self)
     for team in battle.all_team_enemy:
         if team != self.team:
             if self in battle.all_team_ground_enemy_collision_grids[team][0][0]:

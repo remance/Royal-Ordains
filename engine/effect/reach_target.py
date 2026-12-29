@@ -51,7 +51,6 @@ def reach_target(self, how=None):
 
         add_battle_character = engine.character.character.CombatCharacter(
             self.battle.last_char_game_id, self.character_list[summon] | char_stat, is_summon=True)
-        add_battle_character.enter_stage()
         self.battle.last_char_game_id += 1
 
     if self.after_reach and how == "ground":

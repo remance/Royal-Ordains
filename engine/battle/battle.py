@@ -53,7 +53,7 @@ from engine.battle.mode_menu_process import mode_menu_process, back_to_battle_st
 from engine.battle.mode_result_process import mode_result_process
 from engine.battleobject.battleobject import StageObject
 from engine.camera.camera import Camera
-from engine.character.character import NonCombatCharacter
+from engine.character.character import Character
 from engine.constants import *
 from engine.effect.effect import DamageEffect, Effect
 from engine.game.activate_input_popup import activate_input_popup
@@ -208,7 +208,7 @@ class Battle:
         StrategyIcon.containers = self.battle_effect_updater, self.battle_camera_ui_drawer
         DamageEffect.containers = self.battle_effect_updater
         MatterSprite.containers = self.weather_matters, self.outer_ui_updater, self.outer_ui_drawer
-        NonCombatCharacter.containers = self.battle_character_updater, self.all_battle_characters
+        Character.containers = self.battle_character_updater, self.all_battle_characters
 
         self.cursor = game.cursor
 

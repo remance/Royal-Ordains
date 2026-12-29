@@ -62,7 +62,6 @@ def die(self, retreat=False):
                                                                                   self.character_list[spawn_name] |
                                                                                   {"ID": spawn_name,
                                                                                    "Team": self.team, "POS": start_pos})
-                add_battle_character.enter_stage()
                 self.battle.last_char_game_id += 1
 
     self.status_duration = {}

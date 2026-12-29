@@ -10,7 +10,7 @@ def call_in_air_group(self: AutoBattle, team: int, groups: tuple | list | set):
     all_team_state = self.all_team_state
     for group_index in groups:
         group = all_team_state[team]["air_group"][group_index]
-        group.air_enter_stage(1)
+        group.delayed_enter_stage(1)
         self.all_team_state[team]["unit"].append(group)
         for enemy_team in all_team_state:
             if enemy_team != team:

@@ -388,7 +388,7 @@ class DamageEffect(Effect):
                 if self.sound_timer < self.sound_duration:
                     self.sound_timer += dt
                 elif self.sound_distance > self.base_pos.distance_to(self.battle.base_camera_center_pos):  # play sound
-
+                    print('test')
                     self.battle.add_sound_effect_queue(self.sound_effect, self.base_pos,
                                                        self.sound_distance, self.shake_value)
                     if self.travel:  # remove sound for moving effect

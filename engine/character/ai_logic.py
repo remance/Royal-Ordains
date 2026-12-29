@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from engine.character.character import CombatCharacter, GrandAutoNonCombatCharacter
+    from engine.character.character import CombatCharacter, GrandAutoCharacter
 
 from engine.constants import Round_In_Phase, Battle_Second_In_Round
 

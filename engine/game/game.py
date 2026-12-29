@@ -14,7 +14,7 @@ from pygame.mixer import Sound, Channel
 from engine.army.army import Army
 from engine.battle.battle import Battle
 from engine.battleobject.battleobject import StageObject
-from engine.character.character import BaseCharacter, NonCombatCharacter, CombatCharacter, ShowcaseCharacter, \
+from engine.character.character import BaseCharacter, Character, CombatCharacter, ShowcaseCharacter, \
     SubShowcaseCharacter
 from engine.constants import *
 from engine.data.datalocalisation import DataLocalisation
@@ -222,8 +222,8 @@ class Game:
         display.set_icon(icon)
 
         Game.screen_rect = self.screen.get_rect()
-        NonCombatCharacter.screen_scale_width = self.screen_scale_width
-        NonCombatCharacter.screen_scale_height = self.screen_scale_height
+        Character.screen_scale_width = self.screen_scale_width
+        Character.screen_scale_height = self.screen_scale_height
         Effect.screen_scale_width = self.screen_scale_width
         Effect.screen_scale_height = self.screen_scale_height
         ShowcaseEffect.screen_scale_width = self.screen_scale_width
@@ -367,7 +367,7 @@ class Game:
         Effect.effect_list = self.stat_data.effect_list
         Effect.sound_effect_pool = self.sound_effect_pool
 
-        NonCombatCharacter.sound_effect_pool = self.sound_effect_pool
+        Character.sound_effect_pool = self.sound_effect_pool
         ShowcaseEffect.effect_animation_pool = self.effect_animation_pool
         StageObject.stage_object_animation_pool = self.stage_object_animation_pool
 
@@ -645,7 +645,7 @@ class Game:
         Game.battle = Battle(self)
         Grand.battle = self.battle
         Battle.grand = self.grand
-        NonCombatCharacter.battle = self.battle
+        Character.battle = self.battle
         Effect.battle = self.battle
         StageObject.battle = self.battle
 

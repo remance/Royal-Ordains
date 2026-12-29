@@ -37,9 +37,7 @@ def check_reinforcement(self: Battle):
                                         if "POS" not in data:
                                             data["POS"] = (team_state["start_pos"], Default_Battle_Ground_Pos)
 
-                                        add_battle_character = CombatCharacter(self.last_char_game_id,
-                                                                               data | self.character_list[character])
-                                        add_battle_character.enter_stage()
+                                        CombatCharacter(self.last_char_game_id, data | self.character_list[character])
                                         self.all_team_state[team]["deployed"] += 1
                                         self.last_char_game_id += 1
 

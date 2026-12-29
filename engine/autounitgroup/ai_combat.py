@@ -29,7 +29,6 @@ def find_sub_character_move_to_attack(self: AutoUnitGroup):
 
     if possible_attacks:
         return choice(possible_attacks)  # randomly select move to attack
-    return None
 
 
 def perform_moveset(self: AutoUnitGroup, current_moveset):

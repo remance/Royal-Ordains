@@ -186,7 +186,6 @@ def event_process(self: Battle):
                     child_event["Object"]] |
                                                        {"ID": child_event["Object"],
                                                         "Ground Y POS": event_property["POS"][1]})
-                add_battle_character.enter_stage()
                 self.cutscene_playing.remove(child_event)
             elif child_event["Type"] == "place":  # place scene object
                 angle = None

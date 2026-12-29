@@ -20,7 +20,7 @@ from engine.character.cal_loss import cal_loss
 from engine.character.character_event_process import character_event_process
 from engine.character.check_draw import check_draw
 from engine.character.die import commander_die, die, air_die
-from engine.character.enter_stage import (enter_stage, battle_character_enter_stage, battle_air_character_enter_stage,
+from engine.character.enter_stage import (enter_stage, battle_character_enter_stage,
                                           delayed_enter_stage, showcase_enter_stage)
 from engine.character.erase import erase
 from engine.character.finish_animation import finish_animation
@@ -101,8 +101,6 @@ class BaseCharacter:
 
     # static variable
     Base_Animation_Frame_Play_Time = Base_Animation_Frame_Play_Time
-    Default_Battle_Air_Pos = Default_Battle_Air_Pos
-    Default_Battle_Ground_Pos = Default_Battle_Ground_Pos
     Character_Gravity = Character_Gravity
 
     def __init__(self, game_id: int, character_data: None | dict, is_commander: bool = False,
@@ -268,7 +266,7 @@ class BaseCharacter:
             self.run_speed = self.walk_speed
 
 
-class NonCombatCharacter(Sprite, BaseCharacter):
+class Character(Sprite, BaseCharacter):
     battle = None
     containers = None
     sound_effect_pool: dict = None
@@ -308,11 +306,12 @@ class NonCombatCharacter(Sprite, BaseCharacter):
 
     set_rotate = set_rotate
 
-    def __init__(self, game_id: int, character_data: dict, additional_layer: int | str = 0, is_commander: bool = False) -> None:
+    def __init__(self, game_id: int, character_data: dict, additional_layer: int | str = 0, is_commander: bool = False, is_summon:bool = False, 
+                 no_combat=False) -> None:
         """
-        NonCombatCharacter object represent a single character in battle but will not attack enemies
+        Character object represent a single character in battle but will not attack enemies
         """
-        BaseCharacter.__init__(self, game_id, character_data, is_commander)
+        BaseCharacter.__init__(self, game_id, character_data, is_commander=is_commander, is_summon=is_summon)
         self.animation_pool = self.battle.character_animation_data[self.char_id]  # list of animation this character
         self.sprite_height = self.animation_pool["Default"][0]["right"]["sprite"].get_height() * 1.5
         self.sprite_width = self.animation_pool["Default"][0]["right"]["sprite"].get_width() * 0.5
@@ -360,7 +359,7 @@ class NonCombatCharacter(Sprite, BaseCharacter):
                                 character_data["POS"][1])  # true position of character in battle
         self.pos = Vector2((self.base_pos[0] * self.screen_scale_width,
                             self.base_pos[1] * self.screen_scale_height))
-        self.base_ground_pos = self.Default_Battle_Ground_Pos
+        self.base_ground_pos = Default_Battle_Ground_Pos
         self.base_stage_end = self.battle.base_stage_end
         if "Ground Y POS" in character_data and character_data["Ground Y POS"]:  # replace ground pos based on data in stage
             self.base_ground_pos = character_data["Ground Y POS"]
@@ -393,6 +392,9 @@ class NonCombatCharacter(Sprite, BaseCharacter):
         self.ai_retreat = MethodType(ai_retreat_dict["default"], self)
         if self.ai_behaviour in ai_retreat_dict:
             self.ai_retreat = MethodType(ai_retreat_dict[self.ai_behaviour], self)
+            
+        if no_combat:
+            self.enter_stage()
 
     def update(self, dt: float):
         if self.alive:  # only run these when not dead
@@ -499,10 +501,10 @@ class NonCombatCharacter(Sprite, BaseCharacter):
                     self.pick_cutscene_animation(self.current_action)
 
 
-class CombatCharacter(NonCombatCharacter):
+class CombatCharacter(Character):
     show_dmg_number = False
 
-    enter_stage = battle_character_enter_stage
+    battle_character_enter_stage = battle_character_enter_stage
     reset_sprite = battle_reset_sprite
 
     # static variable
@@ -524,8 +526,8 @@ class CombatCharacter(NonCombatCharacter):
         """
         self.ai_speak_list = {}
 
-        NonCombatCharacter.__init__(self, game_id, character_data, additional_layer=additional_layer,
-                                    is_commander=is_commander)
+        Character.__init__(self, game_id, character_data, additional_layer=additional_layer,
+                                    is_commander=is_commander, is_summon=is_summon)
         if additional_layer != "main":
             self.main_character = None
             
@@ -608,9 +610,12 @@ class CombatCharacter(NonCombatCharacter):
                                                         "POS": self.base_pos,
                                                         "Anchor POS": (character[1], character[2])},
                         self)
-                    sub_battle_character.enter_stage()
+                    sub_battle_character.battle_character_enter_stage()
                     self.battle.last_char_game_id += 1
 
+        if self.character_type == "ground" or self.active:
+            self.battle_character_enter_stage()
+        
         if character_data["ID"] in self.battle.character_portraits:
             self.icon = self.battle.character_portraits[character_data["ID"]]["small"]
             self.command_icon = self.battle.character_portraits[character_data["ID"]]["mini"]["right"]
@@ -628,6 +633,7 @@ class CombatCharacter(NonCombatCharacter):
     def to_dict(self) -> dict:
         """for converting to autounit load_current_state"""
         return {"game_id": self.unit_id, "char_id": self.char_id, "health": self.health, "direction": self.direction,
+                "is_summon": self.is_summon,
                 "resource": self.resource, "status_duration": self.status_duration,
                 "moveset_cooldown": self.moveset_cooldown, "sub_moveset_cooldown": {}, "base_pos": self.base_pos,
                 "commander_order": self.commander_order,
@@ -794,7 +800,6 @@ class SubCombatCharacter(CombatCharacter):
 
 
 class AirCombatCharacter(CombatCharacter):
-    enter_stage = battle_air_character_enter_stage
     health_resource_logic = air_health_resource_logic
     move_logic = air_move_logic
     die = air_die
@@ -813,8 +818,6 @@ class AirCombatCharacter(CombatCharacter):
         self.all_team_enemy_collision_grids = self.battle.all_team_air_enemy_collision_grids
         self.character_type = "air"
         self.enemy_collision_grids = self.air_enemy_collision_grids
-        if self.active:
-            battle_character_enter_stage(self)
 
     def update(self, dt: float):
         if self.active:
@@ -861,7 +864,7 @@ class CommanderCombatCharacter(CombatCharacter):
         self.optimal_ai_commander_range = max_ai_commander_range * 0.75
 
 
-class ShowcaseCharacter(NonCombatCharacter):
+class ShowcaseCharacter(Character):
     ai_logic = empty_method
     enter_stage = showcase_enter_stage
     move_logic = empty_method
@@ -883,7 +886,7 @@ class ShowcaseCharacter(NonCombatCharacter):
         self.animation_frame_play_time = self.Base_Animation_Frame_Play_Time
         self.final_animation_frame_play_time = self.animation_frame_play_time
 
-        NonCombatCharacter.__init__(self, game_id, character_data, additional_layer="showcase", is_commander=False)
+        Character.__init__(self, game_id, character_data, additional_layer="showcase", is_commander=False)
         self.movesets = character_data["Move"]
 
         if character_data["Sub Characters"]:  # add sub characters
@@ -898,7 +901,7 @@ class ShowcaseCharacter(NonCombatCharacter):
                                "target": (self.base_pos[0] + 500, Default_Showcase_Character_POS[1])}
 
 
-class SubShowcaseCharacter(NonCombatCharacter):
+class SubShowcaseCharacter(Character):
     is_sub_character = True
     ai_logic = empty_method
     enter_stage = showcase_enter_stage
@@ -910,7 +913,7 @@ class SubShowcaseCharacter(NonCombatCharacter):
         SubShowcaseCharacter object represent a showcase character that is linked to a main ShowcaseCharacter
         """
         self.main_character = main_character
-        NonCombatCharacter.__init__(self, game_id, character_data, additional_layer="main")
+        Character.__init__(self, game_id, character_data, additional_layer="main")
         self.enter_stage()
         self.anchor_pos = character_data["Anchor POS"]
         if self.main_character.direction == "right":
