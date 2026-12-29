@@ -4,6 +4,7 @@ from pygame import Vector2
 def enter_stage(self):
     self.active = True
     self.pick_animation()
+    self.reset_sprite()
 
 
 def battle_character_enter_stage(self):
@@ -20,6 +21,7 @@ def battle_character_enter_stage(self):
         self.issue_commander_order(("attack", self.battle.all_team_state[self.enemy_team]["start_pos"]))
     self.enemy_commander_character = self.battle.team_commander[self.enemy_team]
     self.pick_animation()
+    self.reset_sprite()
 
 
 def delayed_enter_stage(self, dt):
@@ -37,8 +39,7 @@ def delayed_enter_stage(self, dt):
 
 
 def battle_air_character_enter_stage(self):
-    """run once when scene start or character just get created"""
-    # Add character to list, but not in victory condition list
+    """air character enter stage is only used when the group get created, not when it become active"""
     if self.active:
         self.pick_animation()
 

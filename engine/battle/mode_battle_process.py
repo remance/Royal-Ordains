@@ -70,7 +70,7 @@ def mode_battle_process(self: Battle):
                 self.shake_camera()
 
         if self.awaiting_armies:
-            self.add_new_army_arrive()
+            self.add_new_reinforcement_army_arrive()
 
         ai_process_list = self.ai_process_list  # process ai prepare
         if ai_process_list:
@@ -113,7 +113,7 @@ def mode_battle_process(self: Battle):
             if self.cutscene_finish_camera_delay < 0:
                 self.cutscene_finish_camera_delay = 0
 
-        self.battle_time += dt
+        self.battle_state["battle_time"] += dt
         self.ui_timer += self.true_dt  # ui update by real time instead of self time to reduce workload
 
         if self.ai_battle_speak_timer:
@@ -187,8 +187,6 @@ def mode_battle_process(self: Battle):
                 result = "defeat"
                 self.winning_team = int(win_team)
 
-                self.distribute_end_battle_supply(self.winning_team)
-
                 bad_drama = True
                 if self.winning_team == self.player_team:
                     bad_drama = False
@@ -212,6 +210,8 @@ def mode_battle_process(self: Battle):
                     self.add_to_outer_ui_updater(self.battle_result_ui, self.out_of_battle_result_button)
 
                     self.add_to_ui_updater(self.cursor)
+
+                    self.distribute_end_battle_supply(self.winning_team)
 
                     self.battle_result_ui.show_result()
                     self.change_game_mode("result")

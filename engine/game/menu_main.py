@@ -88,7 +88,7 @@ def menu_main(self: Game):
                 "strategy_resource": 0, "start_pos": 1, "air_group": [],
                 "active_leader": 0, "strategy": [], "strategy_cooldown": {},
                 "main_army": self.custom_team_army[2][0],
-                "reinforcement_army": self.custom_team_army[2][1:2]}}}
+                "reinforcement_army": self.custom_team_army[2][1:2]}}, "battle_time": 0.0}
 
         self.start_battle(None, "main", battle_state, 1, setup_battle=True, 
                           custom_stage_data={"stage": "stage_custom1", "mode": "test"})

@@ -54,7 +54,6 @@ def auto_move_away_from_enemy(self: AutoUnitGroup):
     base_pos_x = self.base_pos[0]
     command_target_x = self.nearest_enemy_pos[0]
     if base_pos_x > command_target_x:  # run to left direction
-
         self.direction = "left"
         self.base_pos[0] -= self.run_speed
         if self.base_pos[0] < 0:

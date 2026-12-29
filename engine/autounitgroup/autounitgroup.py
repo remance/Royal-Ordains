@@ -44,6 +44,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
     move_to_target_order = auto_move_to_target_order
     battle_character_enter_stage = battle_character_enter_stage
     remove_from_battle = remove_from_battle
+    reset_sprite = empty_method
     perform_moveset = perform_moveset
     find_sub_character_move_to_attack = find_sub_character_move_to_attack
     get_near_enemy = get_near_enemy
@@ -58,19 +59,11 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         Sprite.__init__(self)
         BaseCharacter.__init__(self, game_id, character_data, is_commander, is_summon)
         self.battle = auto_battle
-        if not specific_number:
-            specific_number = character_data["Arrive Per Call"]
-        if not is_summon:
-            self.group_character = [{"health": self.health, "group_pos": index * character_data["Respond Time"] * 100}
-                                    for index, unit in enumerate(range(specific_number))]
-        else:
-            self.group_character = [{"health": self.health, "group_pos": 0}]
 
         self.animation_load_index = auto_battle.animation_load_index["character_animation_effect"][self.char_id]
 
         self.sub_animation_load_index = {}
         self.sub_moveset = {}
-        self.sub_moveset_cooldown = {}
         if character_data["Sub Characters"]:
             for sub_character in character_data["Sub Characters"]:
                 sub_character_id = sub_character[0]
@@ -87,15 +80,11 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                 self.base_resource += 20  # (100 * 0.2)
                 self.base_resource_regen += 0.2
 
-            self.health = self.base_health
-            self.resource = self.base_resource
-
         self.team = character_data["Team"]
         self.enemy_team = 1
         if self.team == 1:
             self.enemy_team = 2
 
-        self.base_pos = Vector2(character_data["base_pos"])
         self.own_team_state = auto_battle.all_team_state[self.team]
         self.start_pos = self.own_team_state["start_pos"]
         self.enemy_start_pos = auto_battle.all_team_state[self.enemy_team]["start_pos"]
@@ -106,11 +95,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.retreat_pos = self.start_pos * 2
 
         self.base_stage_end = auto_battle.base_stage_end
-        self.direction = "right"
-        if self.base_pos[0] > self.base_stage_end / 2:
-            self.direction = "left"
 
-        self.active = False
         self.nearest_enemy = None
         self.nearest_enemy_distance = None
         self.nearest_enemy_pos = None
@@ -163,10 +148,27 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         elif self.ai_behaviour in auto_ai_combat_dict:
             self.ai_combat = MethodType(auto_ai_combat_dict[self.ai_behaviour], self)
 
-        if load_current_state:  # assign value from loaded state to variable
+        if not load_current_state:
+            self.active = False
+            self.base_pos = Vector2(character_data["base_pos"])
+            self.resource = self.base_resource
+            self.sub_moveset_cooldown = {}
+            if not specific_number:
+                specific_number = character_data["Arrive Per Call"]
+            if not is_summon:
+                self.group_character = [{"health": self.health, "group_pos": index * character_data["Respond Time"] * 200}
+                                        for index, unit in enumerate(range(specific_number))]
+            else:
+                self.group_character = [{"health": self.health, "group_pos": 0}]
+            
+        else:  # assign value from loaded state to variable
             self.from_dict(load_current_state)
             self.status_update(specific_dt=0)
-
+        
+        self.direction = "right"
+        if self.base_pos[0] > self.base_stage_end / 2:
+            self.direction = "left"
+        
         self.total_power_score = 0
         max_ai_commander_range = self.ai_max_attack_range
         for strategy in self.own_team_state["strategy_cooldown"]:
@@ -186,11 +188,12 @@ class AutoUnitGroup(Sprite, BaseCharacter):
             self.command_icon = auto_battle.character_portraits[character_data["ID"]]["mini"]["right"]
 
     def to_dict(self) -> dict:
-        return {"game_id": self.game_id, "group_character": self.group_character, "health": self.health,
+        base_pos = tuple(self.base_pos)
+        return {"game_id": self.game_id, "group_character": self.group_character, "direction": self.direction,
                 "resource": self.resource, "status_duration": self.status_duration,
                 "moveset_cooldown": self.moveset_cooldown, "submoveset_cooldown": self.sub_moveset_cooldown, 
                 "commander_order": self.commander_order,
-                "POS": tuple(self.base_pos), "active": self.active,
+                "POS": base_pos, "base_pos": base_pos, "active": self.active,
                 }
         
     def character_to_dict(self, character_state_dict) -> dict:
@@ -198,7 +201,7 @@ class AutoUnitGroup(Sprite, BaseCharacter):
         if self.direction == "right":
             group_pos = -group_pos
         return {"unit_id": self.game_id,
-                "health": character_state_dict["health"],
+                "health": character_state_dict["health"], "direction": self.direction,
                 "resource": self.resource, "status_duration": self.status_duration,
                 "moveset_cooldown": self.moveset_cooldown, "submoveset_cooldown": self.sub_moveset_cooldown, 
                 "commander_order": self.commander_order,
@@ -206,9 +209,8 @@ class AutoUnitGroup(Sprite, BaseCharacter):
                 "active": self.active,}
 
     def from_dict(self, load_current_state: dict):
-        self.game_id = load_current_state["game_id"]
-        self.group_character = load_current_state["group_character"],
-        self.health = load_current_state["health"]
+        self.group_character = load_current_state["group_character"]
+        self.direction = load_current_state["direction"]
         self.resource = load_current_state["resource"]
         self.status_duration = load_current_state["status_duration"]
         self.moveset_cooldown = load_current_state["moveset_cooldown"]

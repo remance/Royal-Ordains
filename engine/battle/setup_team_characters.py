@@ -14,7 +14,7 @@ from engine.constants import Default_Battle_Ground_Pos, Default_Battle_Float_Pos
 def setup_team_characters(self: Battle, stage_data: dict):
     """Setup all characters at the start of battle, not used for character spawn during battle"""
     for team, team_state in self.all_team_state.items():
-        if "unit" in team_state:
+        if "unit" in team_state:  # start from auto battle
             # only auto battle has unit key in team state
             commander_unit = team_state["commander_unit"]
             if commander_unit:
@@ -31,22 +31,31 @@ def setup_team_characters(self: Battle, stage_data: dict):
                     self.character_command_indicator.setup(add_battle_char)
 
                 self.last_char_game_id += 1
-
+                
             for unit in team_state["unit"]:
-                # unit in team_state indicate this is battle that player control from auto
+                if unit.character_type == "ground":
+                    for character in unit.group_character:
+                        data = unit.character_to_dict(character)
+                        data["Team"] = team
+                        add_battle_char = CombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
+                                                        load_current_state=data)
+                        add_battle_char.enter_stage()
+                        self.last_char_game_id += 1
+            
+            team_state_air_group = self.all_team_state[team]["air_group"]
+            for index, unit in enumerate(team_state_air_group):
+                air_group = []
+                team_state_air_group[index] = air_group
                 for character in unit.group_character:
                     data = unit.character_to_dict(character)
                     data["Team"] = team
-                    if unit.character_type == "air":
-                        add_battle_char = AirCombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
-                                                        load_current_state=data)
-                    else:
-                        add_battle_char = CombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
-                                                        load_current_state=data)
+                    add_battle_char = AirCombatCharacter(self.last_char_game_id, data | self.character_list[unit.char_id],
+                                                    load_current_state=data)
+                    air_group.append(add_battle_char)
                     add_battle_char.enter_stage()
                     self.last_char_game_id += 1
-
-        elif team_state["main_army"]:  # custom battle
+            
+        elif team_state["main_army"]:  # start from custom battle
             data = {}
             if self.all_team_state[team]["start_pos"] == 0:
                 start_x = Team_Start_x_Distance

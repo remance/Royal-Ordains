@@ -1,9 +1,10 @@
+from types import MethodType
 from math import ceil
 from random import choice
 
 from pygame import Vector2, Surface, SRCALPHA, Rect, draw, Color
 
-from engine.constants import Base_Animation_Frame_Play_Time, Game_Second_In_Round
+from engine.constants import Base_Animation_Frame_Play_Time, Grand_Second_In_Round
 from engine.uibattle.uibattle import CharacterSpeechBox
 from engine.uimenu.uimenu import UIMenu, UIScroll
 from engine.uiouterbattle.drama import TextDrama
@@ -34,7 +35,7 @@ class OuterGrandUIScroll(UIScroll):
         UIScroll.__init__(self, ui, pos)
 
     def update(self, dt):
-        if UIScroll.update(self, dt) and self.event_press:
+        if self.ui_update(dt) and self.event_press:
             if self.current_row is not None:
                 self.ui.current_row = self.current_row
                 self.ui.draw_card_list_to_ui()
@@ -114,7 +115,7 @@ class ToggleButton(Button):
         pass
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt) and self.event_press:
+        if self.ui_update(dt) and self.event_press:
             if not self.selected:
                 self.change_selection()
                 if self.selected:
@@ -237,7 +238,7 @@ class FactionTopBar(UIOuterGrand):
                 self.image.blit(value, blit_text_rect)
                 self.blit_text_rect[text] = blit_text_rect
 
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -361,7 +362,7 @@ class FactionCultureList(UIOuterGrand):
             self.rect = self.image.get_rect(topleft=self.grand.faction_top_bar_ui.rect.bottomleft)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             grand = self.grand
             grab_text = self.grab_text
             inside_mouse_pos = Vector2(
@@ -427,7 +428,7 @@ class MenuBar(UIOuterGrand):
         self.rect = self.image.get_rect(topleft=(self.grand.time_setting_ui.rect.topright[0], 0))
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             grand = self.grand
             cursor = self.cursor
             inside_mouse_pos = Vector2(
@@ -521,7 +522,7 @@ class TimeSettingOption(UIOuterGrand):
                 break
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
@@ -561,7 +562,7 @@ class ArmyListSortOption(UIOuterGrand):
                         self.option_rects[self.option[0]])
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -595,7 +596,7 @@ class EventLogNotificationToggleButton(ToggleButton):
         self.rect = self.image.get_rect(topleft=pos)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt) and self.event_press:
+        if self.ui_update(dt) and self.event_press:
             self.change_selection()
             if self.selected:  # click to show
                 self.activate_toggle()
@@ -694,7 +695,7 @@ class MapSettingOption(UIOuterGrand):
         self.rect = self.image.get_rect(topright=self.grand.mini_map.rect.topleft)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -868,7 +869,7 @@ class ArmyList(GrandListUI, UIOuterGrand):
         self.draw_card_list_to_ui(self.grand.player_selected_army)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
@@ -897,11 +898,9 @@ class ArmyList(GrandListUI, UIOuterGrand):
                                 if self.event_press:  # change enable/disable
                                     if which == "portrait":
                                         # open army management ui
-                                        if army.game_id not in self.grand.current_campaign_state["battle"]["army"]:
-                                            # only open for army not in battle to prevent player dismiss character or army
-                                            grand.army_setup_ui.reset(army)
-                                            grand.army_management_ui.reset(army)
-                                            grand.add_to_outer_ui_updater(grand.army_management_uis)
+                                        grand.army_setup_ui.reset(army)
+                                        grand.army_management_ui.reset(army)
+                                        grand.add_to_outer_ui_updater(grand.army_management_uis)
                                     else:
                                         if which == "assemble":
                                             if army.enable_assemble:
@@ -1063,7 +1062,7 @@ class PlayerGrandInteract(UIOuterGrand):
                                                     tactical_map_ui.auto_battle = this_battle
                                                     grand.battle_detail_ui.auto_battle = this_battle
                                                     tactical_map_ui.setup()
-                                                    tactical_map_ui.update_timer = Game_Second_In_Round
+                                                    tactical_map_ui.update_timer = Grand_Second_In_Round
                                                     tactical_map_ui.update(0)
                                                     grand.battle_detail_ui.reset_detail()
                                                 grand.add_to_outer_ui_updater(grand.tactical_map_uis)

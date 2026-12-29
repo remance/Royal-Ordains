@@ -15,8 +15,9 @@ def check_event(self: Battle):
     if self.event_list:
         event_list = self.event_list
         # check for event with camera reaching
+        battle_time = self.battle_state["battle_time"]
         for key in event_list:
-            if self.battle_time >= key:
+            if battle_time >= key:
                 if "weather" in event_list[key]:
                     # change weather
                     self.current_weather.__init__(self,

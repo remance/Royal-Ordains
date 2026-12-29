@@ -78,7 +78,7 @@ def start_battle_engagement(self: Grand, armies: dict, base_pos: tuple):
                                                "clever": commander_2_stat["Commander AI Cleverness"],
                                                "swift": commander_2_stat["Commander AI Swiftness"]},
                                  "unit": [], "later_reinforcement": {}}},
-                    "army": armies, "weather": None, "corpse": [], "base_pos": base_pos}
+                    "army": armies, "weather": None, "corpse": [], "base_pos": base_pos, "battle_time": 0.0}
 
     self.battle.setup_battle_start(self.campaign, battle_state, {"mode": "grand"})
     campaign_battle_state["battles"][base_pos] = AutoBattle(battle_state)

@@ -20,8 +20,8 @@ def cal_damage(self, target, critical: bool, front_hit: bool):
             target_defence *= 0.5
         elif target.shield:  # front attack against shield give bonus defence
             target_defence *= 1.5
-        target_defence = (uniform(target_defence * 0.5, target_defence * 1.5) - uniform(self.offence * 0.5,
-                                                                                        self.offence * 1.5)) / 100
+        target_defence = (uniform(target_defence * 0.5, target_defence * 1.5) - uniform(self.low_offence,
+                                                                                        self.offence)) / 100
         if target_defence > 0.9:  # defence can not reduce more than 90% of damage
             target_defence = 0.9
         elif target_defence < 0:  # defence dmg reduction can not be negative

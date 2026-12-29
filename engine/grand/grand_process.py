@@ -5,14 +5,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from engine.grand.grand import Grand
 
-from engine.constants import Game_Second_In_Round, Phase_In_Turn, Round_In_Phase
+from engine.constants import Grand_Second_In_Round, Phase_In_Turn, Round_In_Phase
 
 
 def grand_process(self: Grand, dt: float):
     current_campaign_state = self.current_campaign_state
     current_campaign_state["round_timer"] += dt
-    if current_campaign_state["round_timer"] > Game_Second_In_Round:
-        current_campaign_state["round_timer"] -= Game_Second_In_Round
+    if current_campaign_state["round_timer"] > Grand_Second_In_Round:
+        current_campaign_state["round_timer"] -= Grand_Second_In_Round
         if current_campaign_state["round"] < Round_In_Phase:
             current_campaign_state["round"] += 1
         else:

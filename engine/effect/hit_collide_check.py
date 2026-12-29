@@ -23,7 +23,7 @@ def hit_collide_check(self):
                         self.already_hit.append(enemy)
                         if uniform(self.low_offence, self.offence) > uniform(0, enemy.dodge_chance):  # check for dodge
                             self.hit_register(enemy)
-                            if not self.duration:
+                            if not self.duration:  # duration effect does not care about penetration
                                 self.penetrate -= enemy.body_mass
                                 if self.penetrate <= 0:
                                     self.penetrate = 0

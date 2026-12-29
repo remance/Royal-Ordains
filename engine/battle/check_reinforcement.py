@@ -69,7 +69,7 @@ def weather_condition_check(self, weather):
 
 
 def time_condition_check(self, time):
-    if self.battle_time >= time:
+    if self.battle_state["battle_time"] >= time:
         return True
 
 

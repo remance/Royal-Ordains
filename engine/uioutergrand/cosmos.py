@@ -72,7 +72,7 @@ class MiniCosmosUI(UIOuterGrand):
                         planet.dot_size)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             grab_text = self.grab_text
             text = [grab_text(("ui", "info_header_current_cosmic_events")), ]
             cosmic_event_list = self.grand.current_campaign_state["cosmic_event"]
@@ -164,7 +164,7 @@ class CosmosUI(UIOuterGrand):
             self.update_image()
 
         cursor = self.cursor
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
                 (cursor.pos[1] - self.rect.topleft[1]))

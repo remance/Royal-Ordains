@@ -48,7 +48,6 @@ class ButtonUI(UIOuterBattle):
 class BattleCursor(UIOuterBattle, MenuCursor):
     def __init__(self, images):
         """Game battle cursor"""
-        self._layer = 9999999999999999999999999999999999999999  # as high as possible, always blit last
         UIOuterBattle.__init__(self)
         MenuCursor.__init__(self, images)
 
@@ -442,7 +441,7 @@ class Command(UIOuterBattle):
                                                              self.air_bar_width * resource_bar_percentage[0],
                                                              self.air_bar_height))
 
-            if UIMenu.update(self, dt):
+            if self.ui_update(dt):
                 inside_mouse_pos = Vector2(
                     (self.cursor.pos[0] - self.rect.topleft[0]),
                     (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -677,7 +676,7 @@ class BattleHelper(UIOuterBattle):
                                          ("ui", "info_text_" + self.wind_direction)))
             must_reset_image = True
 
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -701,7 +700,7 @@ class BattleHelper(UIOuterBattle):
         if must_reset_image:
             self.reset_image()
 
-        time_text = datetime.fromtimestamp(self.battle.battle_time).strftime('%M:%S')
+        time_text = datetime.fromtimestamp(self.battle.battle_state["battle_time"]).strftime('%M:%S')
         if time_text != self.time_text or must_reset_image or reset_inside_helper_image:
             self.add_time_text(time_text)
 
@@ -882,7 +881,7 @@ class TacticalMap(UIOuterBattle):
         if self.update_timer > 0.05:
             self.draw_battle()
             self.update_timer -= 0.05
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             if self.event_press or self.event_alt_press:
                 battle.camera_center_pos[0] = ((self.cursor.pos[0] - self.rect.topleft[0]) * self.map_scale_width *
                                                self.screen_scale_width)
@@ -992,7 +991,7 @@ class StrategySelect(UIOuterBattle):
                             image.blit(self.selected_strategy_icon, self.strategy_rect[index])
                 self.update_timer -= 0.1
 
-            if UIMenu.update(self, dt):
+            if self.ui_update(dt):
                 inside_mouse_pos = Vector2(
                     (self.cursor.pos[0] - self.rect.topleft[0]),
                     (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -1206,7 +1205,7 @@ class BattleResult(UIOuterBattle, BoxUI):
                             portrait.get_rect(center=(1900 * screen_scale_width, 250 * screen_scale_height)))
 
         result_text = self.grab_text(("ui", "result_text_lose"))
-        if self.battle.winner_team == 1:
+        if self.battle.winning_team == 1:
             result_text = self.grab_text(("ui", "result_text_win"))
         text_surface = self.header_font.render(self.grab_text(("ui", "result_text_team")) + " 1 " + result_text, True,
                                                (0, 0, 0))
@@ -1214,7 +1213,7 @@ class BattleResult(UIOuterBattle, BoxUI):
         self.image.blit(text_surface, text_rect)
 
         result_text = self.grab_text(("ui", "result_text_lose"))
-        if self.battle.winner_team == 2:
+        if self.battle.winning_team == 2:
             result_text = self.grab_text(("ui", "result_text_win"))
         text_surface = self.header_font.render(self.grab_text(("ui", "result_text_team")) + " 2 " + result_text, True,
                                                (0, 0, 0))

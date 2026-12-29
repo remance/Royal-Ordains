@@ -38,7 +38,7 @@ def check_reinforcement(self: AutoBattle):
                                                                              "base_pos": (team_state["start_pos"],
                                                                                           Default_Battle_Ground_Pos)}
 
-                                    self.add_auto_character(team, data)
+                                    self.add_auto_unit(team, data)
                                     self.all_team_state[team]["deployed"] += this_reinforcement[3]
 
                                     # remove reinforcement from list when all arrive
