@@ -233,7 +233,10 @@ def compile_data(animation_dir, game_data_dir, maker_data_dir, animation_pool, b
                             if "DIPLOMACY_" in animation_name:  # crop diplomacy image to just rect portrait
                                 new_image = Surface((400, 400))
                                 speech_type = animation_name.split("_")[1]
-                                new_image.fill(speech_type_background_colour[speech_type])
+                                if speech_type in speech_type_background_colour:
+                                    new_image.fill(speech_type_background_colour[speech_type])
+                                else:
+                                    new_image.fill(speech_type_background_colour["accept"])
                                 new_image.blit(image, (0, 0), (base_point[0] - 200, base_point[1] - 600, 400, 400))
                                 image = new_image
                             image, crop_offset = crop_sprite(image)

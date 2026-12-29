@@ -49,7 +49,8 @@ Route_Travel_Modifier = {"land": 1, "forest": 2, "hill": 2, "snow": 2, "sea": 3,
 """Speech priority for diplomacy head in grand campaign"""
 
 Diplomacy_Speech_Priority = {"lose": 2, "war": 2, "offer_ally": 2, "offer_gift": 2, "accept_ally": 2, "war_you": 1, "accept_gift": 0,
-                             "accept_ally_you": 0, "lose_region": 0, "gain_region": 0}
+                             "accept_ally_you": 0, "lose_region": 0, "gain_region": 0, 
+                             "test1": 1, "test2": 1, "test3": 1, "test4": 1, "test5": 1, "test6": 1, "test7": 1}
 
 # DO NOT CHANGE BELOW AS THEY MAY BREAK THE GAME
 Default_Screen_Width = 3840

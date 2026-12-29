@@ -747,20 +747,26 @@ class Grand:
                     # FOR DEVELOPMENT comment out later
                     if event.key == K_F1:
                         # self.drama_ui.queue.append((True, "Hello and welcome to showcase video", "dollhi"))
-                        self.add_diplomacy_talk_queue("leader_doll_king", "accept_gift")
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test1")
                     elif event.key == K_F2:
-                        self.grand_notification_ui.modify_notification_list(("event_bad", "test",
-                                                                             self.turn_text, ()),
-                                                                     "add", "eventlog")
+                        # self.grand_notification_ui.modify_notification_list(("event_bad", "test",
+                        #                                                      self.turn_text, ()),
+                        #                                              "add", "eventlog")
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test2")
                     elif event.key == K_F3:
-                        self.add_diplomacy_talk_queue("leader_doll_king", "gain_region")
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test3")
+                        # self.add_diplomacy_talk_queue("leader_doll_king", "gain_region")
                     elif event.key == K_F4:
-                        self.add_diplomacy_talk_queue("leader_doll_king", "lose")
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test4")
+                        # self.add_diplomacy_talk_queue("leader_doll_king", "lose")
                     elif event.key == K_F5:
-                        self.add_diplomacy_talk_queue("leader_doll_king", "war_you")
-                    # elif event.key == K_F6:
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test5")
+                        # self.add_diplomacy_talk_queue("leader_doll_king", "war_you")
+                    elif event.key == K_F6:
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test6")
                     # self.screen_shake_value = 11111
-                    # elif event.key == K_F7:
+                    elif event.key == K_F7:
+                        self.add_diplomacy_talk_queue("leader_doll_king", "test7")
                     # self.screen_shake_value = 11111
                     elif event.key == K_F11:  # clear profiler
                         if self.game.profiler in self.outer_ui_updater:

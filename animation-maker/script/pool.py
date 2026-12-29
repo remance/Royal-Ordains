@@ -150,7 +150,6 @@ def load_effect_sprite_data(current_data_dir, part_type, part_name, sprite_pool)
 
         file_list = [item for item in listdir(Path(join(current_data_dir, "animation", "sprite", "effect", part_type)))]
 
-        print(file_list)
         for file_name in file_list:
             file_part_name: str = ".".join(file_name.split(".")[:-1])
             if part_name == file_part_name or part_name == "_".join(file_part_name.split("_")[:-1]):

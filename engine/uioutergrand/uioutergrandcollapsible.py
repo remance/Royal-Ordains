@@ -2077,12 +2077,14 @@ class BattleDetail(UIOuterGrand):
             image.blit(supply_text, supply_text_rect)
 
             battle_name = battle_state["name"]
-            battle_header_name_text = text_render_with_bg(battle_name[0], self.header_font)
+            battle_header_name_text = make_long_text(battle_name, self.header_font, 
+                                                     with_texture=(None, ((20, 20, 20), (255, 255, 255), 2)), 
+                                                     specific_width=400 * self.screen_scale_width, alignment="center")
             battle_header_name_text_rect = battle_header_name_text.get_rect(midtop=(image_width / 2, 0))
             image.blit(battle_header_name_text, battle_header_name_text_rect)
 
-            battle_name_text = text_render_with_bg(battle_name[1], self.header_font)
-            image.blit(battle_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
+            # battle_name_text = text_render_with_bg(battle_name[1], self.header_font)
+            # image.blit(battle_name_text, battle_name_text.get_rect(midtop=battle_header_name_text_rect.midbottom))
 
     def update(self, dt):
         grand = self.grand
