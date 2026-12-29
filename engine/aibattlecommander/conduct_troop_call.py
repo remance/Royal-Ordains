@@ -159,7 +159,6 @@ def conduct_troop_call(self: AIBattleCommander):
                     if self.defensive >= uniform(0, 10):
                         air_to_call.add(air_group)
                         air_interceptor_available_to_call.remove(air_group)
-
+            
             if air_to_call:
-                # print("huh", air_to_call)
                 self.call_in_air_group(self.team, air_to_call)

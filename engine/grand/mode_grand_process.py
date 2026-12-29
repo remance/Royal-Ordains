@@ -19,7 +19,7 @@ def mode_grand_process(self: Grand):
         # Update game time
         dt = true_dt * self.game_speed
         self.dt = dt  # apply dt with game_speed for calculation
-
+        # print(true_dt, dt, self.game_speed)
         old_cursor_pos = self.cursor_pos
 
         cursor_pos = self.cursor.pos
@@ -53,8 +53,8 @@ def mode_grand_process(self: Grand):
         self.player_input()
 
         if dt:
-            # if dt > 0.016:  # one frame update should not be longer than 0.016 second (60 fps) for calculation.
-            #     dt = 0.016  # make it so stutter and lag does not cause overtime issue.
+            if dt > 0.016:  # one frame update should not be longer than 0.016 second (60 fps) for calculation.
+                dt = 0.016  # make it so stutter and lag does not cause overtime issue.
 
             if self.grand_process(dt):  # TRUE if phase changed
                 self.mini_cosmic_ui.reset()

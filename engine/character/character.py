@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from uuid import uuid4
 from copy import deepcopy
 from random import uniform
 from types import MethodType
@@ -81,6 +82,8 @@ class BaseCharacter:
     enter_stage = enter_stage
     issue_commander_order = issue_commander_order
     status_update = status_update
+    
+    is_sub_character = False
 
     moveset_command_action = {"moveset": True}
 
@@ -217,6 +220,7 @@ class BaseCharacter:
         self.ai_behaviour = character_data["AI Behaviour"]
         self.spawns = character_data["Spawns"]
         self.body_mass = character_data["Mass"]
+        self.respond_time = character_data["Respond Time"]
 
         self.base_health = character_data["Health"]  # max health of character
         self.base_resource = 100
@@ -507,7 +511,6 @@ class CombatCharacter(NonCombatCharacter):
     knock_down_screen_shake = 10
     dmg_screen_shake = 0
     dmg_sound_distance = 1000
-    is_sub_character = False
     active = True
 
     def __init__(self, game_id: int, character_data: dict,
@@ -596,6 +599,7 @@ class CombatCharacter(NonCombatCharacter):
             self.from_dict(load_current_state=load_current_state)
             self.status_update(specific_dt=0)
         else:  # character not from loaded state create sub characters if any
+            self.unit_id = str(uuid4())
             if character_data["Sub Characters"]:  # add sub characters
                 for character in character_data["Sub Characters"]:
                     sub_battle_character = SubCombatCharacter(
@@ -613,6 +617,7 @@ class CombatCharacter(NonCombatCharacter):
 
     def from_dict(self, load_current_state: dict):
         self.unit_id = load_current_state["unit_id"]
+        self.direction = load_current_state["direction"]
         self.health = load_current_state["health"]
         self.resource = load_current_state["resource"]
         self.status_duration = load_current_state["status_duration"]
@@ -621,11 +626,12 @@ class CombatCharacter(NonCombatCharacter):
         self.active = load_current_state["active"]
         
     def to_dict(self) -> dict:
-        return {"health": self.health,
+        """for converting to autounit load_current_state"""
+        return {"game_id": self.unit_id, "char_id": self.char_id, "health": self.health, "direction": self.direction,
                 "resource": self.resource, "status_duration": self.status_duration,
-                "moveset_cooldown": self.moveset_cooldown,
+                "moveset_cooldown": self.moveset_cooldown, "sub_moveset_cooldown": {}, "base_pos": self.base_pos,
                 "commander_order": self.commander_order,
-                "active": self.active,
+                "active": self.active, "Team": self.team
                 }
     
     def update(self, dt: float):
@@ -733,7 +739,7 @@ class CombatCharacter(NonCombatCharacter):
                     # finish die animation and no momentum left
                     if not self.is_sub_character and not self.no_corpse:
                         if self.battle.auto_battle:  # add corpse data to auto battle for when player re-enter battle again
-                            self.battle.auto_battle.battle_state["corpse"].append((self.char_id, self.direction, tuple(self.base_pos)))
+                            self.battle.auto_battle.battle_state["corpse"].append((self.char_id, self.direction, self.base_pos[0]))
                         self.battle.scene.full_scene_image.blit(self.image, self.rect)  # blit corpse into main scene
                     if self.is_leader and not self.no_spirit:
                         self.current_action = self.spirit_command_action
@@ -807,6 +813,8 @@ class AirCombatCharacter(CombatCharacter):
         self.all_team_enemy_collision_grids = self.battle.all_team_air_enemy_collision_grids
         self.character_type = "air"
         self.enemy_collision_grids = self.air_enemy_collision_grids
+        if self.active:
+            battle_character_enter_stage(self)
 
     def update(self, dt: float):
         if self.active:

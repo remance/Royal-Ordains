@@ -397,6 +397,7 @@
 "race_type_undead","Undead"
 "race_type_construct","Construct"
 "race_type_magical","Magical"
+"info_text_army_unable_dismiss","Cannot dismiss for army in battle."
 "info_text_army_follower_dismiss","Right click to dismiss follower."
 "info_text_army_commander_dismiss","Right click to disband army."
 "info_text_rebel_appear","Rebel Appear At "

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from engine.constants import Phase_In_Turn
+from engine.constants import Phase_In_Turn, Default_Battle_Ground_Pos
 from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 from typing import TYPE_CHECKING
 
@@ -23,7 +23,7 @@ from pygame.mixer import Sound, Channel
 from engine.aibattlecommander.aibattlecommander import AIBattleCommander
 from engine.battle.activate_retreat import activate_retreat
 from engine.battle.activate_strategy import activate_strategy
-from engine.battle.add_new_reinforcement_army_arrive import add_new_army_arrive
+from engine.battle.add_new_reinforcement_army_arrive import add_new_reinforcement_army_arrive
 from engine.battle.add_new_reinforcement_army_to_team_state import add_new_reinforcement_army_to_team_state
 from engine.battle.add_sound_effect_queue import add_sound_effect_queue
 from engine.battle.add_active_leader import add_active_leader
@@ -33,6 +33,7 @@ from engine.battle.change_game_mode import change_game_mode
 from engine.battle.check_battle_character_to_load import check_battle_character_to_load
 from engine.battle.check_event import check_event
 from engine.battle.check_reinforcement import check_reinforcement
+from engine.battle.convert_back_to_auto_battle import convert_back_to_auto_battle
 from engine.battle.create_air_group import create_air_group
 from engine.battle.distribute_end_battle_supply import distribute_end_battle_supply
 from engine.battle.drama_process import drama_process
@@ -93,7 +94,7 @@ class Battle:
     activate_input_popup = activate_input_popup
     activate_strategy = activate_strategy
     activate_retreat = activate_retreat
-    add_new_army_arrive = add_new_army_arrive
+    add_new_reinforcement_army_arrive = add_new_reinforcement_army_arrive
     add_new_reinforcement_army_to_team_state = add_new_reinforcement_army_to_team_state
     add_sound_effect_queue = add_sound_effect_queue
     add_active_leader = add_active_leader
@@ -105,6 +106,7 @@ class Battle:
     check_battle_character_to_load = check_battle_character_to_load
     check_event = check_event
     check_reinforcement = check_reinforcement
+    convert_back_to_auto_battle = convert_back_to_auto_battle
     create_air_group = create_air_group
     distribute_end_battle_supply = distribute_end_battle_supply
     drama_process = drama_process
@@ -301,10 +303,10 @@ class Battle:
         self.winning_team = None
         self.player_input = None
         self.battle_scale = []
-        self.battle_time = 0.0
 
         self.current_weather = Weather(self, 1, 0, 0)
 
+        self.battle_state = {}
         self.all_team_state = {team: {} for team in team_list}
         self.team_commander = {team: None for team in team_list}
         self.player_commander = None
@@ -432,8 +434,10 @@ class Battle:
 
     def inner_prepare_new_stage(self, auto_battle, campaign, battle_state, player_team, custom_stage_data=None):
         """Setup stuff when start new battle"""
+        screen_scale_width = self.screen_scale_width
+        screen_scale_height = self.screen_scale_height
+        
         # Reset variables
-        self.battle_time = 0.0
         self.game_speed = 0
         self.cutscene_playing = None
         self.base_stage_end = 0
@@ -462,6 +466,7 @@ class Battle:
         self.current_music = None
         self.current_ambient = None
 
+        self.battle_state = battle_state
         self.battle_name = battle_state["name"]
         self.all_team_state = battle_state["team"]
 
@@ -520,16 +525,16 @@ class Battle:
             if "summon" in effect["Property"]:
                 battle_character_list.append(effect["Property"]["summon"])  # add all summon for all effects
 
-        for team_value in self.all_team_state.values():
-            for strategy in team_value["strategy_cooldown"]:
+        for team_state in self.all_team_state.values():
+            for strategy in team_state["strategy_cooldown"]:
                 if self.strategy_list[strategy]["Summon"]:
                     battle_character_list += list(self.strategy_list[strategy]["Summon"].keys())
-            if "unit" in team_value and team_value["unit"]:  # manual control from auto battle with autounit existing
-                for unit in team_value["unit"]:
+            if "unit" in team_state and team_state["unit"]:  # manual control from auto battle with autounit existing
+                for unit in team_state["unit"]:
                     if unit.char_id not in battle_character_list:
                         battle_character_list.append(unit.char_id)
 
-            to_check = ([team_value["main_army"]] + team_value["reinforcement_army"])
+            to_check = ([team_state["main_army"]] + team_state["reinforcement_army"])
             to_check = [item for item in to_check if item]
             for army in to_check:
                 battle_character_list.append(army.commander_id)
@@ -674,12 +679,12 @@ class Battle:
                                                     custom_stage_data["weather"][1])
 
         if self.player_team:
-            self.camera_center_pos = Vector2(self.all_team_state[self.player_team]["start_pos"] * self.screen_scale_width,
+            self.camera_center_pos = Vector2(self.all_team_state[self.player_team]["start_pos"] * screen_scale_width,
                                              self.camera_center_y)
         else:  # no player, camera at center
-            self.camera_center_pos = Vector2((self.base_stage_end / 2) * self.screen_scale_width,
+            self.camera_center_pos = Vector2((self.base_stage_end / 2) * screen_scale_width,
                                              self.camera_center_y)
-
+        
         # start with default music, will play other music based on event later
         self.music_channel.set_volume(self.play_music_volume)
         self.music_channel.play(Sound(choice(self.default_battle_music_pool)), fade_ms=100)
@@ -692,6 +697,20 @@ class Battle:
         self.command_ui.setup()
         self.strategy_select_ui.setup()
         self.battle_helper_ui.setup()
+        
+        if self.auto_battle:  # blit corpse into main scene
+            full_scene_image = self.scene.full_scene_image
+            ground_pos = Default_Battle_Ground_Pos * self.screen_scale_height
+            character_animation_data = self.character_animation_data
+            for corpse in self.auto_battle.battle_state["corpse"]:
+                die_animation = character_animation_data[corpse[0]]["Die"]
+                sprite_data = die_animation[die_animation["max frame"]][corpse[1]]
+                corpse_sprite = sprite_data["sprite"]
+                offset = sprite_data["offset"]
+                
+                full_scene_image.blit(corpse_sprite, corpse_sprite.get_rect(midbottom=(
+                    (corpse[2] * screen_scale_width) - offset[0], 
+                    ground_pos - offset[1])))
 
         # Create Starting Values
         self.input_popup = None  # no popup asking for user text input state
@@ -749,7 +768,7 @@ class Battle:
             self.player_key_press = {key: False for key in self.player_key_press}
             self.player_key_hold = {key: False for key in self.player_key_hold}
 
-            self.true_dt = clock.get_time() / 1000  # dt before game_speed
+            self.true_dt = clock.get_time() / 1000  # dt before applying game_speed
 
             for key in self.player_key_press:  # check for key holding
                 if type(self.player_key_bind[key]) is int and key_state[self.player_key_bind[key]]:
@@ -760,11 +779,12 @@ class Battle:
                 #     self.alt_press = True
                 # elif key_state[pygame.K_LCTRL] or key_state[pygame.K_RCTRL]:
                 #     self.ctrl_press = True
+            battle_cursor_pos = self.battle_cursor.pos
             self.base_cursor_pos = Vector2(
-                ((self.battle_cursor.pos[0] / self.screen_scale_width) + self.base_camera_left_bound),
-                (self.battle_cursor.pos[1] / self.screen_scale_height))  # mouse pos on the map based on camera position
-            self.cursor_pos = Vector2(self.battle_cursor.pos[0] + self.camera_left_bound,
-                                      self.battle_cursor.pos[1])
+                ((battle_cursor_pos[0] / self.screen_scale_width) + self.base_camera_left_bound),
+                (battle_cursor_pos[1] / self.screen_scale_height))  # mouse pos on the map based on camera position
+            self.cursor_pos = Vector2(battle_cursor_pos[0] + self.camera_left_bound,
+                                      battle_cursor_pos[1])
 
             for event in get_event():  # get event that happen
                 if event.type == pygame.MOUSEBUTTONUP:
@@ -795,11 +815,14 @@ class Battle:
                                                                              ["castle_human_militia_bow", True]],
                                                                    "air": [["castle_cat_air_rocket_bomb", True]]},
                                                                   supply=1000, max_supply=1000)
-                        self.setup_new_army_arrive(self.game.custom_team_army[1][4], 1)
+                        self.setup_new_army_arrive(1, self.game.custom_team_army[1][4])
                     elif event.key == K_KP_2:
-                        self.drama_text.queue.append((True, "Show case: Reworked battle system.", None))
-                        for enemy in self.all_battle_characters:
-                            enemy.cal_loss(None, 1, (100, 100), 90, False)
+                        # self.drama_text.queue.append((True, "Show case: Reworked battle system.", None))
+                        # for enemy in self.all_battle_characters:
+                        #     enemy.cal_loss(None, 1, (100, 100), 90, False)
+                        self.grand_notification_ui.modify_notification_list(("event_bad", "test",
+                                                        "testtest", ()),
+                                                "add", "eventlog")
                     elif event.key == K_KP_3:
                         self.drama_text.queue.append((
                             False, "In some maps, neutral animals may appear based on specific condition", None))
@@ -828,36 +851,8 @@ class Battle:
 
             return_state = self.mode_process()  # run code based on current state
             if return_state is not None:  # end battle
-                if self.auto_battle:
-                    self.grand.current_campaign_state["player_manual_battle_delay"] = Phase_In_Turn
-                    if not return_state:  # player leave while battle still ongoing
-                        for team, team_state in self.all_team_state.items():
-                            # remove all previous unit before enter manual battle
-                            for unit in tuple(team_state["unit"]):
-                                unit.remove_from_battle()
-                        
-                        exist_unit_id = {team: {"ground": [], "air": []} for team in range(3)}
-                        for character in self.all_battle_characters:
-                            if not character.is_sub_character:  # exclude sub characters
-                                unit_id = character.unit_id
-                                team = character.team
-                                
-                                # if character.is_commander:
-                                #     commander_unit: AutoUnitGroup = self.all_team_state[team]["commander_unit"]
-                              
-                                #     commander_unit.__init__(commander_unit, commander_unit.unit_id, character_data, is_commander=True, 
-                                #                             load_current_state=character.to_dict())
-                                # else:
-                                #     if unit_id not in exist_unit_id[character.character_type]["team"]:
-
-                                #         team_exist_unit_id[unit_id] = []
-                                #         exist_unit = 
-                                # for unit_id, unit_state in team_exist_unit_id.items():
-                                #     self.auto_battle.add_auto_character()
-                                #     AutoUnitGroup(unit_id, )
-                                #     AirAutoUnitGroup()
-                                #     exist_unit = team_state["unit"][team_exist_unit_id.index(unit_id)]
-                                # recreate unit from manual battle
+                if self.auto_battle:   
+                    self.convert_back_to_auto_battle(return_state)
                 return return_state
                         
             display.update()  # update game display, draw everything
@@ -922,6 +917,7 @@ class Battle:
         self.stage_music_pool = {}
 
         # remove all reference from battle object
+        self.awaiting_armies = {}
         self.scene.images = {}
         self.scene.data = {}
         self.all_team_state = {team: {} for team in team_list}
@@ -954,7 +950,6 @@ class Battle:
         # reset stuffs
         self.current_weather.__init__(self, 1, 0, 0)
         self.game_speed = 0
-        self.battle_time = 0.0
         self.drama_timer = 0  # reset drama text popup
         self.ai_battle_speak_timer = 0
         self.remove_from_outer_ui_updater(self.drama_text)

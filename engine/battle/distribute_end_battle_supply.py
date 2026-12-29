@@ -3,9 +3,9 @@ from math import ceil
 from engine.constants import Opposite_Team
 
 
-def distribute_end_battle_supply(self, winner_team):
+def distribute_end_battle_supply(self, winning_team: int,):
     # give upto 15% of loser's max supply to winning team
-    loser_team = Opposite_Team[winner_team]
+    loser_team = Opposite_Team[winning_team]
     all_team_state = self.all_team_state
     loser_team_state = all_team_state[loser_team]
     gain_supply = 0
@@ -31,9 +31,8 @@ def distribute_end_battle_supply(self, winner_team):
         gain_supply += transfer_supply
         loser_team_state["supply_resource"] -= transfer_supply
 
-    all_team_state[winner_team]["supply_resource"] += gain_supply
+    all_team_state[winning_team]["supply_resource"] += gain_supply
 
-    destroyed_armies = []  # losing armies with less than 10% of supply after battle is finished is considered destroyed
     # redistribute remaining supply to all army
     for team in all_team_state:
         armies = [all_team_state[team]["main_army"]] + all_team_state[team]["reinforcement_army"]
@@ -53,8 +52,5 @@ def distribute_end_battle_supply(self, winner_team):
 
                 this_army.supply = equal_distribute_supply
                 distribute_supply -= equal_distribute_supply
-                if team == loser_team and (not this_army.max_supply or this_army.supply / this_army.max_supply < 0.1):
-                    destroyed_armies.append(this_army)
-                armies.remove(this_army)
 
-    return destroyed_armies
+                armies.remove(this_army)

@@ -1,3 +1,6 @@
+from engine.utils.common import clean_object
+
+
 def remove_from_battle(self):
     battle = self.battle
     if self.is_commander:
@@ -16,3 +19,7 @@ def remove_from_battle(self):
                 battle.all_team_air_enemy_collision_grids[team][0][0].remove(self)
         if self in battle.all_team_enemy[team]:
             battle.all_team_enemy[team].remove(self)
+            
+    self.kill()
+    clean_object(self)
+    self.alive = False

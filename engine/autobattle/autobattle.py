@@ -2,8 +2,8 @@ from pygame import sprite
 
 from engine.aibattlecommander.aibattlecommander import AIBattleCommander
 from engine.autobattle.activate_strategy import activate_strategy
-from engine.autobattle.add_auto_character import add_auto_character
-from engine.autobattle.add_new_army_arrive import add_new_reinforcement_army_arrive
+from engine.autobattle.add_auto_unit import add_auto_unit
+from engine.autobattle.add_new_reinforcement_army_arrive import add_new_reinforcement_army_arrive
 from engine.autobattle.call_in_air_group import call_in_air_group
 from engine.autobattle.check_reinforcement import check_reinforcement
 from engine.autobattle.end_battle import end_battle
@@ -22,7 +22,7 @@ from engine.weather.weather import Weather
 class AutoBattle:
     activate_strategy = activate_strategy
     add_active_leader = add_active_leader
-    add_auto_character = add_auto_character
+    add_auto_unit = add_auto_unit
     add_new_reinforcement_army_arrive = add_new_reinforcement_army_arrive
     add_new_reinforcement_army_to_team_state = add_new_reinforcement_army_to_team_state
     call_in_air_group = call_in_air_group
@@ -54,10 +54,10 @@ class AutoBattle:
         self.can_clarity_status_list = self.stat_data.can_clarity_status_list
         self.battle_state = battle_state
         self.all_team_state = battle_state["team"]
+        self.in_manual = False
         self.player_team = None
         self.player_selected_strategy = None
         self.true_dt = 0
-        self.battle_time = 0.0
         self.team_commander = {1: None, 2: None}
         self.all_team_ally = {index: sprite.Group() for index in team_list}
         self.all_team_enemy = {index: sprite.Group() for index in team_list}  # for victory check
@@ -91,7 +91,7 @@ class AutoBattle:
             data["Team"] = team
             data["base_pos"] = (start_x, Default_Battle_Ground_Pos)
 
-            self.add_auto_character(team, data, is_commander=True)
+            self.add_auto_unit(team, data, is_commander=True)
 
         self.battle_ai_commander1.__init__(self, 1)
         self.battle_ai_commander2.__init__(self, 2)
@@ -160,7 +160,7 @@ class AutoBattle:
                 # move or take action
                 unit.ai_logic()
 
-        self.battle_time += Battle_Second_In_Round
+        self.battle_state["battle_time"] += Battle_Second_In_Round
 
         if not self.all_team_ally[1]:  # battle end when one team has no unit left
             self.end_battle(2)

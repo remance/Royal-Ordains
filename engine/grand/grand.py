@@ -582,10 +582,12 @@ class Grand:
             self.create_campaign_route_pathfinding()
 
         # setup ui
-        self.grand_notification_ui.ui_update_func = MethodType(UIOuterGrand.update, self.grand_notification_ui)
-        self.grand_event_detail.ui_update_func = MethodType(UIOuterGrand.update, self.grand_event_detail)
         self.grand_notification_ui.cursor = self.cursor
         self.grand_event_detail.cursor = self.cursor
+        
+        self.event_notification_toggle_button.cursor = self.cursor
+        self.decision_notification_toggle_button.cursor = self.cursor
+
         if self.player_faction:
             self.faction_culture_list_ui.culture_change()
             self.diplomacy_management_ui.reset()

@@ -13,4 +13,4 @@ def call_in_air_group(self: Battle, team: int, groups: tuple | list | set):
             for character in self.all_team_state[team]["air_group"][group_index]:
                 if not character.broken and character.alive:
                     character.enter_delay = delay
-                    delay += 0.2
+                    delay += character.respond_time

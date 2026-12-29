@@ -41,8 +41,8 @@ def air_health_resource_logic(self: AirCombatCharacter):
             elif health > self.base_health:
                 health = self.base_health  # hp can't exceed max hp
 
-        if resource < self.base_resource and self.resource_regen:
-            resource -= self.timer
+        if resource < self.base_resource:
+            resource += -self.timer + self.resource_regen
             if resource <= self.min_resource_move:
                 resource = 0
                 self.issue_commander_order(("back", self.retreat_pos))

@@ -107,7 +107,7 @@ class CourtManagement(GrandListUI, UIOuterGrand):
 
     def update(self, dt):
         grand = self.grand
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             if cursor.scroll_up:
                 if self.current_row > 0:
@@ -328,7 +328,7 @@ class DiplomacyManagement(GrandListUI, UIOuterGrand):
     def update(self, dt):
         cursor = self.cursor
         grand = self.grand
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             current_campaign_state = grand.current_campaign_state
             campaign_faction_state = current_campaign_state["faction"]
             player_faction = grand.player_faction
@@ -550,7 +550,7 @@ class PresetArmyReserveList(GrandListUI, UIOuterGrand):
     def update(self, dt):
         grand = self.grand
         cursor = self.cursor
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             player_reserve_army_list = grand.current_campaign_state["faction"][grand.player_faction]["reserve"]
             if cursor.scroll_up:
                 if self.current_row > 0:
@@ -780,7 +780,7 @@ class PresetArmyReserveSetup(PresetArmySetupUI, UIOuterGrand):
             if self.input_delay < 0:
                 self.input_delay = 0
 
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             if not self.pause:
                 inside_mouse_pos = Vector2(
                     (cursor.pos[0] - self.rect.topleft[0]),
@@ -866,7 +866,7 @@ class PresetArmyGrandCharacterSelector(CharacterSelector, UIOuterGrand):
     def update(self, dt):
         grand = self.grand
         cursor = self.cursor
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             if cursor.scroll_up:
                 if self.current_row > 0:
                     self.current_row -= 1
@@ -1004,7 +1004,7 @@ class CultureManagement(GrandListUI, UIOuterGrand):
 
     def update(self, dt):
         grand = self.grand
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             if cursor.scroll_up:
                 if self.current_row > 0:
@@ -1213,7 +1213,7 @@ class ArmyDeployManagement(UIOuterGrand):
         player_faction_state = current_campaign_state["faction"][grand.player_faction]
         army_setup_ui = grand.reserve_army_setup_ui
 
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
                 (cursor.pos[1] - self.rect.topleft[1]))
@@ -1556,7 +1556,7 @@ class RegionManagement(UIOuterGrand):
 
     def update(self, dt):
         grand = self.grand
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             current_campaign_state = grand.current_campaign_state
             player_faction = grand.player_faction
             cursor = self.cursor
@@ -1768,7 +1768,7 @@ class BuildingManagement(UIOuterGrand):
         self.remove_from_outer_ui_updater(self)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -1835,44 +1835,46 @@ class ArmySetup(PresetArmySetupUI, UIOuterGrand):
         grand = self.grand
         cursor = self.cursor
 
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
                 (cursor.pos[1] - self.rect.topleft[1]))
             for character_type in ("commander", "leader", "troop", "air"):
                 for index, rect in enumerate(self.portrait_type_rects[character_type]):
                     if rect.collidepoint(inside_mouse_pos):
-                        if self.event_alt_press:  # remove follower with right click
-                            for army in grand.current_campaign_state["faction"][grand.player_faction]["army"]:
-                                if army.game_id == self.showing_army_game_id:
-                                    if character_type == "commander":
-                                        army.remove_army_from_active()
-                                        self.remove_from_outer_ui_updater(grand.army_management_uis)
-                                    else:
-                                        army.change_follower(character_type, index, None)
-                                        self.reset(army)
-                                        grand.army_management_ui.reset(army)
-                            return
-
                         for army in grand.current_campaign_state["faction"][grand.player_faction]["army"]:
                             if army.game_id == self.showing_army_game_id:
+                                if self.event_alt_press:  # remove follower with right click
+                                    if army.game_id not in grand.current_campaign_state["battle"]["army"]:
+                                        # prevent player dismiss character or army for army in battle
+                                        if character_type == "commander":
+                                            army.remove_army_from_active()
+                                            self.remove_from_outer_ui_updater(grand.army_management_uis)
+                                        else:
+                                            army.change_follower(character_type, index, None)
+                                            self.reset(army)
+                                            grand.army_management_ui.reset(army)
+                                            
                                 if character_type == "commander":
                                     character = (army.commander_id, True)
                                 else:
                                     character = army.army_followers[character_type][index]
 
                                 if character:
-                                    if character_type == "commander":
-                                        character_text = [self.grab_text(("ui", "info_text_army_commander_dismiss")), ""]
+                                    if army.game_id in grand.current_campaign_state["battle"]["army"]:
+                                        character_text = [self.grab_text(("ui", "info_text_army_unable_dismiss")), ""]
                                     else:
-                                        character_text = [self.grab_text(("ui", "info_text_army_follower_dismiss")), ""]
+                                        if character_type == "commander":
+                                            character_text = [self.grab_text(("ui", "info_text_army_commander_dismiss")), ""]
+                                        else:
+                                            character_text = [self.grab_text(("ui", "info_text_army_follower_dismiss")), ""]
 
                                     if not character[1]:  # still not assembled
                                         for follower, assemble_time in army.can_assemble.items():
                                             if follower[0] == character_type and follower[1] == index:
                                                 character_text += [self.grab_text(
                                                     ("ui", "info_header_assemble_complete_time")) +
-                                                 str(assemble_time) + " " + self.grab_text(("ui", "info_text_phases")), ""]
+                                                    str(assemble_time) + " " + self.grab_text(("ui", "info_text_phases")), ""]
                                                 break
 
                                     character_data = self.character_list[character[0]]
@@ -1887,7 +1889,7 @@ class ArmySetup(PresetArmySetupUI, UIOuterGrand):
 
                                 self.text_popup.popup(cursor.rect, character_text, width_text_wrapper=self.max_description_box_width)
                                 self.add_to_outer_ui_updater(self.text_popup)
-                                break
+                                return
                         return
         elif self.cursor.event and not grand.army_management_ui.mouse_over and not grand.time_setting_ui.mouse_over:
             self.remove_from_outer_ui_updater(grand.army_management_uis)
@@ -2090,7 +2092,7 @@ class BattleDetail(UIOuterGrand):
         grand = self.grand
         cursor = self.cursor
         auto_battle = self.auto_battle
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             if self.event_press:
                 inside_mouse_pos = Vector2(
                     (cursor.pos[0] - self.rect.topleft[0]),
@@ -2120,7 +2122,6 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
         UIOuterBattle.__init__(self, player_cursor_interact=True)
         UIOuterGrand.__init__(self, player_cursor_interact=True)
 
-        self.ui_update_func = MethodType(UIOuterGrand.update, self)
         self.image = Surface((1000 * self.screen_scale_width, 1100 * self.screen_scale_height))
         self.rect = self.image.get_rect(topleft=pos)
 
@@ -2156,6 +2157,8 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
             event_list = self.grand.current_campaign_state[self.current_tab]
             if event_list:
                 self.current_row = len(event_list) - len(self.card_rects)
+                if self.current_row < 0:
+                    self.current_row = 0
             self.create_cards_surface()
             self.draw_card_list_to_ui()
 
@@ -2192,7 +2195,7 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
         self.scroll.change_image(self.current_row, self.scroll_total_row)
 
         self.image = self.base_image.copy()
-
+        
         new_card_list = {}
         for index, event in enumerate(to_show_events):
             check_event = tuple(event)
@@ -2215,7 +2218,7 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
             player_log.append(event)
         else:
             event_index = player_log.index(event)
-            if event_index == self.current_row:
+            if event_index >= self.current_row:
                 self.current_row -= 1
                 if self.current_row < 0:
                     self.current_row = 0
@@ -2230,13 +2233,13 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
             if how == "add":
                 grand.decision_notification_number.alert_beep = 3
 
-        if self in self.grand.outer_ui_updater:
+        if self.current_tab == specific_tab and self in self.grand.outer_ui_updater:
             self.draw_card_list_to_ui()
 
     def update(self, dt):
         cursor_pos = self.cursor.pos
         rect = self.rect
-        if self.card_list and self.ui_update_func(dt):
+        if self.card_list and self.ui_update(dt):
             inside_mouse_pos = Vector2((cursor_pos[0] - rect.topleft[0]), (cursor_pos[1] - rect.topleft[1]))
             grand = self.grand
             current_tab = self.current_tab
@@ -2282,14 +2285,13 @@ class GrandNotification(UIOuterBattle, UIOuterGrand, GrandListUI):
 
 class GrandEventDetail(UIOuterBattle, UIOuterGrand):
     def __init__(self):
-        self._layer = 5
+        self._layer = 20
         UIOuterBattle.__init__(self, player_cursor_interact=True)
         UIOuterGrand.__init__(self, player_cursor_interact=True)
         self.header_font = self.game.drama_font
         self.font = self.game.large_generic_ui_font
         self.event_ui_images = self.grand.event_ui_images
         self.grand_actor_animation_pool = self.grand.grand_actor_animation_pool
-        self.ui_update_func = MethodType(UIOuterGrand.update, self)
 
         self.decision_image = Surface((2000 * self.screen_scale_width, 1800 * self.screen_scale_height))
         self.event_image = self.decision_image.copy()
@@ -2382,7 +2384,7 @@ class GrandEventDetail(UIOuterBattle, UIOuterGrand):
         self.grand.remove_from_outer_ui_updater(self)
 
     def update(self, dt):
-        if self.ui_update_func(dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),
@@ -2413,7 +2415,7 @@ class TechManagement(UIOuterGrand):
         self.rect = self.image.get_rect(center=self.screen_center)
 
     def update(self, dt):
-        if UIOuterGrand.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))

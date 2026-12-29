@@ -126,7 +126,7 @@ def conduct_commander(self: AIBattleCommander):
 
         if "total_power_comparison" in current_info:  # clever 2
             own_power_scale = current_info["total_power_comparison"]
-            victory_chance += safety_first / own_power_scale + (self.battle.battle_time / 10)
+            victory_chance += safety_first / own_power_scale
             if "enemy_commander_health" in current_info:
                 victory_chance += current_info["enemy_commander_health"]
                 if "future_supply" in current_info:

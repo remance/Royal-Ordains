@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from engine.battle.battle import Battle
 
 
-def setup_new_army_arrive(self: Battle, army: Army, team: int):
+def setup_new_army_arrive(self: Battle, team: int, army: Army):
     battle_character_list = []
     team_state = self.all_team_state[team]
 

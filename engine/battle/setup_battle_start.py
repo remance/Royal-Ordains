@@ -53,16 +53,9 @@ def setup_battle_start(self, campaign: str, battle_state: dict, custom_stage_dat
         # add available strategies to team stat
         if team_state["main_army"] and team_state["main_army"].commander_id:  # army exist
             main_army = team_state["main_army"]
-            team_state["supply_resource"] = main_army.supply * 0.1
-            team_state["supply_reserve"] = main_army.supply * 0.9
             team_state["total_supply"] = main_army.supply
-            team_state["leader_call_list"] = [
-                [item[0], self.character_list[item[0]]["Capacity"], self.character_list[item[0]]["Supply"]] for
-                item in main_army.army_followers["leader"] if item and item[1]]
-            team_state["troop_call_list"] = [
-                [item[0], self.character_list[item[0]]["Capacity"], self.character_list[item[0]]["Supply"]] for
-                item in main_army.army_followers["troop"] if item and item[1]]
-            self.add_active_leader(main_army, team_state)
+            self.add_active_leader(team_state, main_army)
+            self.add_new_reinforcement_army_to_team_state(team_state, team_state["main_army"], is_main_army=True)
 
         team_state["strategy_resource"] = team_state["leadership"]
 

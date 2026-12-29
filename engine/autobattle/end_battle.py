@@ -9,7 +9,7 @@ from engine.constants import Opposite_Team
 from engine.utils.common import clean_object
 
 
-def end_battle(self: AutoBattle, winning_team: int):
+def end_battle(self: AutoBattle, winning_team: int, distribute_supply: bool = True):
     battle_state = self.battle_state
     all_team_state = self.all_team_state
     losing_team = Opposite_Team[winning_team]
@@ -28,9 +28,21 @@ def end_battle(self: AutoBattle, winning_team: int):
             ("event_bad", grab_text(("ui", "info_text_defeat_at")) + battle_state["name"],
              grand.turn_text, battle_state["base_pos"]),
             "add", "eventlog")
-
-    destroyed_armies = self.distribute_end_battle_supply(winning_team)
+    if distribute_supply:
+        self.distribute_end_battle_supply(winning_team)
+        
+    destroyed_armies = []
+    loser_team = Opposite_Team[winning_team]
+    armies = [all_team_state[loser_team]["main_army"]] + all_team_state[loser_team]["reinforcement_army"]
+    armies = [this_army for this_army in armies if this_army and this_army.commander_id and
+            not this_army.is_garrison]
+    for this_army in armies:
+        if not this_army.max_supply or this_army.supply / this_army.max_supply < 0.1:
+            # losing armies with less than 10% of supply after battle is finished is considered destroyed
+            destroyed_armies.append(this_army)
+        
     if destroyed_armies:
+        print(destroyed_armies)
         for army in destroyed_armies:
             army.remove_army_from_active(destroyed=True)
 

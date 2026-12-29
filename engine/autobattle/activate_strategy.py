@@ -40,7 +40,7 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
             if "chaos_summon" in stat_property:  # chaos summon enemy with neutral team
                 team = 0
             for spawn_name, spawn_number in stat["Summon"].items():
-                unit_id = uuid4()
+                unit_id = str(uuid4())
                 for _ in range(spawn_number):
                     start_x = base_pos_x
                     if "random_summon_pos" in stat_property:
@@ -52,7 +52,7 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
                         start_x = self.base_stage_end
                     start_pos = (start_x, Default_Battle_Ground_Pos)
 
-                    self.add_auto_character(team, self.character_list[spawn_name] |
+                    self.add_auto_unit(team, self.character_list[spawn_name] |
                                             {"ID": spawn_name, "Team": team, "base_pos": start_pos, "unit_id": unit_id}, is_summon=True,
                                             specific_number=spawn_number)
 
@@ -80,7 +80,7 @@ def activate_strategy(self: AutoBattle, team: int, strategy_id: str, base_pos_x:
                         start_x = self.base_stage_end
                     start_pos = (start_x, Default_Battle_Ground_Pos)
 
-                    self.add_auto_character(team, self.character_list[spawn_name] |
+                    self.add_auto_unit(team, self.character_list[spawn_name] |
                                             {"ID": spawn_name, "Team": team, "base_pos": start_pos, "unit_id": uuid4()}, 
                                             is_summon=True, specific_number=1)
 

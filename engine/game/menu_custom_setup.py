@@ -263,7 +263,7 @@ def menu_custom_setup(self: Game):
                                       "start_pos": 1, "air_group": [],
                                       "active_leader": 0, "strategy": [], "strategy_cooldown": {},
                                       "main_army": custom_team_army[2][0],
-                                      "reinforcement_army": custom_team_army[2][1:]}}}
+                                      "reinforcement_army": custom_team_army[2][1:]}}, "battle_time": 0.0}
                     player = None
                     if self.custom_team_players[1] == "player":
                         player = 1

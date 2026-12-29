@@ -140,8 +140,7 @@ class UIMenu(Sprite):
     ui_font = None
     updater = None
 
-    def __init__(self, player_cursor_interact=True, has_containers=False, play_sound_when_click=False,
-                 bypass_update_pause_check=False):
+    def __init__(self, player_cursor_interact=True, has_containers=False, play_sound_when_click=False):
         """
         Parent class for all menu user interface objects
 
@@ -167,9 +166,8 @@ class UIMenu(Sprite):
         self.event_middle_mouse_press = False
         self.mouse_over = False
         self.pause = False
-        self.bypass_update_pause_check = bypass_update_pause_check
 
-    def update(self, dt):
+    def ui_update(self, dt):
         self.event = False
         self.event_press = False
         self.event_hold = False  # some UI differentiates between press release or holding, if not just use event
@@ -182,7 +180,7 @@ class UIMenu(Sprite):
             if self.rect.collidepoint(cursor.pos):
                 self.mouse_over = True
                 cursor.mouse_over = True
-                if not self.pause or self.bypass_update_pause_check:
+                if not self.pause:
                     if cursor.is_select_just_up:
                         if self.play_sound_when_click:
                             self.button_sound_channel.play(choice(self.sound_effect_pool["button"]))
@@ -258,7 +256,7 @@ class UIScroll(UIMenu):
 
     def update(self, dt):
         """Player input update via click or scrolling"""
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             cursor = self.cursor
             new_row = None
             if cursor.scroll_up:
@@ -395,7 +393,7 @@ class SliderMenu(UIMenu):
         self.rect = self.image.get_rect(center=self.pos)
 
     def update(self, dt):
-        if UIMenu.update(self, dt) and self.event_hold:
+        if self.ui_update(dt) and self.event_hold:
             self.pressed = True
             self.image = self.base_image.copy()
             button_rect = self.pressed_button_image.get_rect(
@@ -540,7 +538,7 @@ class FactionSelector(UIMenu):
             self.game.custom_preset_army_setup.change_culture_preset(new_select_faction)
 
     def update(self, dt):
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -753,7 +751,7 @@ class CharacterSelector(UIMenu):
         return character_text
 
     def update(self, dt):
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             if self.cursor.scroll_up:
                 if self.current_row > 0:
                     self.current_row -= 1
@@ -1009,7 +1007,7 @@ class CustomTeamSetupUI(UIMenu):
 
                 self.selected_culture_rect = None
 
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             cursor_pos = self.cursor.pos
             inside_mouse_pos = Vector2(
                 (cursor_pos[0] - self.rect.topleft[0]),
@@ -1273,7 +1271,7 @@ class PresetArmySetupUI(UIMenu):
             if self.input_delay < 0:
                 self.input_delay = 0
 
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
                 (self.cursor.pos[1] - self.rect.topleft[1]))
@@ -1746,7 +1744,7 @@ class BrownMenuButton(UIMenu, Containable):  # NOTE: the button is not brown any
         }
 
     def update(self, dt):
-        UIMenu.update(self, dt)
+        self.ui_update(dt)
         self.refresh()
 
     def get_size(self):
@@ -2161,7 +2159,7 @@ class GrandFactionShowCase(UIMenu):
             self.image.blit(character_portrait, self.showcase_rect["troop"][index])
 
     def update(self, dt):
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             grab_text = self.grab_text
             inside_mouse_pos = Vector2(
                 (self.cursor.pos[0] - self.rect.topleft[0]),
@@ -2302,7 +2300,7 @@ class GrandMiniMap(UIMenu):
     def update(self, dt):
         """update map"""
         grand = self.grand
-        if UIMenu.update(self, dt):
+        if self.ui_update(dt):
             if self.event_press:
                 inside_mouse_pos = Vector2(
                     (self.cursor.pos[0] - self.rect.topleft[0]),
@@ -2666,7 +2664,7 @@ class TextPopup(UIMenu):
         self.popup_rect = popup_rect
 
     def update(self, dt):
-        if self.hoverable_popup_text_rect and UIMenu.update(self, dt):
+        if self.hoverable_popup_text_rect and self.ui_update(dt):
             cursor = self.cursor
             inside_mouse_pos = Vector2(
                 (cursor.pos[0] - self.rect.topleft[0]),

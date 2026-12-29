@@ -25,8 +25,8 @@ Default_Weather_Custom_Battle = 1
 Default_Weather_Strength_Custom_Battle = 0
 Leadership_Add_Modifier = 0.3
 
-Game_Second_In_Round = 0.2  # how many real time second during grand campaign per 1 round
 Phase_In_Turn = 12  # how many phase per 1 turn
+Grand_Second_In_Round = 0.2  # how many real time second during grand campaign per 1 round
 Battle_Second_In_Round = 6  # how many real time second during manual battle in 1 round
 Round_In_Phase = 5  # how many battle round in 1 phase
 
@@ -60,4 +60,4 @@ Default_Showcase_Character_air_POS = (Default_Screen_Width * 0.5, Default_Screen
 Weak_To_Element = {"fire": "water", "water": "air", "earth": "fire", "air": "earth", "magic": None,
                    "stab": None, "slash": None, "crush": None}
 Opposite_Team = {1: 2, 2: 1}
-Phase_To_Game_Time = Game_Second_In_Round * Round_In_Phase
+Phase_To_Game_Time = Grand_Second_In_Round * Round_In_Phase
