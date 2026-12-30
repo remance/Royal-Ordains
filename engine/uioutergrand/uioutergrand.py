@@ -1011,6 +1011,9 @@ class PlayerGrandInteract(UIOuterGrand):
                 if self.selection_start_pos and self.rect:  # release hold while band exist
                     player_faction = grand.player_faction
                     if player_faction:
+                        # player_armies = []
+                        # for faction_state in grand.current_campaign_state["faction"].values():
+                        #     player_armies += faction_state["army"]
                         player_armies = grand.current_campaign_state["faction"][player_faction]["army"]
                         army_select_list = list(set([army for index, army in enumerate(player_armies) if
                                                      index in self.rect.collidelistall([army.commander_actor.rect for

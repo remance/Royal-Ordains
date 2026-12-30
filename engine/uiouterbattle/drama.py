@@ -38,7 +38,7 @@ class TextDrama(UIOuterBattle):
         if add_battle_log:
             battle_log = self.main_process.save_data.save_profile["battle log"]
             battle_log.append(
-                ("(" + datetime.now().strftime("%d/%m/%Y %H:%M:%S") + ") At " + self.main_process.stage + ", " +
+                ("(" + datetime.now().strftime("%d/%m/%Y %H:%M:%S") + ") At " + str(self.main_process.battle_name) + ", " +
                  self.grab_text(("ui", "log_header_battle")), self.queue[0][1]))
             if len(battle_log) > 500:
                 self.main_process.save_data.save_profile["battle log"] = battle_log[1:]

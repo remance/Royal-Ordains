@@ -16,7 +16,7 @@ def setup_battle_start(self, campaign: str, battle_state: dict, custom_stage_dat
     elif team_1_army.base_pos != self.grand.region_list[current_region]["Settlement POS"]:
         # fight outside of settlement, used random generated template
         stage = self.grand.region_list[current_region]["Route Stage Template"]
-        self.map_data.read_map_data(campaign, stage)
+        self.map_data.read_map_data(campaign, stage[0])
         stage_len = randint(stage[1], stage[2])
 
         battle_name = self.grab_text(("ui", "info_text_battle_of")) + self.grab_text(("region", current_region, "Name"))

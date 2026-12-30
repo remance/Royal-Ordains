@@ -18,6 +18,14 @@ def convert_back_to_auto_battle(self: Battle, return_state):
     auto_battle.in_manual = False 
     self.grand.current_campaign_state["player_manual_battle_delay"] = Phase_In_Turn
     
+    # all exist damage effects deal damage right away to prevent player abuse
+    effect_update_dt = 30
+    while effect_update_dt and len(self.battle_effect_updater):  # update all effects for 30 seconds or until no effect left
+        for effect in self.battle_effect_updater:
+            print(effect.effect_name, effect.base_pos)
+            effect.update(0.1)
+        effect_update_dt -= 0.1
+    
     for team, team_state in self.all_team_state.items():
         # remove all previous unit before enter manual battle
         for unit in tuple(team_state["unit"]):

@@ -332,7 +332,6 @@ class Effect(Sprite):
         if self.remain_check:  # already reach target and now remain in some way like bouncing off
             if self.remain_logic(dt):
                 return
-
         else:
             if self.sound_effect:
                 if self.sound_timer < self.sound_duration:

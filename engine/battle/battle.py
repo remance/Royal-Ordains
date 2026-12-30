@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Any
 from engine.constants import Phase_In_Turn, Default_Battle_Ground_Pos
 from engine.autounitgroup.autounitgroup import AutoUnitGroup, AirAutoUnitGroup
 from typing import TYPE_CHECKING
@@ -176,6 +177,8 @@ class Battle:
         # battle object group
         self.battle_camera_object_drawer = sprite.LayeredUpdates()
         self.battle_camera_ui_drawer = sprite.LayeredUpdates()  # this is drawer for ui in battle, does not move alonge with camera
+        self.battle_camera_ui_effect_updater = sprite.Group()  # updater for effect objects (e.g. range attack sprite)
+        self.battle_camera_ui_effect_updater.cutscene_update = MethodType(cutscene_update, self.battle_camera_ui_effect_updater)
         self.ui_updater = ReversedLayeredUpdates()
         self.ui_drawer = sprite.LayeredUpdates()
 
@@ -185,7 +188,7 @@ class Battle:
         # for battle UI stuff that need to be updated in real time like drama and weather objects, also used as drawer
         # all image pos should be based on the screen
         self.outer_ui_updater = ReversedLayeredUpdates()
-        self.outer_ui_drawer = sprite.LayeredUpdates()
+        self.outer_ui_drawer: sprite.LayeredUpdates[Any] = sprite.LayeredUpdates()
         self.battle_effect_updater = sprite.Group()  # updater for effect objects (e.g. range attack sprite)
         self.battle_effect_updater.cutscene_update = MethodType(cutscene_update, self.battle_effect_updater)
 
@@ -200,12 +203,12 @@ class Battle:
         self.speech_boxes = sprite.Group()
 
         # Assign containers
-        CharacterSpeechBox.containers = self.battle_effect_updater, self.battle_camera_ui_drawer, self.speech_boxes
-        CharacterCommandIndicator.containers = self.battle_effect_updater
-        DamageNumber.containers = self.battle_effect_updater, self.battle_camera_ui_drawer
+        CharacterSpeechBox.containers = self.battle_camera_ui_effect_updater, self.battle_camera_ui_drawer, self.speech_boxes
+        CharacterCommandIndicator.containers = self.battle_camera_ui_effect_updater
+        DamageNumber.containers = self.battle_camera_ui_effect_updater, self.battle_camera_ui_drawer
         Effect.containers = self.battle_effect_updater
-        StageObject.containers = self.battle_effect_updater, self.battle_stage_objects, self.battle_camera_object_drawer
-        StrategyIcon.containers = self.battle_effect_updater, self.battle_camera_ui_drawer
+        StageObject.containers = self.battle_camera_ui_effect_updater, self.battle_stage_objects, self.battle_camera_object_drawer
+        StrategyIcon.containers = self.battle_camera_ui_effect_updater, self.battle_camera_ui_drawer
         DamageEffect.containers = self.battle_effect_updater
         MatterSprite.containers = self.weather_matters, self.outer_ui_updater, self.outer_ui_drawer
         Character.containers = self.battle_character_updater, self.all_battle_characters
@@ -284,7 +287,7 @@ class Battle:
         UIBattle.battle = self
         UIBattle.camera = self.camera
         UIBattle.battle_camera_ui_drawer = self.battle_camera_ui_drawer
-        UIBattle.battle_effect_updater = self.battle_effect_updater
+        UIBattle.battle_camera_ui_effect_updater = self.battle_camera_ui_effect_updater
         UIOuterBattle.cursor = self.battle_cursor  # use battle cursor for battle ui
         UIOuterBattle.text_popup = self.text_popup
         UIOuterBattle.add_to_outer_ui_updater = self.add_to_outer_ui_updater
@@ -477,9 +480,15 @@ class Battle:
         print("Start loading", self.stage)
         yield set_start_load(self, "stage setup")
 
-        stage_data = self.game.preset_map_data[self.stage]
-
-        stage_object_data = stage_data["data"]
+        stage_len = battle_state["stage_len"]
+        if type(self.stage) is tuple:  # dynamic template stage battle
+            stage_data = self.game.preset_map_data[self.stage[0]]
+            stage_object_data = stage_data["data"]
+            stage_object_data = {key: value for key, value in stage_object_data.items() if value["POS"] <= stage_len}
+        else:  # battle with static stage data
+            stage_data = self.game.preset_map_data[self.stage]
+            stage_object_data = stage_data["data"]
+            
         stage_event_data = deepcopy(stage_data["event"])
 
         loaded_item = []
@@ -509,7 +518,6 @@ class Battle:
         #                                        ("map", "scene"))
         #                 images[value["Object"]] = image
 
-        stage_len = battle_state["stage_len"]
         self.base_stage_end = battle_state["base_stage_end"]
         self.effect_base_stage_end = self.base_stage_end + 20000
         self.stage_end = self.camera_center_x + ((stage_len - 1) * self.screen_width)
@@ -600,7 +608,7 @@ class Battle:
         self.last_grid = int(stage_len * Collision_Grid_X_Per_Battle_Scene)
 
         for item in stage_data["character"]:
-            if item["Arrive Condition"]:
+            if item["Arrive Condition"] and item["POS"] <= stage_len:
                 for key, value in item["Arrive Condition"].items():
                     # use only first condition
                     later_reinforcement = self.all_team_state[item["Team"]]["later_reinforcement"]
@@ -942,6 +950,7 @@ class Battle:
         self.clean_character_group()
 
         clean_group_object((self.all_battle_characters, self.battle_character_updater, self.battle_effect_updater,
+                            self.battle_camera_ui_effect_updater,
                             self.weather_matters,
                             self.player_leader_indicators))
 

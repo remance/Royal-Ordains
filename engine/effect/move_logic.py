@@ -11,7 +11,6 @@ def move_logic(self, dt: float, done: bool):
     @param done: animation done playing
     @return: True if sprite reach target and is killed
     """
-
     speed = self.speed
     if self.travel_wind_direction:
         new_wind_direction = self.battle.current_weather.wind_drection

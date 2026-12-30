@@ -314,6 +314,7 @@ class Grand:
         self.game_mode = "grand"
         self.esc_menu_mode = "menu"
 
+        self.battle_name = "Campaign"
         self.player_selected_army = []
         self.campaign = None
         self.player_faction = None

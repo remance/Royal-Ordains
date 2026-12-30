@@ -138,10 +138,12 @@ def mode_battle_process(self: Battle):
         if not self.cutscene_playing:
             self.battle_character_updater.update(dt)
             self.battle_effect_updater.update(dt)
+            self.battle_camera_ui_effect_updater.update(dt)
         else:
             self.battle_character_updater.cutscene_update(dt)
             self.battle_effect_updater.cutscene_update(dt)
-
+            self.battle_camera_ui_effect_updater.cutscene_update(dt)
+            
         # Weather system
         self.current_weather.update(dt)
 
@@ -227,7 +229,9 @@ def mode_battle_process(self: Battle):
             character.check_draw(0)
         for effect in self.battle_effect_updater:
             effect.check_draw()
-
+        for ui in self.battle_camera_ui_effect_updater:
+            ui.check_draw()
+            
     # update camera
     camera.camera_left_bound = self.shown_camera_center_pos[0] - self.camera_w_center
     camera.camera_top_bound = self.shown_camera_center_pos[1] - self.camera_center_y

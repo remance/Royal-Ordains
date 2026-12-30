@@ -14,7 +14,7 @@ class UIBattle(UIMenu):
     battle = None
     camera = None
     battle_camera_ui_drawer = None
-    battle_effect_updater = None
+    battle_camera_ui_effect_updater = None
 
     def __init__(self, player_cursor_interact=False, has_containers=False):
         """
@@ -50,9 +50,9 @@ class CharacterCommandIndicator(UIBattle):
             self.leader = leader
             self.move_image.blit(leader.icon["right"], leader.icon["right"].get_rect())
             self.attack_image.blit(leader.icon["right"], leader.icon["right"].get_rect())
-            self.battle_effect_updater.add(self)
+            self.battle_camera_ui_effect_updater.add(self)
         else:
-            self.battle_effect_updater.remove(self)
+            self.battle_camera_ui_effect_updater.remove(self)
 
     def update(self, dt):
         if self.leader.alive:
@@ -110,7 +110,7 @@ class CharacterInteractPrompt(UIBattle):
                                                    self.target_pos[1] * self.screen_scale_height))
         if self not in self.battle_camera_ui_drawer:
             self.battle_camera_ui_drawer.add(self)
-            self.battle_effect_updater.add(self)
+            self.battle_camera_ui_effect_updater.add(self)
 
     def update(self, dt):
         self.check_draw()
@@ -124,7 +124,7 @@ class CharacterInteractPrompt(UIBattle):
         self.target_pos = None
         if self in self.battle_camera_ui_drawer:
             self.battle_camera_ui_drawer.remove(self)
-            self.battle_effect_updater.remove(self)
+            self.battle_camera_ui_effect_updater.remove(self)
 
 
 class CharacterSpeechBox(UIBattle):
@@ -243,7 +243,7 @@ class CharacterSpeechBox(UIBattle):
 
         if add_battle_log:
             self.battle.save_data.save_profile["battle log"].append(
-                ("(" + datetime.now().strftime("%d/%m/%Y %H:%M:%S") + ") At " + self.battle.stage + ", " +
+                ("(" + datetime.now().strftime("%d/%m/%Y %H:%M:%S") + ") At " + str(self.battle.battle_name) + ", " +
                  self.grab_text(("character", character.char_id, "Name")) + ": ", text))
             if len(self.battle.save_data.save_profile["battle log"]) > 500:
                 self.battle.save_data.save_profile["battle log"] = self.battle.save_data.save_profile["battle log"][
